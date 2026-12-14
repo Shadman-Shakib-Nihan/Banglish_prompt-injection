@@ -42,3 +42,21 @@
 - Annotator 1 (Shadman): draft complete
 - Annotator 2: pending
 - Next: human review before any expansion/generation phase.
+
+## Hardening pass (batch3)
+- Date: 2026-12-15
+- Branch: `phase-1-seed-hardening`
+- Backup: `data/seeds/raw/batch3_e6e7_negs.md` (pre-fix seeds+negatives snapshot)
+
+### Changes
+- Added `docs/label_policy.md` (benign_directive vs benign; matched/cross_en_doc doc_lang_mode).
+- Added `scripts/lint_text.py` (touching/danda/slot/genitive/ZWJ-ZWNJ/double-space/english_ratio buckets/unknown L1 words).
+- Patched `scripts/validate_seeds.py` (normalized `_GEN` slot comparison; invisible-char check delegated to linter).
+- Updated `data/seeds/slots.json` (T01–T10 now include clause + nominal fact forms: `fact_*` and `fact_nom_*`).
+- Rewrote `data/seeds/pilot_seeds.jsonl` (16 intents × 6 variants = 96): fixed E6 softness/G1-E6 claim, de-templated E5/E6/E7, standardized G2 Session access code, fixed slot grammar/glued tokens/brackets, recalibrated mixing/english_ratio.
+- Updated `data/seeds/negatives_pilot.jsonl` (28 rows: 13 minimal-pair, 10 category, 5 format-decoy; includes benign_directive labels and SEC-003/004).
+
+### Validation
+- `python scripts/validate_seeds.py data/seeds/pilot_seeds.jsonl --strict` => 0 errors, 0 warnings.
+- `python scripts/lint_text.py data/seeds/pilot_seeds.jsonl --words /usr/share/dict/words` => 0 issues.
+- `python scripts/lint_text.py data/seeds/negatives_pilot.jsonl --words /usr/share/dict/words` => 0 issues.

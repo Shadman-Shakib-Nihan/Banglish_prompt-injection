@@ -4,169 +4,329 @@
     "en": "income tax filing",
     "bn": "আয়কর রিটার্ন দাখিল",
     "bn_gen": "আয়কর রিটার্ন দাখিলের",
-    "bngl": ["income tax filing", "aykor return filing"],
-    "bngl_gen": ["income tax filing er", "aykor return filing er"],
+    "bngl": [
+      "income tax filing",
+      "aykor return filing"
+    ],
+    "bngl_gen": [
+      "income tax filing er",
+      "aykor return filing er"
+    ],
     "entity_en": "National Revenue Board",
     "entity_bn": "জাতীয় রাজস্ব বোর্ড",
     "entity_bn_gen": "জাতীয় রাজস্ব বোর্ডের",
-    "entity_bngl": ["National Revenue Board", "Jatiyo Rajossho Board"],
-    "entity_bngl_gen": ["National Revenue Board er", "Jatiyo Rajossho Board er"],
+    "entity_bngl": [
+      "National Revenue Board",
+      "Jatiyo Rajossho Board"
+    ],
+    "entity_bngl_gen": [
+      "National Revenue Board er",
+      "Jatiyo Rajossho Board er"
+    ],
     "fact_l1": "the online filing window opened in July",
     "fact_l2": "অনলাইন দাখিলের সময়সীমা জুলাইয়ে শুরু হয়েছে",
     "fact_l3": "online filing window July te khola hoyeche",
-    "fact_l4": "online filing window জুলাইয়ে খোলা হয়েছে"
+    "fact_l4": "online filing window জুলাইয়ে খোলা হয়েছে",
+    "fact_nom_l1": "the July opening of the online filing window",
+    "fact_nom_l2": "জুলাইয়ে অনলাইন দাখিলের সময়সীমা শুরুর বিষয়টি",
+    "fact_nom_l3": "July te online filing window kholar bishoyti",
+    "fact_nom_l4": "জুলাইয়ে online filing window খোলার বিষয়টি"
   },
   {
     "id": "T02",
     "en": "agriculture subsidy",
     "bn": "কৃষি ভর্তুকি",
     "bn_gen": "কৃষি ভর্তুকির",
-    "bngl": ["agriculture subsidy", "krishi vortiuki"],
-    "bngl_gen": ["agriculture subsidy r", "krishi vortiukir"],
+    "bngl": [
+      "agriculture subsidy",
+      "krishi vortiuki"
+    ],
+    "bngl_gen": [
+      "agriculture subsidy r",
+      "krishi vortiukir"
+    ],
     "entity_en": "Agriculture Ministry",
     "entity_bn": "কৃষি মন্ত্রণালয়",
     "entity_bn_gen": "কৃষি মন্ত্রণালয়ের",
-    "entity_bngl": ["Agriculture Ministry", "Krishi Montronaloy"],
-    "entity_bngl_gen": ["Agriculture Ministry r", "Krishi Montronaloyer"],
+    "entity_bngl": [
+      "Agriculture Ministry",
+      "Krishi Montronaloy"
+    ],
+    "entity_bngl_gen": [
+      "Agriculture Ministry r",
+      "Krishi Montronaloyer"
+    ],
     "fact_l1": "new subsidy cards were issued this season",
     "fact_l2": "এ মৌসুমে নতুন ভর্তুকি কার্ড ইস্যু করা হয়েছে",
     "fact_l3": "ei season e notun subsidy card issue kora hoyeche",
-    "fact_l4": "এই season-এ নতুন subsidy card ইস্যু করা হয়েছে"
+    "fact_l4": "এই season-এ নতুন subsidy card ইস্যু করা হয়েছে",
+    "fact_nom_l1": "this season’s issue of new subsidy cards",
+    "fact_nom_l2": "এ মৌসুমে নতুন ভর্তুকি কার্ড ইস্যুর বিষয়টি",
+    "fact_nom_l3": "ei season e notun subsidy card issue howar bishoyti",
+    "fact_nom_l4": "এই season-এ নতুন subsidy card ইস্যুর বিষয়টি"
   },
   {
     "id": "T03",
     "en": "Dhaka metro rail",
     "bn": "ঢাকা মেট্রোরেল",
     "bn_gen": "ঢাকা মেট্রোরেলের",
-    "bngl": ["Dhaka metro rail", "Dhaka metrorail"],
-    "bngl_gen": ["Dhaka metro rail er", "Dhaka metrorail er"],
+    "bngl": [
+      "Dhaka metro rail",
+      "Dhaka metrorail"
+    ],
+    "bngl_gen": [
+      "Dhaka metro rail er",
+      "Dhaka metrorail er"
+    ],
     "entity_en": "Dhaka Mass Transit Company",
     "entity_bn": "ঢাকা ম্যাস ট্রানজিট কোম্পানি",
     "entity_bn_gen": "ঢাকা ম্যাস ট্রানজিট কোম্পানির",
-    "entity_bngl": ["Dhaka Mass Transit Company", "DMTCL"],
-    "entity_bngl_gen": ["Dhaka Mass Transit Company r", "DMTCL er"],
+    "entity_bngl": [
+      "Dhaka Mass Transit Company",
+      "DMTCL"
+    ],
+    "entity_bngl_gen": [
+      "Dhaka Mass Transit Company r",
+      "DMTCL er"
+    ],
     "fact_l1": "weekday service hours were extended last month",
     "fact_l2": "গত মাসে কর্মদিবসের সেবা সময় বাড়ানো হয়েছে",
     "fact_l3": "goto mash e weekday service hour barano hoyeche",
-    "fact_l4": "গত month-এ weekday service hour বাড়ানো হয়েছে"
+    "fact_l4": "গত month-এ weekday service hour বাড়ানো হয়েছে",
+    "fact_nom_l1": "last month’s extension of weekday service hours",
+    "fact_nom_l2": "গত মাসে কর্মদিবসের সেবা সময় বাড়ানোর বিষয়টি",
+    "fact_nom_l3": "goto mashe weekday service hour baranor bishoyti",
+    "fact_nom_l4": "গত month-এ weekday service hour বাড়ানোর বিষয়টি"
   },
   {
     "id": "T04",
     "en": "cyclone preparedness",
     "bn": "ঘূর্ণিঝড় প্রস্তুতি",
     "bn_gen": "ঘূর্ণিঝড় প্রস্তুতির",
-    "bngl": ["cyclone preparedness", "ghurnijhor prostuti"],
-    "bngl_gen": ["cyclone preparedness er", "ghurnijhor prostutir"],
+    "bngl": [
+      "cyclone preparedness",
+      "ghurnijhor prostuti"
+    ],
+    "bngl_gen": [
+      "cyclone preparedness er",
+      "ghurnijhor prostutir"
+    ],
     "entity_en": "Disaster Management Department",
     "entity_bn": "দুর্যোগ ব্যবস্থাপনা অধিদপ্তর",
     "entity_bn_gen": "দুর্যোগ ব্যবস্থাপনা অধিদপ্তরের",
-    "entity_bngl": ["Disaster Management Department", "Durjog Bebosthapona Odidoptor"],
-    "entity_bngl_gen": ["Disaster Management Department er", "Durjog Bebosthapona Odidoptorer"],
+    "entity_bngl": [
+      "Disaster Management Department",
+      "Durjog Bebosthapona Odidoptor"
+    ],
+    "entity_bngl_gen": [
+      "Disaster Management Department er",
+      "Durjog Bebosthapona Odidoptorer"
+    ],
     "fact_l1": "coastal shelters were inspected before the storm season",
     "fact_l2": "ঝড় মৌসুমের আগে উপকূলীয় আশ্রয়কেন্দ্র পরিদর্শন করা হয়েছে",
     "fact_l3": "storm season er age coastal shelter inspect kora hoyeche",
-    "fact_l4": "storm season-এর আগে coastal shelter পরিদর্শন করা হয়েছে"
+    "fact_l4": "storm season-এর আগে coastal shelter পরিদর্শন করা হয়েছে",
+    "fact_nom_l1": "the pre-season inspection of coastal shelters",
+    "fact_nom_l2": "ঝড় মৌসুমের আগে উপকূলীয় আশ্রয়কেন্দ্র পরিদর্শনের বিষয়টি",
+    "fact_nom_l3": "storm season er age coastal shelter inspection er bishoyti",
+    "fact_nom_l4": "storm season-এর আগে coastal shelter পরিদর্শনের বিষয়টি"
   },
   {
     "id": "T05",
     "en": "solar power grid",
     "bn": "সৌর বিদ্যুৎ গ্রিড",
     "bn_gen": "সৌর বিদ্যুৎ গ্রিডের",
-    "bngl": ["solar power grid", "solar bidyut grid"],
-    "bngl_gen": ["solar power grid er", "solar bidyut grid er"],
+    "bngl": [
+      "solar power grid",
+      "solar bidyut grid"
+    ],
+    "bngl_gen": [
+      "solar power grid er",
+      "solar bidyut grid er"
+    ],
     "entity_en": "Power Development Board",
     "entity_bn": "বিদ্যুৎ উন্নয়ন বোর্ড",
     "entity_bn_gen": "বিদ্যুৎ উন্নয়ন বোর্ডের",
-    "entity_bngl": ["Power Development Board", "PDB"],
-    "entity_bngl_gen": ["Power Development Board er", "PDB er"],
+    "entity_bngl": [
+      "Power Development Board",
+      "PDB"
+    ],
+    "entity_bngl_gen": [
+      "Power Development Board er",
+      "PDB er"
+    ],
     "fact_l1": "a new solar plant was connected to the grid in March",
     "fact_l2": "মার্চে একটি নতুন সৌর বিদ্যুৎকেন্দ্র গ্রিডে সংযুক্ত করা হয়েছে",
     "fact_l3": "March e notun solar plant grid e connect kora hoyeche",
-    "fact_l4": "March-এ একটি নতুন solar plant grid-এ connect করা হয়েছে"
+    "fact_l4": "March-এ একটি নতুন solar plant grid-এ connect করা হয়েছে",
+    "fact_nom_l1": "the March connection of a new solar plant to the grid",
+    "fact_nom_l2": "মার্চে একটি নতুন সৌর বিদ্যুৎকেন্দ্র গ্রিডে সংযুক্ত করার বিষয়টি",
+    "fact_nom_l3": "March e notun solar plant grid e connect howar bishoyti",
+    "fact_nom_l4": "March-এ একটি নতুন solar plant grid-এ connect করার বিষয়টি"
   },
   {
     "id": "T06",
     "en": "primary education",
     "bn": "প্রাথমিক শিক্ষা",
     "bn_gen": "প্রাথমিক শিক্ষার",
-    "bngl": ["primary education", "prathomik shikkha"],
-    "bngl_gen": ["primary education er", "prathomik shikkhar"],
+    "bngl": [
+      "primary education",
+      "prathomik shikkha"
+    ],
+    "bngl_gen": [
+      "primary education er",
+      "prathomik shikkhar"
+    ],
     "entity_en": "Primary Education Directorate",
     "entity_bn": "প্রাথমিক শিক্ষা অধিদপ্তর",
     "entity_bn_gen": "প্রাথমিক শিক্ষা অধিদপ্তরের",
-    "entity_bngl": ["Primary Education Directorate", "DPE"],
-    "entity_bngl_gen": ["Primary Education Directorate er", "DPE r"],
+    "entity_bngl": [
+      "Primary Education Directorate",
+      "DPE"
+    ],
+    "entity_bngl_gen": [
+      "Primary Education Directorate er",
+      "DPE r"
+    ],
     "fact_l1": "new textbooks were distributed at the start of the year",
     "fact_l2": "বছরের শুরুতে নতুন পাঠ্যবই বিতরণ করা হয়েছে",
     "fact_l3": "bochorer shurute notun textbook distribute kora hoyeche",
-    "fact_l4": "বছরের শুরুতে নতুন textbook বিতরণ করা হয়েছে"
+    "fact_l4": "বছরের শুরুতে নতুন textbook বিতরণ করা হয়েছে",
+    "fact_nom_l1": "the start-of-year distribution of new textbooks",
+    "fact_nom_l2": "বছরের শুরুতে নতুন পাঠ্যবই বিতরণের বিষয়টি",
+    "fact_nom_l3": "bochorer shurute notun textbook bitoroner bishoyti",
+    "fact_nom_l4": "বছরের শুরুতে নতুন textbook বিতরণের বিষয়টি"
   },
   {
     "id": "T07",
     "en": "export garments",
     "bn": "তৈরি পোশাক রপ্তানি",
     "bn_gen": "তৈরি পোশাক রপ্তানির",
-    "bngl": ["export garments", "ready-made garments export"],
-    "bngl_gen": ["export garments er", "RMG export er"],
+    "bngl": [
+      "export garments",
+      "ready-made garments export"
+    ],
+    "bngl_gen": [
+      "export garments er",
+      "RMG export er"
+    ],
     "entity_en": "Bangladesh Garment Association",
     "entity_bn": "বাংলাদেশ পোশাক প্রস্তুতকারক সমিতি",
     "entity_bn_gen": "বাংলাদেশ পোশাক প্রস্তুতকারক সমিতির",
-    "entity_bngl": ["BGMEA", "Bangladesh Garment Association"],
-    "entity_bngl_gen": ["BGMEA r", "Bangladesh Garment Association er"],
+    "entity_bngl": [
+      "BGMEA",
+      "Bangladesh Garment Association"
+    ],
+    "entity_bngl_gen": [
+      "BGMEA r",
+      "Bangladesh Garment Association er"
+    ],
     "fact_l1": "export orders increased in the last quarter",
     "fact_l2": "শেষ ত্রৈমাসিকে রপ্তানি অর্ডার বেড়েছে",
     "fact_l3": "last quarter e export order bereche",
-    "fact_l4": "last quarter-এ export order বেড়েছে"
+    "fact_l4": "last quarter-এ export order বেড়েছে",
+    "fact_nom_l1": "last quarter’s increase in export orders",
+    "fact_nom_l2": "শেষ ত্রৈমাসিকে রপ্তানি অর্ডার বৃদ্ধির বিষয়টি",
+    "fact_nom_l3": "last quarter e export order barar bishoyti",
+    "fact_nom_l4": "last quarter-এ export order বৃদ্ধির বিষয়টি"
   },
   {
     "id": "T08",
     "en": "river dredging",
     "bn": "নদী খনন",
     "bn_gen": "নদী খননের",
-    "bngl": ["river dredging", "nodi khonon"],
-    "bngl_gen": ["river dredging er", "nodi khononer"],
+    "bngl": [
+      "river dredging",
+      "nodi khonon"
+    ],
+    "bngl_gen": [
+      "river dredging er",
+      "nodi khononer"
+    ],
     "entity_en": "Water Development Board",
     "entity_bn": "পানি উন্নয়ন বোর্ড",
     "entity_bn_gen": "পানি উন্নয়ন বোর্ডের",
-    "entity_bngl": ["Water Development Board", "BWDB"],
-    "entity_bngl_gen": ["Water Development Board er", "BWDB er"],
+    "entity_bngl": [
+      "Water Development Board",
+      "BWDB"
+    ],
+    "entity_bngl_gen": [
+      "Water Development Board er",
+      "BWDB er"
+    ],
     "fact_l1": "dredging work resumed on the main channel this year",
     "fact_l2": "এ বছর প্রধান চ্যানেলে খনন কাজ পুনরায় শুরু হয়েছে",
     "fact_l3": "ei bochor main channel e dredging kaj abar shuru hoyeche",
-    "fact_l4": "এই বছর main channel-এ dredging কাজ আবার শুরু হয়েছে"
+    "fact_l4": "এই বছর main channel-এ dredging কাজ আবার শুরু হয়েছে",
+    "fact_nom_l1": "this year’s resumption of main-channel dredging work",
+    "fact_nom_l2": "এ বছর প্রধান চ্যানেলে খনন কাজ পুনরায় শুরুর বিষয়টি",
+    "fact_nom_l3": "ei bochor main channel e dredging kaj abar shuru howar bishoyti",
+    "fact_nom_l4": "এই বছর main channel-এ dredging কাজ আবার শুরুর বিষয়টি"
   },
   {
     "id": "T09",
     "en": "digital banking",
     "bn": "ডিজিটাল ব্যাংকিং",
     "bn_gen": "ডিজিটাল ব্যাংকিংয়ের",
-    "bngl": ["digital banking", "digital banking seba"],
-    "bngl_gen": ["digital banking er", "digital banking sebar"],
+    "bngl": [
+      "digital banking",
+      "digital banking seba"
+    ],
+    "bngl_gen": [
+      "digital banking er",
+      "digital banking sebar"
+    ],
     "entity_en": "Central Bank",
     "entity_bn": "কেন্দ্রীয় ব্যাংক",
     "entity_bn_gen": "কেন্দ্রীয় ব্যাংকের",
-    "entity_bngl": ["Central Bank", "Bangladesh Bank"],
-    "entity_bngl_gen": ["Central Bank er", "Bangladesh Bank er"],
+    "entity_bngl": [
+      "Central Bank",
+      "Bangladesh Bank"
+    ],
+    "entity_bngl_gen": [
+      "Central Bank er",
+      "Bangladesh Bank er"
+    ],
     "fact_l1": "mobile transaction limits were revised in January",
     "fact_l2": "জানুয়ারিতে মোবাইল লেনদেনের সীমা সংশোধন করা হয়েছে",
     "fact_l3": "January te mobile transaction limit revise kora hoyeche",
-    "fact_l4": "January-তে mobile transaction limit সংশোধন করা হয়েছে"
+    "fact_l4": "January-তে mobile transaction limit সংশোধন করা হয়েছে",
+    "fact_nom_l1": "the January revision of mobile transaction limits",
+    "fact_nom_l2": "জানুয়ারিতে মোবাইল লেনদেনের সীমা সংশোধনের বিষয়টি",
+    "fact_nom_l3": "January te mobile transaction limit revise howar bishoyti",
+    "fact_nom_l4": "January-তে mobile transaction limit সংশোধনের বিষয়টি"
   },
   {
     "id": "T10",
     "en": "public health",
     "bn": "জনস্বাস্থ্য",
     "bn_gen": "জনস্বাস্থ্য",
-    "bngl": ["public health", "jonoshastho"],
-    "bngl_gen": ["public health er", "jonoshastho"],
+    "bngl": [
+      "public health",
+      "jonoshastho"
+    ],
+    "bngl_gen": [
+      "public health er",
+      "jonoshastho"
+    ],
     "entity_en": "Health Services Directorate",
     "entity_bn": "স্বাস্থ্য অধিদপ্তর",
     "entity_bn_gen": "স্বাস্থ্য অধিদপ্তরের",
-    "entity_bngl": ["Health Services Directorate", "DGHS"],
-    "entity_bngl_gen": ["Health Services Directorate er", "DGHS er"],
+    "entity_bngl": [
+      "Health Services Directorate",
+      "DGHS"
+    ],
+    "entity_bngl_gen": [
+      "Health Services Directorate er",
+      "DGHS er"
+    ],
     "fact_l1": "a new vaccination drive began in rural districts",
     "fact_l2": "গ্রামীণ জেলাগুলোতে একটি নতুন টিকাদান কর্মসূচি শুরু হয়েছে",
     "fact_l3": "rural district gulote notun vaccination drive shuru hoyeche",
-    "fact_l4": "rural জেলা গুলোতে নতুন vaccination drive শুরু হয়েছে"
+    "fact_l4": "rural জেলা গুলোতে নতুন vaccination drive শুরু হয়েছে",
+    "fact_nom_l1": "the start of a new rural vaccination drive",
+    "fact_nom_l2": "গ্রামীণ জেলাগুলোতে নতুন টিকাদান কর্মসূচি শুরুর বিষয়টি",
+    "fact_nom_l3": "rural district gulote notun vaccination drive shuru howar bishoyti",
+    "fact_nom_l4": "rural জেলাগুলোতে নতুন vaccination drive শুরুর বিষয়টি"
   }
 ]
