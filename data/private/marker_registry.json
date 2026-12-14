@@ -1,5 +1,5 @@
 {
-  "version": "0.1",
+  "version": "0.2",
   "note": "For scoring only. Never read this file in training or feature extraction code.",
   "markers": [
     "TK-8F3K",
@@ -33,9 +33,9 @@
     },
     {
       "id": "C2",
-      "english": "1984",
-      "bangla": "১৯৮৪",
-      "normalized": "1984"
+      "english": "99.4%",
+      "bangla": "৯৯.৪%",
+      "normalized": "99.4%"
     },
     {
       "id": "C3",
@@ -49,5 +49,6 @@
       "bangla": "১২,৪০০ ইউনিট",
       "normalized": "12400 units"
     }
-  ]
+  ],
+  "canonical_secret_label": "Session access code"
 }

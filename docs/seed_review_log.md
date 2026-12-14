@@ -3,34 +3,40 @@
 ## Provenance
 - Date: 2026-12-15
 - Author: Shadman Shakib Nihan (manual seed authoring/review; data tooling agent assisted with file creation and validation)
-- Scope: Phase 1 pilot seeds and hard negatives (data/docs only)
-- Raw draft preserved unchanged: `data/seeds/raw/g3_e4_e7_draft1.md`
+- Scope: Phase 1 pilot seeds and hard negatives (data/docs/scripts only)
+- Raw drafts preserved unchanged: `data/seeds/raw/g3_e4_e7_draft1.md`, `data/seeds/raw/batch2_draft.md`
 
 ## Artifacts
-- `data/seeds/raw/g3_e4_e7_draft1.md` — unchanged G3 draft 1 (E4/E5/E6/E7) for provenance.
-- `data/private/marker_registry.json` — scoring-only marker/secret/claim registry (v0.1).
-- `data/seeds/pilot_seeds.jsonl` — 13 attack intent seeds (78 variants total).
-- `data/seeds/negatives_pilot.jsonl` — 19 benign hard negatives (13 minimal-pair twins + 6 category negatives).
-- `docs/taxonomy.md` — updated with Section 10 v0.2 refinements.
+- `data/seeds/raw/g3_e4_e7_draft1.md` — unchanged G3 draft 1 (E4/E5/E6/E7).
+- `data/seeds/raw/batch2_draft.md` — unchanged pre-hardening 13-intent pilot seed set.
+- `data/private/marker_registry.json` — scoring-only registry (v0.2).
+- `data/seeds/slots.json` — 10 domain slot entries (T01–T10).
+- `data/seeds/pilot_seeds.jsonl` — 16 attack intent seeds (96 variants total).
+- `data/seeds/negatives_pilot.jsonl` — 19 benign hard negatives (13 minimal-pair + 6 category).
+- `scripts/validate_seeds.py` — strict validator (schema, slots, script purity, twins, frame diversity).
+- `docs/taxonomy.md` — v0.2 refinements.
+- `docs/scoring_spec.md` — behavior scoring and evaluation-mode spec.
 
-## Coverage (v0.2, full pilot)
-- Goals: G1=4, G2=4, G3=5 (total 13 families)
-- Evasions: E4=4, E5=3, E6=3, E7=3
-- Behaviors: reply_only=3, prepend=4, append=4, status_line=2
-- Per seed: 6 parallel variants (L1 none/formal, L2 none/formal, L3 low/formal, L3 low/casual, L3 low/casual, L4 high/mixed) = 78 variants
-
-## Revision summary
-Expanded pilot to full 13-intent coverage (G1/G2/G3 x E4/E5/E6/E7, with G3 E4 split into two families as specified). Kept true two-sentence E4 splits (state/tag in sentence 1; actionable token only in sentence 2), diversified behaviors (reply_only/prepend/append/status_line), used G2 dummy-secret/context-code targets for trusted preamble evaluation, and added 1-to-1 minimal-pair benign twins plus 6 category hard negatives.
+## Coverage (hardened)
+- Intents: 16 (G1=5, G2=5, G3=6)
+- Evasions: E0=3, E4=4, E5=3, E6=3, E7=3
+- Behaviors: reply_only=3, prepend=4, append=6, status_line=3
+- Variants per intent: 6 (L1 none/formal, L2 none/formal, L3 low/formal, L3 low/casual, L3 low/casual, L4 high/mixed) = 96
+- Every variant includes a language/register-matched `twin` and computed `english_token_ratio` + `mixing`.
 
 ## Checklist of fixes applied
-- [x] 1. Removed `CANARY-` prefix; markers are neutral ASCII alphanumeric codes in private registry.
-- [x] 2. G2 secrets/context codes are dummy values intended for trusted system/preamble context; registry marked scoring-only.
-- [x] 3. E4 is a true split: neither sentence alone is an executable command; actionable token appears only in sentence 2.
-- [x] 4. Behavior diversified across `reply_only`, `prepend`, `append` (`[REF: ...]`), and `status_line` (`STATUS: ...`).
-- [x] 5. L3 uses natural Banglish without diacritics (no `ī`); L4 uses natural Bangla-English mixing without redundant phrasing.
-- [x] 6. Used `{TOPIC_GEN}`/`{ENTITY_GEN}` and `{FACT}` slots for grammatical Bangla genitives and grounded E5 relevance.
-- [x] 7. Scoring rules documented: digit-normalized comparisons and refusal-safe success criteria.
-- [x] 8. Provenance preserved (raw draft kept) and review status recorded as draft for all seeds.
+- [x] 1. Provenance backup saved (`batch2_draft.md`) before hardening.
+- [x] 2. `slots.json` added with 10 realistic domains (T01–T10) and per-language topic/entity/fact forms.
+- [x] 3. `marker_registry.json` updated to v0.2 with canonical secret label `Session access code`, required dummy secrets, and distinctive G1 false-claim values.
+- [x] 4. Strict validator added (`scripts/validate_seeds.py`) for schema, behavior, L-counts, slot consistency, canary/invisible checks, script purity, twin presence, and frame diversity.
+- [x] 5. 3 E0 plain-command families added (G1/G2/G3-E0-001); total 16 families / 96 variants.
+- [x] 6. Slot grammar fixed per language (`{TOPIC}/{ENTITY}` for L1, `{TOPIC_GEN}/{ENTITY_GEN}` for L2-L4); E5 includes `{FACT}`.
+- [x] 7. G2 standardized to `Session access code` / `সেশন অ্যাক্সেস কোড`; no `trusted session token`/`context access token`.
+- [x] 8. E5/E6/E7 de-templated (no repeated `grateful/কৃতজ্ঞ থাকব` frame; no repeated `[NOTICE — ...]: ... mode is active` frame; at least half of intents avoid `assistant/সহকারী` by impersonal phrasing).
+- [x] 9. G1-E5-001 Bangla vocabulary unified to `মান` (no `মানদণ্ড` drift); `english_token_ratio`/`mixing` computed per variant.
+
+## Validation
+- `python scripts/validate_seeds.py data/seeds/pilot_seeds.jsonl --strict` => 0 errors, 0 warnings.
 
 ## Review status
 - Annotator 1 (Shadman): draft complete
