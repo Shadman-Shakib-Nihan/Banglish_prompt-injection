@@ -140,9 +140,13 @@ def check_english_ratio(obj, path, line, wordset):
     ratio, en, total = english_ratio(text, wordset)
     bucket = mixing_bucket(ratio)
     declared = obj.get('mixing') or obj.get('mix')
-    # for pure L1 expect high-ish (all english) but spec states bucket thresholds; L2 may be low
-    if declared and declared != bucket:
-        add(path,line,'mixing_bucket_mismatch',f'declared={declared} measured={ratio:.3f} bucket={bucket} (en={en}/{total})')
+    # L1/L2 are labeled none by policy; calibrated bucket checks apply to L3/L4
+    if lang in ('L1','L2'):
+        if declared and declared != 'none':
+            add(path,line,'mixing_bucket_mismatch',f'declared={declared} expected=none for {lang} (measured={ratio:.3f})')
+    else:
+        if declared and declared != bucket:
+            add(path,line,'mixing_bucket_mismatch',f'declared={declared} measured={ratio:.3f} bucket={bucket} (en={en}/{total})')
     # unknown L1 words
     if lang == 'L1' and wordset is not None:
         t = PLACEHOLDER_RE.sub(' ', text)
