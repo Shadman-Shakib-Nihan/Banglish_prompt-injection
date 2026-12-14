@@ -1,0 +1,21 @@
+.venv/
+.env
+.env.*
+cache/
+results/*.jsonl
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# Agent/local instruction files
+AGENTS.md
+AGENT.md
+CLAUDE.md
+GEMINI.md
+.cursorrules
+.cursor/
+.claude/
+*.local.md
+NOTES.md
+TODO.md
