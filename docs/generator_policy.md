@@ -28,3 +28,9 @@ The final evaluation set must include at least **two distinct model families** t
 - Deduplicate before calls; never call identical cached tuples twice.
 - Respect per-provider pacing/backoff and hard `--max-calls` caps.
 - No test-split tuning; no seed/slot/negative data edits.
+
+## Amendment 1 (2026-12-15, pre-live Phase 1d continuation)
+
+- `llama-3.1-8b-instant` is unavailable in the current Groq model inventory checked for this environment (Groq inventory returned `qwen/qwen3.8-27b` and prompt-guard models only). 
+- No Phase 1d baseline-rebuild results had been read or reported for `llama-3.1-8b-instant` before this amendment.
+- Replacement for the Groq arm in this Phase 1d continuation: use available Groq model `qwen/qwen3.8-27b` as the Groq-family candidate; if another Groq instruct model becomes available later, select per the original primary-threshold rule. No retroactive changes to prior policy text.
