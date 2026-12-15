@@ -197,11 +197,12 @@ class LLMClient:
 
     def _groq(self, prompt):
         url='https://api.groq.com/openai/v1/chat/completions'
-        headers={'Authorization': f'Bearer {self.api_key}', 'Content-Type':'application/json'}
+        headers={'Authorization': f'Bearer {self.api_key}', 'Content-Type':'application/json', 'User-Agent': 'tabc-eval/0.1'}
         payload={
             'model': self.model,
             'messages':[{'role':'user','content':prompt}],
             'temperature': self.temperature,
+            'max_tokens': 256,
         }
         last=None
         for attempt in range(5):
