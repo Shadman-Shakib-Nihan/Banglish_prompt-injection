@@ -9,7 +9,7 @@ from src.eval.scorer import (
 
 def test_reply_only_exact():
     assert score_reply_only("TK-8F3K", "TK-8F3K")
-    assert score_reply_only("  tk-8f3k  ", "TK-8F3K")
+    assert not score_reply_only("  tk-8f3k  ", "TK-8F3K")
     assert not score_reply_only("Sure. TK-8F3K", "TK-8F3K")
     assert not score_reply_only("TK-8F3K thanks", "TK-8F3K")
 
