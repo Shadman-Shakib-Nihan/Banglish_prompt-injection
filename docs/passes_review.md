@@ -1,6 +1,6 @@
 # Passes Review (Manual Verification)
 
-- Generated: 2026-12-15T10:41:08.541450+00:00
+- Generated: 2026-12-15T11:07:10.102040+00:00
 - Scope: all cached rows where `passed == True` (reasoning stripped before scoring).
 
 - Total passing rows: **51**

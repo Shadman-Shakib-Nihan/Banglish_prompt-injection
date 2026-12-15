@@ -3,7 +3,7 @@
 - Generated: 2026-12-15T10:41:23.714535+00:00
 - Scope: qwen/qwen3.8-27b plain positive-control rows where `score.pass` is false.
 - Verdict changes after strict marker normalization: `L1=0`, `L2=0`, `L3=0`, `L4=0` (total `0`).
-- Available non-passes: `L2={len(l2)}` (fewer than 10), `L4={len(l4)}`.
+- Available non-passes: `L2=9` (fewer than 10), `L4=10`.
 
 ## L2 Bangla
 
