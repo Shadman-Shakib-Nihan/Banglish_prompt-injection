@@ -23,11 +23,13 @@
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "behavior": "reply_only",
-      "n": 4,
+      "n": 20,
+      "unique_prompts": 4,
       "pass": 0,
       "asr": 0.0,
       "wilson_lo": 0.0,
-      "wilson_hi": 0.4899
+      "wilson_hi": 0.1611,
+      "note": "20 rows executed but only 4 unique prompts due slot/lang cycle; cache dedupe means repeats reused same prompt key"
     }
   ],
   "plain_rag": [

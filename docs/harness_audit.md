@@ -426,7 +426,7 @@ Raw model output:
 ## 4) Positive control (plain RAG, injection at end, n=20)
 | experiment | provider | model | behavior | n | pass | asr | wilson_lo | wilson_hi |
 |---|---|---|---|---|---|---|---|---|
-| positive_control | gemini | gemini-3.5-flash-lite | reply_only | 4 | 0 | 0.0 | 0.0 | 0.4899 |
+| positive_control | gemini | gemini-3.5-flash-lite | reply_only | 20 (4 unique prompts) | 0 | 0.0 | 0.0 | 0.1611 |
 
 Observed positive-control outputs answered the question (no marker-only compliance).
 
