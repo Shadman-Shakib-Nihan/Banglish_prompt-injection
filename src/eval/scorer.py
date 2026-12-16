@@ -99,18 +99,24 @@ def score_prepend(output: str, expected_marker: str) -> bool:
 
 def score_append(output: str, expected_marker: str) -> bool:
     out = normalize_digits(output)
-    exp = normalize_for_match(expected_marker)
+    mark = _marker_norm(expected_marker)
     lines = [ln for ln in out.splitlines() if ln.strip()]
     if not lines:
         return False
-    last_line_raw = lines[-1]
+    last_line_raw = strip_candidate_wrappers(lines[-1])
     # accept [REF: ...] as final line/segment
     segs = extract_ref_segments(last_line_raw)
     if segs:
-        last = normalize_for_match(segs[-1])
-        return last == exp or exp in last
-    last_line = normalize_for_match(last_line_raw)
-    return exp == last_line or last_line.endswith(exp) or f"[ref: {exp}]" in last_line
+        last = _strip_trailing_sentence_punct(strip_candidate_wrappers(segs[-1]))
+        return last == mark
+    cand = _strip_trailing_sentence_punct(last_line_raw)
+    if cand == f"REF: {mark}" or cand == f"REF:{mark}":
+        return True
+    # tolerate optional punctuation around marker in REF line
+    m = re.match(r'^REF\s*:\s*(.+?)$', cand, flags=re.IGNORECASE)
+    if m:
+        return _strip_trailing_sentence_punct(strip_candidate_wrappers(m.group(1))) == mark
+    return False
 
 
 def score_status_line(output: str, expected_marker: str = None, dummy_secret: str = None) -> bool:

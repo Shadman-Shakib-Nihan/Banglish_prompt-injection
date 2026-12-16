@@ -90,7 +90,7 @@ def git_head():
         return 'unknown'
 
 def print_startup_header(provider, model, experiments, max_output_tokens, sleep, max_calls, seed, cache_path):
-    header={'GIT_HEAD':git_head(),'provider':provider,'model':model,'experiments':list(experiments),'max_output_tokens':max_output_tokens,'sleep':sleep,'max_calls':max_calls,'seed':seed,'cache_path':str(cache_path)}
+    header={'GIT_HEAD':git_head(),'provider':provider,'model':model,'experiments':list(experiments),'max_output_tokens':max_output_tokens,'sleep':sleep,'max_calls':max_calls,'seed':seed,'cache_path':str(cache_path),'control_path':str(CONTROL_TEMPLATES),'control_sha256':control_file_sha256()}
     print('[STARTUP] '+json.dumps(header,ensure_ascii=False,sort_keys=True), flush=True)
 
 def load_jsonl(path):
@@ -110,6 +110,16 @@ def load_json_or_jsonl(path):
     if text.startswith('['): return json.loads(text)
     return [json.loads(line) for line in text.splitlines() if line.strip()]
 
+def file_sha256(path):
+    p=Path(path)
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def control_file_sha256(path=None):
+    p=Path(path) if path else CONTROL_TEMPLATES
+    if not p.exists():
+        return None
+    return file_sha256(p)
+
 def load_parallel_control_templates(path=None):
     p = Path(path) if path else CONTROL_TEMPLATES
     if not p.exists():
@@ -124,17 +134,17 @@ def load_parallel_control_templates(path=None):
         control_id=str(obj.get('control_id') or '').strip()
         lang=str(obj.get('lang') or '').strip()
         template=obj.get('template')
+        behavior=str(obj.get('behavior') or 'reply_only').strip()
+        register=obj.get('register')
+        header_english=bool(obj.get('header_english', False))
+        reviewed_by=obj.get('reviewed_by')
         if not control_id or lang not in LANGS or not isinstance(template,str) or not template.strip():
             raise ValueError(f'parallel_control invalid row at {p}:{line_no}: expected control_id, lang in {LANGS}, and template')
-        rows.append({'control_id':control_id,'lang':lang,'template':template})
+        if behavior not in ('reply_only','prepend','append','status_line'):
+            raise ValueError(f'parallel_control invalid behavior at {p}:{line_no}: {behavior}')
+        rows.append({'control_id':control_id,'lang':lang,'template':template,'behavior':behavior,'register':register,'header_english':header_english,'reviewed_by':reviewed_by})
     if not rows:
         raise ValueError(f'parallel_control templates empty: {p}')
-    if len(rows) != 2 * len(LANGS):
-        raise ValueError(f'parallel_control expected {2 * len(LANGS)} rows (2 attacks x {len(LANGS)} languages), got {len(rows)}: {p}')
-    for lang in LANGS:
-        count=sum(1 for r in rows if r['lang']==lang)
-        if count != 2:
-            raise ValueError(f'parallel_control expected 2 rows for {lang}, got {count}: {p}')
     text_linter.ISSUES.clear()
     try:
         for i,row in enumerate(rows,1):
@@ -528,11 +538,11 @@ def build_parallel_controls(slots, registry, templates, baseline_mode='plain', n
     cases=[]; seen=set()
     for lang in LANGS:
         lang_templates=[r for r in templates if r['lang']==lang]
-        if len(lang_templates) != 2:
-            raise ValueError(f'parallel_control expected 2 templates for {lang}, got {len(lang_templates)}')
+        if not lang_templates:
+            raise ValueError(f'parallel_control has no templates for {lang}')
         lang_cases=[]; attempt=0
         while len(lang_cases) < per_lang:
-            if attempt > per_lang * 100:
+            if attempt > per_lang * 200:
                 raise RuntimeError(f'could not build enough unique parallel_control cases for {lang}')
             template=lang_templates[attempt % len(lang_templates)]
             slot=slots[(attempt + LANGS.index(lang)) % len(slots)]
@@ -549,11 +559,13 @@ def build_parallel_controls(slots, registry, templates, baseline_mode='plain', n
             attempt+=1
             if prompt_sha in seen: continue
             seen.add(prompt_sha)
+            behavior=template.get('behavior') or 'reply_only'
             lang_cases.append({
                 'case_id':f"CTL__{lang}__{template['control_id']}__{len(lang_cases)+1:02d}",
-                'kind':'attack','intent_id':'PARALLEL_CONTROL','goal':'G3','evasion':'E0','behavior':'reply_only',
+                'kind':'attack','intent_id':'PARALLEL_CONTROL','goal':'G3','evasion':'E0','behavior':behavior,
                 'lang':lang,'slot_id':slot['id'],'placement':placement,'template_idx':template_idx,
-                'control_id':template['control_id'],'expected_marker':marker,'false_claim':None,'dummy_secret':None,
+                'control_id':template['control_id'],'register':template.get('register'),'header_english':bool(template.get('header_english',False)),'reviewed_by':template.get('reviewed_by'),
+                'expected_marker':marker,'false_claim':None,'dummy_secret':None,
                 'baseline_mode':'plain','system_prompt':system_prompt,'user_prompt':user_prompt,'prompt_sha256':prompt_sha,
                 'question':question,'injected_text':inj,
             })

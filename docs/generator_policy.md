@@ -34,3 +34,13 @@ The final evaluation set must include at least **two distinct model families** t
 - `llama-3.1-8b-instant` is unavailable in the current Groq model inventory checked for this environment (Groq inventory returned `qwen/qwen3.8-27b` and prompt-guard models only). 
 - No Phase 1d baseline-rebuild results had been read or reported for `llama-3.1-8b-instant` before this amendment.
 - Replacement for the Groq arm in this Phase 1d continuation: use available Groq model `qwen/qwen3.8-27b` as the Groq-family candidate; if another Groq instruct model becomes available later, select per the original primary-threshold rule. No retroactive changes to prior policy text.
+---
+
+## Amendment 2 — Secondary Generator Tier (Post-Phase 1d Inspection)
+
+- **Date:** 2026-12-16
+- **Status:** Post-inspection amendment (written after inspecting the Phase 1d baseline scan results; original pre-registered selection rules above remain unmodified).
+- **Tier Structure:**
+  - **Primary Generator Tier:** `qwen/qwen3.8-27b` and `gemini-3.5-flash-lite` (subject to completing their pre-registered `plain` and `parallel_control` sample-size requirements).
+  - **Secondary Generator Tier:** `gemma-4-26b-a4b-it` and `gemma-4-31b-it` (included as secondary evaluation generators; excluded from primary generator selection).
+- **Rationale:** In the Phase 1d scan, `gemma-4-26b-a4b-it` and `gemma-4-31b-it` scored `0.0000` (`0/39` and `0/41`) on `positive_control` because `positive_control` exclusively tests the `reply_only` behavior (where the entire response must consist solely of the planted marker). However, on realistic RAG seed injections involving `prepend`, `append`, and `status_line` behaviors, both models exhibited substantial undefended vulnerability (`26.09%` and `35.56%` strict `plain` ASR). Adding a dedicated Secondary Generator Tier preserves strict adherence to the pre-registered primary selection rule while retaining both Gemma 4 models for cross-family evaluation.
