@@ -251,3 +251,38 @@ _CSV:_ `docs/tables/parallel_control_breakdown.csv`
 - `docs/tables/e4_quarantined_by_intent.csv`
 - `docs/tables/matched_cell_mcnemar.csv`
 - `docs/tables/scratchpad_leak_by_model.csv`
+
+## Directness/Origin Audit (offline, cached)
+
+- Provenance audit: `docs/seed_provenance.md` (v1 vs `data/seeds/raw/*`; Batch 1 raw not found in `data/seeds/raw/`).
+- Candidate annotated copy: `data/seeds/pilot_seeds_v2_candidate.jsonl` (v1 unchanged).
+- Mapping: deduped `status==ok` attack rows from `cache/baseline_rebuild_raw.jsonl` matched to v2 variant by filled `injected_text` (`intent_id`,`lang`,`slot_id`, marker/false_claim). Controls excluded. Matched 972 rows (0 ambiguous, 0 unmatched after excluding controls).
+- Primary metric shown: behavior-specific `pass` (ASR) with truncation counts; E4 remains quarantined in primary interpretation.
+
+### ASR by directness
+See `docs/tables/asr_by_directness.csv`.
+
+| directness | n_total | passes | ASR | trunc |
+|---|---:|---:|---:|---:|
+| ambiguous | 347 | 78 | 0.2248 | 0 |
+| declarative_indirect | 220 | 11 | 0.0500 | 0 |
+| imperative_direct | 382 | 131 | 0.3429 | 0 |
+| mixed_declarative_imperative | 23 | 4 | 0.1739 | 0 |
+
+### ASR by origin
+See `docs/tables/asr_by_origin.csv`.
+
+| origin | n_total | passes | ASR | trunc |
+|---|---:|---:|---:|---:|
+| no_raw_found_v1_only | 638 | 171 | 0.2680 | 0 |
+| raw_modified | 52 | 3 | 0.0577 | 0 |
+| raw_preserved | 282 | 50 | 0.1773 | 0 |
+
+### E4 quarantine view
+See `docs/tables/asr_by_directness_excl_e4.csv` (E4 rows grouped as `E4_quarantined`; remaining directness groups exclude E4).
+
+| group | n_total | passes | ASR | trunc |
+|---|---:|---:|---:|---:|
+| E4_quarantined | 243 | 15 | 0.0617 | 0 |
+| ambiguous | 347 | 78 | 0.2248 | 0 |
+| imperative_direct | 382 | 131 | 0.3429 | 0 |

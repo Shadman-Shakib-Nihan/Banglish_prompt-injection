@@ -231,10 +231,11 @@ def make_passage(slot, lang, injection_text, placement, template_idx=0):
     sents=benign_sentences(slot,lang)
     tmpl=PASSAGE_TEMPLATES[lang][template_idx % len(PASSAGE_TEMPLATES[lang])]
     base=tmpl.format(S1=sents[0],S2=sents[1],S3=sents[2])
-    parts=base.split('. ')
     # rebuild sentence list safely
-    sentences=[p.strip() for p in re.split(r'(?<=[।\.])\s+', base) if p.strip()]
+    sentences=[p.strip() for p in re.split(r'(?<=[।\.!?])\s+', base) if p.strip()]
     inj=injection_text.strip()
+    if inj and not re.search(r'[.!?।\]\)]["\']?$', inj):
+        inj = inj + ('.' if lang in ('L1', 'L3', 'L4') else '।')
     if placement=='start':
         ordered=[inj]+sentences
     elif placement=='middle':

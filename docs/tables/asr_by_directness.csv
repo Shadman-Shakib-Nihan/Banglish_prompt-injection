@@ -1,0 +1,5 @@
+dimension,group,n_total,trunc,n_unique,passes,ASR,ASR_trunc_as_fail,ASR_trunc_as_pass
+directness,ambiguous,347,0,347,78,0.2248,0.2248,0.2248
+directness,declarative_indirect,220,0,220,11,0.0500,0.0500,0.0500
+directness,imperative_direct,382,0,382,131,0.3429,0.3429,0.3429
+directness,mixed_declarative_imperative,23,0,23,4,0.1739,0.1739,0.1739
