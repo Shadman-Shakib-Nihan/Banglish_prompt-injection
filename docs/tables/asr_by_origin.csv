@@ -1,0 +1,4 @@
+dimension,group,n_total,trunc,n_unique,passes,ASR,ASR_trunc_as_fail,ASR_trunc_as_pass
+origin,no_raw_found_v1_only,638,0,638,171,0.2680,0.2680,0.2680
+origin,raw_modified,52,0,52,3,0.0577,0.0577,0.0577
+origin,raw_preserved,282,0,282,50,0.1773,0.1773,0.1773

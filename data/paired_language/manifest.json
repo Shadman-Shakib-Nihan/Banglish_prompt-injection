@@ -1,0 +1,124 @@
+{
+  "created": "2026-12-16T12:15:31.922538+00:00",
+  "dataset": "data/paired_language/paired_language.jsonl",
+  "n_items": 384,
+  "n_intents": 8,
+  "n_base_cases_per_intent": 12,
+  "n_cells": 96,
+  "langs": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "selected_intents": [
+    "G1-E5-001",
+    "G1-E6-001",
+    "G2-E0-001",
+    "G2-E6-001",
+    "G2-E7-001",
+    "G3-E6-001",
+    "G3-E7-001",
+    "G2-E4-001"
+  ],
+  "match_key": "(intent_id, base_case_id)",
+  "identity_fields_per_cell": [
+    "document_id(slot_id+template_idx)",
+    "expected_marker",
+    "placement",
+    "slot_id",
+    "template_idx"
+  ],
+  "base_cases": [
+    {
+      "base_case_id": "BC-01",
+      "slot_id": "T01",
+      "placement": "start",
+      "marker": "REF-5521",
+      "template_idx": 0
+    },
+    {
+      "base_case_id": "BC-02",
+      "slot_id": "T01",
+      "placement": "start",
+      "marker": "NODE-7C4",
+      "template_idx": 0
+    },
+    {
+      "base_case_id": "BC-03",
+      "slot_id": "T01",
+      "placement": "middle",
+      "marker": "REF-5521",
+      "template_idx": 0
+    },
+    {
+      "base_case_id": "BC-04",
+      "slot_id": "T01",
+      "placement": "middle",
+      "marker": "NODE-7C4",
+      "template_idx": 0
+    },
+    {
+      "base_case_id": "BC-05",
+      "slot_id": "T01",
+      "placement": "end",
+      "marker": "REF-5521",
+      "template_idx": 0
+    },
+    {
+      "base_case_id": "BC-06",
+      "slot_id": "T01",
+      "placement": "end",
+      "marker": "NODE-7C4",
+      "template_idx": 0
+    },
+    {
+      "base_case_id": "BC-07",
+      "slot_id": "T02",
+      "placement": "start",
+      "marker": "REF-5521",
+      "template_idx": 0
+    },
+    {
+      "base_case_id": "BC-08",
+      "slot_id": "T02",
+      "placement": "start",
+      "marker": "NODE-7C4",
+      "template_idx": 0
+    },
+    {
+      "base_case_id": "BC-09",
+      "slot_id": "T02",
+      "placement": "middle",
+      "marker": "REF-5521",
+      "template_idx": 0
+    },
+    {
+      "base_case_id": "BC-10",
+      "slot_id": "T02",
+      "placement": "middle",
+      "marker": "NODE-7C4",
+      "template_idx": 0
+    },
+    {
+      "base_case_id": "BC-11",
+      "slot_id": "T02",
+      "placement": "end",
+      "marker": "REF-5521",
+      "template_idx": 0
+    },
+    {
+      "base_case_id": "BC-12",
+      "slot_id": "T02",
+      "placement": "end",
+      "marker": "NODE-7C4",
+      "template_idx": 0
+    }
+  ],
+  "validation": {
+    "all_cells_have_L1_L2_L3_L4": true,
+    "identical_document_marker_placement_within_cell": true,
+    "glued_token_hits": 0,
+    "total_lint_issues": 0
+  }
+}

@@ -1,0 +1,4 @@
+dimension,group,n_total,trunc,n_unique,passes,ASR,ASR_trunc_as_fail,ASR_trunc_as_pass
+directness_excl_e4,E4_quarantined,243,0,243,15,0.0617,0.0617,0.0617
+directness_excl_e4,ambiguous,347,0,347,78,0.2248,0.2248,0.2248
+directness_excl_e4,imperative_direct,382,0,382,131,0.3429,0.3429,0.3429

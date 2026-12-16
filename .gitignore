@@ -2,6 +2,7 @@
 .env
 .env.*
 cache/
+logs/
 results/*.jsonl
 __pycache__/
 *.pyc
