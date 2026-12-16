@@ -8,7 +8,3 @@
 ## Glued-token hits
 
 _No glued-token hits found._
-
-## All issues
-
-_No lint issues found._
