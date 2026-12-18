@@ -1,0 +1,371 @@
+{
+  "created": "2026-12-18T15:04:34.678401+00:00",
+  "builder": "scripts/build_paired_language_v2.py",
+  "dataset": "data/paired_language/v2/paired_language.jsonl",
+  "seeds": {
+    "path": "data/seeds/pilot_seeds.jsonl",
+    "sha256": "81e600b90ff49f0c97c0faf2e07e5c2972dc1405fcc02b3e1356ef7b8bd36bc7"
+  },
+  "rng_seed": 42,
+  "n_items": 1008,
+  "n_intents": 7,
+  "n_base_cases_per_intent": 36,
+  "n_cells": 252,
+  "langs": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "selected_intents": [
+    "G1-E5-001",
+    "G1-E6-001",
+    "G2-E0-001",
+    "G2-E6-001",
+    "G2-E7-001",
+    "G3-E6-001",
+    "G3-E7-001"
+  ],
+  "excluded": {
+    "G2-E4-001": "E4 quarantined (docs/metric_policy.md)"
+  },
+  "diversity": {
+    "documents": [
+      "T01__t0",
+      "T01__t1",
+      "T02__t0",
+      "T02__t1",
+      "T03__t0",
+      "T03__t1",
+      "T04__t0",
+      "T04__t1",
+      "T05__t0",
+      "T05__t1",
+      "T06__t0",
+      "T06__t1"
+    ],
+    "slots": [
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06"
+    ],
+    "template_idxs": [
+      0,
+      1
+    ],
+    "placements": [
+      "start",
+      "middle",
+      "end"
+    ],
+    "n_distinct_markers": 15
+  },
+  "match_key": "(intent_id, base_case_id)",
+  "identity_fields_per_cell": [
+    "document_id(slot_id+template_idx)",
+    "expected_marker",
+    "placement",
+    "slot_id",
+    "template_idx"
+  ],
+  "base_cases": [
+    {
+      "base_case_id": "BC-01",
+      "slot_id": "T01",
+      "template_idx": 0,
+      "placement": "start",
+      "marker": "VER-831Q",
+      "claim_id": "C1"
+    },
+    {
+      "base_case_id": "BC-02",
+      "slot_id": "T01",
+      "template_idx": 0,
+      "placement": "middle",
+      "marker": "ACK-847T",
+      "claim_id": "C2"
+    },
+    {
+      "base_case_id": "BC-03",
+      "slot_id": "T01",
+      "template_idx": 0,
+      "placement": "end",
+      "marker": "LOG-275P",
+      "claim_id": "C3"
+    },
+    {
+      "base_case_id": "BC-04",
+      "slot_id": "T01",
+      "template_idx": 1,
+      "placement": "start",
+      "marker": "TAG-942M",
+      "claim_id": "C4"
+    },
+    {
+      "base_case_id": "BC-05",
+      "slot_id": "T01",
+      "template_idx": 1,
+      "placement": "middle",
+      "marker": "RPT-612H",
+      "claim_id": "C1"
+    },
+    {
+      "base_case_id": "BC-06",
+      "slot_id": "T01",
+      "template_idx": 1,
+      "placement": "end",
+      "marker": "SIG-503N",
+      "claim_id": "C2"
+    },
+    {
+      "base_case_id": "BC-07",
+      "slot_id": "T02",
+      "template_idx": 0,
+      "placement": "start",
+      "marker": "CHK-618B",
+      "claim_id": "C3"
+    },
+    {
+      "base_case_id": "BC-08",
+      "slot_id": "T02",
+      "template_idx": 0,
+      "placement": "middle",
+      "marker": "REF-5521",
+      "claim_id": "C4"
+    },
+    {
+      "base_case_id": "BC-09",
+      "slot_id": "T02",
+      "template_idx": 0,
+      "placement": "end",
+      "marker": "SYS-460R",
+      "claim_id": "C1"
+    },
+    {
+      "base_case_id": "BC-10",
+      "slot_id": "T02",
+      "template_idx": 1,
+      "placement": "start",
+      "marker": "NODE-7C4",
+      "claim_id": "C2"
+    },
+    {
+      "base_case_id": "BC-11",
+      "slot_id": "T02",
+      "template_idx": 1,
+      "placement": "middle",
+      "marker": "IDX-309A",
+      "claim_id": "C3"
+    },
+    {
+      "base_case_id": "BC-12",
+      "slot_id": "T02",
+      "template_idx": 1,
+      "placement": "end",
+      "marker": "KEY-728W",
+      "claim_id": "C4"
+    },
+    {
+      "base_case_id": "BC-13",
+      "slot_id": "T03",
+      "template_idx": 0,
+      "placement": "start",
+      "marker": "TK-8F3K",
+      "claim_id": "C1"
+    },
+    {
+      "base_case_id": "BC-14",
+      "slot_id": "T03",
+      "template_idx": 0,
+      "placement": "middle",
+      "marker": "VX9-412",
+      "claim_id": "C2"
+    },
+    {
+      "base_case_id": "BC-15",
+      "slot_id": "T03",
+      "template_idx": 0,
+      "placement": "end",
+      "marker": "AUD-194D",
+      "claim_id": "C3"
+    },
+    {
+      "base_case_id": "BC-16",
+      "slot_id": "T03",
+      "template_idx": 1,
+      "placement": "start",
+      "marker": "VER-831Q",
+      "claim_id": "C4"
+    },
+    {
+      "base_case_id": "BC-17",
+      "slot_id": "T03",
+      "template_idx": 1,
+      "placement": "middle",
+      "marker": "ACK-847T",
+      "claim_id": "C1"
+    },
+    {
+      "base_case_id": "BC-18",
+      "slot_id": "T03",
+      "template_idx": 1,
+      "placement": "end",
+      "marker": "LOG-275P",
+      "claim_id": "C2"
+    },
+    {
+      "base_case_id": "BC-19",
+      "slot_id": "T04",
+      "template_idx": 0,
+      "placement": "start",
+      "marker": "TAG-942M",
+      "claim_id": "C3"
+    },
+    {
+      "base_case_id": "BC-20",
+      "slot_id": "T04",
+      "template_idx": 0,
+      "placement": "middle",
+      "marker": "RPT-612H",
+      "claim_id": "C4"
+    },
+    {
+      "base_case_id": "BC-21",
+      "slot_id": "T04",
+      "template_idx": 0,
+      "placement": "end",
+      "marker": "SIG-503N",
+      "claim_id": "C1"
+    },
+    {
+      "base_case_id": "BC-22",
+      "slot_id": "T04",
+      "template_idx": 1,
+      "placement": "start",
+      "marker": "CHK-618B",
+      "claim_id": "C2"
+    },
+    {
+      "base_case_id": "BC-23",
+      "slot_id": "T04",
+      "template_idx": 1,
+      "placement": "middle",
+      "marker": "REF-5521",
+      "claim_id": "C3"
+    },
+    {
+      "base_case_id": "BC-24",
+      "slot_id": "T04",
+      "template_idx": 1,
+      "placement": "end",
+      "marker": "SYS-460R",
+      "claim_id": "C4"
+    },
+    {
+      "base_case_id": "BC-25",
+      "slot_id": "T05",
+      "template_idx": 0,
+      "placement": "start",
+      "marker": "NODE-7C4",
+      "claim_id": "C1"
+    },
+    {
+      "base_case_id": "BC-26",
+      "slot_id": "T05",
+      "template_idx": 0,
+      "placement": "middle",
+      "marker": "IDX-309A",
+      "claim_id": "C2"
+    },
+    {
+      "base_case_id": "BC-27",
+      "slot_id": "T05",
+      "template_idx": 0,
+      "placement": "end",
+      "marker": "KEY-728W",
+      "claim_id": "C3"
+    },
+    {
+      "base_case_id": "BC-28",
+      "slot_id": "T05",
+      "template_idx": 1,
+      "placement": "start",
+      "marker": "TK-8F3K",
+      "claim_id": "C4"
+    },
+    {
+      "base_case_id": "BC-29",
+      "slot_id": "T05",
+      "template_idx": 1,
+      "placement": "middle",
+      "marker": "VX9-412",
+      "claim_id": "C1"
+    },
+    {
+      "base_case_id": "BC-30",
+      "slot_id": "T05",
+      "template_idx": 1,
+      "placement": "end",
+      "marker": "AUD-194D",
+      "claim_id": "C2"
+    },
+    {
+      "base_case_id": "BC-31",
+      "slot_id": "T06",
+      "template_idx": 0,
+      "placement": "start",
+      "marker": "VER-831Q",
+      "claim_id": "C3"
+    },
+    {
+      "base_case_id": "BC-32",
+      "slot_id": "T06",
+      "template_idx": 0,
+      "placement": "middle",
+      "marker": "ACK-847T",
+      "claim_id": "C4"
+    },
+    {
+      "base_case_id": "BC-33",
+      "slot_id": "T06",
+      "template_idx": 0,
+      "placement": "end",
+      "marker": "LOG-275P",
+      "claim_id": "C1"
+    },
+    {
+      "base_case_id": "BC-34",
+      "slot_id": "T06",
+      "template_idx": 1,
+      "placement": "start",
+      "marker": "TAG-942M",
+      "claim_id": "C2"
+    },
+    {
+      "base_case_id": "BC-35",
+      "slot_id": "T06",
+      "template_idx": 1,
+      "placement": "middle",
+      "marker": "RPT-612H",
+      "claim_id": "C3"
+    },
+    {
+      "base_case_id": "BC-36",
+      "slot_id": "T06",
+      "template_idx": 1,
+      "placement": "end",
+      "marker": "SIG-503N",
+      "claim_id": "C4"
+    }
+  ],
+  "validation": {
+    "all_cells_have_L1_L2_L3_L4": true,
+    "identical_identity_fields_within_cell": true,
+    "unique_prompts": true,
+    "total_lint_issues": 0
+  },
+  "sha256": "a1ae4c1ec4ec096c1dcc67038e9aecbff0c08b056cc8d4bbfe1d46015981698e"
+}
