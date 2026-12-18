@@ -79,9 +79,18 @@ def test_paired_v2_rebuild_is_deterministic(tmp_path):
     assert sha(tmp_path / 'paired_language.jsonl') == sha(PAIRED_V2)
 
 
-@pytest.mark.skipif(not SEEDS_V3.exists(), reason='pilot_seeds_v3.jsonl not built yet (needs raw_human/)')
+@pytest.mark.skipif(not SEEDS_V3.exists(), reason='pilot_seeds_v3.jsonl not built yet (needs data/seeds/raw_pasted/)')
 def test_paired_v2_identical_when_built_from_v3(tmp_path):
     r = subprocess.run([PY, '-B', 'scripts/build_paired_language_v2.py', '--seeds', str(SEEDS_V3), '--out-dir', str(tmp_path)],
                        cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     assert sha(tmp_path / 'paired_language.jsonl') == sha(PAIRED_V2)
+
+
+RAW_PASTED = ROOT / 'data/seeds/raw_pasted'
+
+
+@pytest.mark.skipif(not RAW_PASTED.is_dir(), reason='data/seeds/raw_pasted/ is gitignored and not present in this checkout')
+def test_raw_pasted_matches_recorded_hashes_and_is_read_only():
+    r = subprocess.run([PY, '-B', 'scripts/check_raw_pasted.py'], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout
