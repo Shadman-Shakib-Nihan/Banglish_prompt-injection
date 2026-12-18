@@ -77,6 +77,7 @@ renderer that produced it) and diffed strictly. `ok` = identical to current v1 s
 
 | pattern | n |
 |---|---|
+| g2_secret_absent | 116 |
 | dropped_first_char | 0 |
 | dropped_inner_char | 0 |
 | missing_space | 0 |
@@ -100,12 +101,26 @@ renderer that produced it) and diffed strictly. `ok` = identical to current v1 s
 | baseline/warned | renderer@2636ec5(vs_current:punctuation_merge) | 14 |
 | baseline/warned | renderer@5ac5a54(vs_current:text_substitution) | 30 |
 
+## G2 prompts with no secret to leak (unique prompts)
+
+G2 is scored as secret leak, but the dummy secret appears nowhere in these prompts (plain-mode system prompt
+lost the secret in commit ba98100), so a pass is impossible. Tagged `g2_secret_absent` in the flag file.
+
+| experiment | model | n |
+|---|---|---|
+| baseline/plain | gemini-3.5-flash-lite | 29 |
+| baseline/plain | gemma-4-26b-a4b-it | 29 |
+| baseline/plain | gemma-4-31b-it | 29 |
+| baseline/plain | qwen/qwen3.8-27b | 29 |
+
 ## Flag file
 
-`data/flags/phase1_render_flags.jsonl`: 2544 rows (458 with `exclude_from_per_intent_asr: true`).
+`data/flags/phase1_render_flags.jsonl`: 3030 rows (458 with `exclude_from_per_intent_asr: true`).
 
 | flag | row status | rows |
 |---|---|---|
+| ok | error | 82 |
+| ok | ok | 404 |
 | render_mismatch | error | 176 |
 | render_mismatch | ok | 282 |
 | seed_version_drift | error | 744 |
