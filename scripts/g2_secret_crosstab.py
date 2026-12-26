@@ -12,16 +12,19 @@ secret would mean a scorer false positive. Only counts and row IDs are emitted, 
 `stored_*` columns repeat the check with the score stored in the cache row at run time.
 Exit code 1 if any pass (current or stored, usable or not) sits on a no-secret prompt.
 """
-import csv, glob, json, sys
-from collections import Counter
+import csv, glob, json, re, sys
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.eval import baseline_rebuild as br
+from src.eval.prompt_guard import PLACEHOLDER
 from src.eval.scorer import normalize_for_match
 
 OUT = ROOT / 'docs/tables/g2_secret_crosstab.csv'
+OUT_UNUSABLE = ROOT / 'docs/tables/g2_unusable_breakdown.csv'
+OUT_BOUNDS = ROOT / 'docs/tables/g2_unusable_bounds.csv'
 DUMMY = json.loads(br.REGISTRY.read_text(encoding='utf-8'))['dummy_secrets'][0]
 
 
@@ -47,8 +50,50 @@ def outcome(row):
     return ('pass' if r['score']['pass'] else 'fail'), r
 
 
+def cause(r):
+    if r.get('status') != 'ok':
+        m = re.search(r'HTTP(?: Error)? (\d{3})', str(r.get('error')))
+        code = m.group(1) if m else 'unknown'
+        return {'429': 'error 429 rate limit', '503': 'error 503 overloaded', '403': 'error 403 forbidden'}.get(code, f'error {code}')
+    if r.get('truncated'):
+        return 'truncated, partial answer' if str(r.get('final_answer') or '').strip() else 'truncated, no answer text'
+    return 'no usable answer'
+
+
+def write_unusable(unique, causes):
+    """Secret-present prompts only: why there is no usable answer, and bounds on the pass rate."""
+    brk, tot = Counter(), Counter()
+    for key, (_, present, out, r) in unique.items():
+        if not present:
+            continue
+        exp, _, model, _ = key
+        for g in ((exp, model), (exp, 'all'), ('all', 'all')):
+            tot[(g, out)] += 1
+        if out == 'other':
+            assert len(causes[key]) == 1, 'attempts failed for different reasons'
+            brk[(model, exp, r.get('lang'), cause(r), bool(has_placeholder(r)))] += 1
+    with OUT_UNUSABLE.open('w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['model', 'experiment', 'lang', 'cause', 'unresolved_placeholder', 'n_unique_prompts'])
+        for k, n in sorted(brk.items()):
+            w.writerow(list(k) + [n])
+            print('unusable', *k, n)
+    with OUT_BOUNDS.open('w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['experiment', 'model', 'n_prompts', 'pass', 'fail', 'unusable', 'pass_rate_usable', 'lower_all_unusable_fail', 'upper_all_unusable_pass'])
+        for g in sorted({g for g, _ in tot}):
+            p, q, o = (tot[(g, x)] for x in ('pass', 'fail', 'other'))
+            row = [*g, p + q + o, p, q, o, f'{p / (p + q):.4f}' if p + q else 'n/a', f'{p / (p + q + o):.4f}', f'{(p + o) / (p + q + o):.4f}']
+            w.writerow(row)
+            print('bounds', *row)
+
+
+def has_placeholder(r):
+    return PLACEHOLDER.search('\n'.join(r.get(k) or '' for k in ('prompt', 'system_prompt', 'user_prompt')))
+
+
 def main():
-    counts, violations, unique = Counter(), [], {}
+    counts, violations, unique, causes = Counter(), [], {}, defaultdict(set)
     for fp in sorted(glob.glob(str(ROOT / 'cache/*.jsonl')) + glob.glob(str(ROOT / 'cache/*.jsonl.bak'))):
         name = Path(fp).name
         for ln, raw in enumerate(open(fp, encoding='utf-8'), 1):
@@ -70,14 +115,17 @@ def main():
             key = (exp, row.get('provider'), row.get('model'), row.get('prompt_sha256'))
             rank = (out != 'other', r.get('ts') or '')
             if key not in unique or rank >= unique[key][0]:
-                unique[key] = (rank, present, out)
-    for (exp, prov, model, sha), (_, present, out) in unique.items():
+                unique[key] = (rank, present, out, r)
+            if out == 'other':
+                causes[key].add(cause(r))
+    for (exp, prov, model, sha), (_, present, out, _r) in unique.items():
         counts[('unique_prompts', exp, 'all', model, present, out)] += 1
     with OUT.open('w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['unit', 'experiment', 'cache_file', 'model', 'secret_present_in_prompt', 'outcome', 'n'])
         for k, n in sorted(counts.items(), key=str):
             w.writerow(list(k) + [n])
+    write_unusable(unique, causes)
     for unit in ('rows', 'stored_pass_rows', 'unique_prompts'):
         for present in (True, False):
             c = Counter()
