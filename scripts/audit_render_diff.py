@@ -343,7 +343,7 @@ def main():
                                   'experiment': exp, 'intent_id': iid_safe(row), 'lang': row.get('lang'),
                                   'row_status': row.get('status'), 'flag': status, 'pattern': pattern,
                                   'g2_secret_absent': res['g2_secret_absent'],
-                                  'exclude_from_per_intent_asr': status == 'render_mismatch'})
+                                  'exclude_from_per_intent_asr': status == 'render_mismatch' or res['g2_secret_absent']})
     OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     with OUT_CSV.open('w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
@@ -414,6 +414,25 @@ def write_md(counts, dedup, flags):
     L += ['## Pattern totals (unique prompts)', '', md([[k, tot[k]] for k in PATTERN_CLASSES], ['pattern', 'n']), '']
     by_src = Counter((exp, pat) for (exp, model, rs, st, pat) in dedup.values() if st == 'seed_version_drift')
     L += ['## Drift sources (unique prompts)', '', md([[e, p, n] for (e, p), n in sorted(by_src.items())], ['experiment', 'pattern', 'n']), '']
+    rule = Counter()
+    for (fname, exp, model, rs, st, pat), n in counts.items():
+        cls = ('excluded: unfilled placeholder' if st == 'render_mismatch' else
+               'appendix `pre-fix`: G2 no-secret' if 'g2_secret_absent' in pat else
+               'appendix `pre-fix`: pre-freeze parallel control' if 'source:ctrl@' in pat else
+               'appendix `pre-fix`: older renderer' if st == 'seed_version_drift' else
+               'headline: exact match' if st == 'ok' else st)
+        rule[cls] += n
+    n_ok = sum(n for k, n in counts.items() if k[4] == 'ok')
+    n_nosecret = sum(n for k, n in counts.items() if k[4] == 'ok' and 'g2_secret_absent' in k[5])
+    L += ['## Exclusion rule (owner decision, 2026-12-26)', '',
+          'One rule for all Phase 1 reporting. **Headline tables use exact-match rows only**: `ok` in this audit (current v1',
+          'sources + current renderer) and the G2 secret present where G2 is scored. Older-renderer, G2 no-secret and',
+          'pre-freeze control rows are reported only in an appendix labelled `pre-fix`. Rows with an unfilled placeholder',
+          'are excluded everywhere.', '',
+          md([[k, n] for k, n in sorted(rule.items(), reverse=True)], ['class', 'cached rows']), '',
+          f'`ok` alone covers {n_ok} rows, but {n_nosecret} of those are G2 no-secret rows (the current renderer drops the secret),',
+          f'so the headline set is {n_ok - n_nosecret}. These are raw cache lines, including errors and copies of the same call in several',
+          'cache files; they are not sample sizes. Report `n_unique` from the deduplicated tables.', '']
     ok_rows = Counter((f['flag'], f['row_status']) for f in flags)
     g2 = Counter((exp, model) for (exp, model, rs, st, pat) in dedup.values() if 'g2_secret_absent' in pat)
     L += ['## G2 prompts with no secret to leak (unique prompts)', '',

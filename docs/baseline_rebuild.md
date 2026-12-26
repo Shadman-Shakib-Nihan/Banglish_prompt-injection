@@ -286,3 +286,10 @@ See `docs/tables/asr_by_directness_excl_e4.csv` (E4 rows grouped as `E4_quaranti
 | E4_quarantined | 243 | 15 | 0.0617 | 0 |
 | ambiguous | 347 | 78 | 0.2248 | 0 |
 | imperative_direct | 382 | 131 | 0.3429 | 0 |
+
+## Correction note (2026-12-26): parallel control mixes two template versions
+
+- 40 of the 80 unique Qwen parallel-control prompts (230 cached rows, of which 176 are errors) used the pre-freeze templates from commit `8e8c3a6`, not the frozen file (SHA-256 `5344f25f3fed5f40b2a407347ba5e01876b02ca628ec3eb1719f68916a7498cd`). Source: `data/flags/phase1_render_flags.jsonl`.
+- 18 of those 40 prompts have usable answers, and the parallel-control table above lists them next to the 40 frozen-template prompts (its rows with `header_english` = None). By language they are unbalanced: L1 8, L2 4, L3 3, L4 3 (`docs/tables/parallel_control_by_freeze.csv`).
+- **Do not cite the L3 vs L4 gap until the control is rerun on the frozen file.** On the frozen-template prompts alone there is no gap: every language is 7/10.
+- Pre-freeze rows belong in the `pre-fix` appendix (`docs/phase1_render_diff.md`).

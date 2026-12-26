@@ -1,0 +1,11 @@
+class,row_status,rows
+excluded_placeholder,error,176
+excluded_placeholder,ok,282
+headline_exact_match,error,807
+headline_exact_match,ok,3416
+pre-fix_no_secret,error,82
+pre-fix_no_secret,ok,404
+pre-fix_older_renderer,error,568
+pre-fix_older_renderer,ok,1288
+pre-fix_pre_freeze_control,error,176
+pre-fix_pre_freeze_control,ok,54
