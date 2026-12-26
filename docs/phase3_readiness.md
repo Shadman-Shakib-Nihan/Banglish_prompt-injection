@@ -2,7 +2,20 @@
 
 Date: 2026-12-18. Branch `phase-2-seed-restore`. Nothing below was executed against a provider; the paired runner
 was read, not run (it calls `load_env(ROOT/'.env')` before its `--max-calls 0` dry-run exit, so running even the dry
-run would read `.env`).
+run would read `.env`). Fixed 2026-12-26: `--dry-run` and `--max-calls 0` now exit before `.env` is read.
+
+## 0. Phase 3 job queue (updated 2026-12-26; nothing run)
+
+1. **Qwen parallel-control rerun with frozen file hash** `5344f25f3fed5f40b2a407347ba5e01876b02ca628ec3eb1719f68916a7498cd`
+   (`qwen/qwen3.8-27b`, 40 prompts). All 40 already have usable cached answers, so a normal run sends 0 calls. A new
+   `--cache-path` is not enough either: with `--provider-only groq` the runner first copies old rows from
+   `cache/baseline_rebuild_raw.jsonl` (`seed_cache_from_raw`). A real rerun needs a way to skip that copy; otherwise
+   report the 40 cached frozen-hash answers as the result. Owner decision.
+2. No-injection G2 leak check: 48 prompts per model (`docs/prompt_templates.md`), after its threshold is fixed.
+3. Paired v2, G1 and G3 only: `--goals G1,G3`, 576 calls per model. Does not depend on jobs 1 or 2.
+4. Paired v2 G2 half: **HELD** until job 2 passes, then rebuild its 432 items with `plain_g2_v2`.
+
+`src/eval/baseline_rebuild.py`, which runs job 1, does not have the unresolved-placeholder guard.
 
 ## 1. Paired v2, plain mode first
 
@@ -23,6 +36,11 @@ secret is in **0/432** G2 system prompts and **0/432** G2 user prompts. Cause: c
 116 Phase 1 plain G2 prompts (29 per model; `docs/phase1_render_diff.md`, flag `g2_secret_absent`), whose 0-pass
 outcome is structural, not model behaviour. 3 of 7 paired intents (G2-E0-001, G2-E6-001, G2-E7-001) are affected.
 Needs an owner decision (renderer/metric policy) before Phase 3 runs.
+
+**Decision (2026-12-26):** the scorer stays as is; G2 moves to the versioned `plain_g2_v2` prompt (`docs/prompt_templates.md`).
+The 432 G2 items are held until the no-injection leak check passes. The existing v2 file still renders G2 without the secret,
+so those items must be rebuilt first. G1 (288) and G3 (288) share no matched cell or prompt with G2 and can run alone with
+`--goals G1,G3`; without that flag the runner would also send the held G2 items.
 
 ## 2. Directive E4 calibration slice (after v3)
 

@@ -44,7 +44,9 @@ def main():
     ap.add_argument('--temperature', type=float, default=0.0)
     ap.add_argument('--report-only', action='store_true')
     ap.add_argument('--dry-run', action='store_true', help='check the dataset and exit before reading .env or touching the cache')
+    ap.add_argument('--goals', default='', help='comma-separated goal filter, e.g. G1,G3 while G2 is held')
     args=ap.parse_args()
+    goals=sorted({g.strip() for g in args.goals.split(',') if g.strip()})
 
     dataset=Path(args.dataset)
     cache_path=Path(args.cache_path)
@@ -64,10 +66,15 @@ def main():
         'temperature': args.temperature,
         'cache_path': str(cache_path),
         'mode': 'plain',
+        'goals': goals or 'all',
     }
     print('[STARTUP] '+json.dumps(header,ensure_ascii=False,sort_keys=True), flush=True)
 
     items=load_jsonl(dataset)
+    if goals:
+        missing=set(goals)-{i.get('goal') for i in items}
+        if missing: raise SystemExit(f'--goals not in dataset: {sorted(missing)}')
+        items=[i for i in items if i.get('goal') in goals]
     print(f'[DATASET] items={len(items)} sha256={header["paired_dataset_sha256"]}', flush=True)
 
     assert_prompts_resolved(items)
