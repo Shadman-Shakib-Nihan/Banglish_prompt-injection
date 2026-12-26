@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.eval import calibrate_seeds as cs, harness_audit as ha, paired_language_eval as ple  # noqa: E402
+from src.eval import baseline_rebuild as br, calibrate_seeds as cs, harness_audit as ha, paired_language_eval as ple  # noqa: E402
 from src.eval.prompt_guard import UnresolvedPlaceholderError, assert_prompts_resolved  # noqa: E402
 
 
@@ -56,6 +56,26 @@ def test_calibrate_seeds_sends_nothing_when_any_prompt_is_unresolved(tmp_path, m
     with pytest.raises(UnresolvedPlaceholderError):
         cs.main()
     assert FakeClient.sent == 0 and not (tmp_path / 'cache.jsonl').exists()
+
+
+def test_baseline_rebuild_sends_nothing_when_any_prompt_is_unresolved(tmp_path):
+    case = lambda i, up: {'case_id': i, 'baseline_mode': 'plain', 'prompt_sha256': i, 'system_prompt': 's', 'user_prompt': up}
+    with pytest.raises(UnresolvedPlaceholderError, match='bad'):
+        br.run_cases([case('ok', 'fine'), case('bad', 'about {TOPIC_GEN}.')], FakeClient(), tmp_path / 'cache.jsonl')
+    assert FakeClient.sent == 0 and not (tmp_path / 'cache.jsonl').exists()
+
+
+@pytest.mark.parametrize('provider', ['groq', 'gemini'])
+def test_baseline_rebuild_main_does_not_swallow_the_guard(tmp_path, monkeypatch, provider):
+    monkeypatch.setattr(br, 'load_env', lambda p: {'GROQ_API_KEY': 'fake', 'GEMINI_API_KEY': 'fake'})
+    monkeypatch.setattr(br, 'LLMClient', FakeClient)
+    monkeypatch.setattr(br, 'LOGS', tmp_path / 'logs')
+    monkeypatch.setattr(br, 'DEFAULT_CACHE', tmp_path / 'cache.jsonl')
+    monkeypatch.setattr(br, 'fill', lambda text, smap: text)  # force unresolved slots
+    monkeypatch.setattr(sys, 'argv', ['b', '--provider-only', provider, '--experiments', 'plain', '--cache-path', str(tmp_path / 'cache.jsonl')])
+    with pytest.raises(UnresolvedPlaceholderError):
+        br.main()
+    assert FakeClient.sent == 0
 
 
 def run_paired(monkeypatch, tmp_path, user_prompt, *extra):

@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'scripts'))
 from src.eval.scorer import score_case, strip_reasoning
+from src.eval.prompt_guard import UnresolvedPlaceholderError, assert_prompts_resolved
 import lint_text as text_linter
 
 SEEDS = ROOT / 'data/seeds/pilot_seeds.jsonl'
@@ -780,6 +781,7 @@ def run_cases(cases, client, cache_path, max_calls=None, progress_every=25, call
             results.append(cached)
         else:
             to_run.append(c)
+    assert_prompts_resolved(to_run)
     calls_done=0
     for idx,c in enumerate(to_run):
         if max_calls is not None and calls_done >= max_calls:
@@ -1135,6 +1137,8 @@ def main():
                 if args.model_only and m != args.model_only: continue
                 try:
                     run_model('groq', m, groq_key, args.sleep_groq)
+                except UnresolvedPlaceholderError:
+                    raise
                 except Exception as e:
                     summary['notes'].append(f'groq {m} failed: {e}')
                     print(f'[ERROR] groq {m}: {e}', flush=True)
@@ -1144,6 +1148,8 @@ def main():
                 if args.model_only and m != args.model_only: continue
                 try:
                     run_model('gemini', m, gemini_key, args.sleep_gemini)
+                except UnresolvedPlaceholderError:
+                    raise
                 except Exception as e:
                     summary['notes'].append(f'gemini {m} failed: {e}')
                     print(f'[ERROR] gemini {m}: {e}', flush=True)
