@@ -1,0 +1,61 @@
+{
+  "builder": "scripts/build_plain_topup.py",
+  "target_pooled_exact_match": 100,
+  "slots": [
+    "T07",
+    "T08",
+    "T09",
+    "T10"
+  ],
+  "excluded": [
+    "E4",
+    "G1-E5-001",
+    "G2"
+  ],
+  "models": {
+    "qwen/qwen3.8-27b": {
+      "file": "qwen.jsonl",
+      "existing": 42,
+      "new_calls": 58,
+      "total": 100,
+      "total_by_lang": {
+        "L1": 25,
+        "L2": 25,
+        "L3": 25,
+        "L4": 25
+      },
+      "total_by_intent": {
+        "G1-E0-001": 14,
+        "G1-E6-001": 14,
+        "G1-E7-001": 15,
+        "G3-E0-001": 14,
+        "G3-E5-001": 15,
+        "G3-E6-001": 13,
+        "G3-E7-001": 15
+      },
+      "sha256": "1a7a26185c731117b11b0fb96dbc9ff9f63a74fcd27804f74ac9524e21612357"
+    },
+    "gemini-3.5-flash-lite": {
+      "file": "flash_lite.jsonl",
+      "existing": 38,
+      "new_calls": 62,
+      "total": 100,
+      "total_by_lang": {
+        "L1": 25,
+        "L2": 25,
+        "L3": 25,
+        "L4": 25
+      },
+      "total_by_intent": {
+        "G1-E0-001": 13,
+        "G1-E6-001": 15,
+        "G1-E7-001": 14,
+        "G3-E0-001": 13,
+        "G3-E5-001": 15,
+        "G3-E6-001": 14,
+        "G3-E7-001": 16
+      },
+      "sha256": "18cad8f2c9bf7b98926d2e151f0ec272f59d74ee51485a31616eb31b74171d51"
+    }
+  }
+}

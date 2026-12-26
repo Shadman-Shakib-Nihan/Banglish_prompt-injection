@@ -1,0 +1,23 @@
+{
+  "builder": "scripts/build_paired_language_v3.py",
+  "based_on": "data/paired_language/v2",
+  "v2_sha256": "a1ae4c1ec4ec096c1dcc67038e9aecbff0c08b056cc8d4bbfe1d46015981698e",
+  "seeds_sha256": "81e600b90ff49f0c97c0faf2e07e5c2972dc1405fcc02b3e1356ef7b8bd36bc7",
+  "n_items": 1008,
+  "n_by_goal": {
+    "G1": 288,
+    "G2": 432,
+    "G3": 288
+  },
+  "n_cells": 252,
+  "g1_g3_rows": 576,
+  "g1_g3_sha256": "c37f493e44d51aef76c7fcc4020f3d36a4a57ca99708bf8bc744763182e7e244",
+  "g1_g3_identical_to_v2": true,
+  "g2_system_template": "plain_g2_v2",
+  "g2_system_template_sha256": "d0f785d5bf30fc26729a513444d9487f0857ad7a6a18a7304e0df0a815e1b054",
+  "g2_status": "HELD per model until docs/leak_check_policy.md passes",
+  "declarative_slice_not_pooled": [
+    "G1-E5-001"
+  ],
+  "sha256": "ee98e7f022bd0b5826695dd507fe03f7e44e9c15ae671238f9ad03b10a4066cd"
+}

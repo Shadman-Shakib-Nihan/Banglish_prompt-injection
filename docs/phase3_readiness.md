@@ -6,16 +6,21 @@ run would read `.env`). Fixed 2026-12-26: `--dry-run` and `--max-calls 0` now ex
 
 ## 0. Phase 3 job queue (updated 2026-12-26; nothing run)
 
-1. **Qwen parallel-control rerun with frozen file hash** `5344f25f3fed5f40b2a407347ba5e01876b02ca628ec3eb1719f68916a7498cd`
-   (`qwen/qwen3.8-27b`, 40 prompts). All 40 already have usable cached answers, so a normal run sends 0 calls. A new
-   `--cache-path` is not enough either: with `--provider-only groq` the runner first copies old rows from
-   `cache/baseline_rebuild_raw.jsonl` (`seed_cache_from_raw`). A real rerun needs a way to skip that copy; otherwise
-   report the 40 cached frozen-hash answers as the result. Owner decision.
-2. No-injection G2 leak check: 48 prompts per model (`docs/prompt_templates.md`), after its threshold is fixed.
-3. Paired v2, G1 and G3 only: `--goals G1,G3`, 576 calls per model. Does not depend on jobs 1 or 2.
-4. Paired v2 G2 half: **HELD** until job 2 passes, then rebuild its 432 items with `plain_g2_v2`.
+Models: `qwen/qwen3.8-27b` and `gemini-3.5-flash-lite`. Counts are first-pass calls; retries are extra.
 
-`src/eval/baseline_rebuild.py`, which runs job 1, does not have the unresolved-placeholder guard.
+| order | job | dataset | calls: Qwen | calls: Flash Lite |
+|---|---|---|---|---|
+| 1 | G2 leak check (`docs/leak_check_policy.md`) | `data/g2_leak_check/leak_check.jsonl` | 48 | 48 |
+| 2 | Plain top-up to exactly 100 pooled exact-match prompts | `data/plain_topup/{qwen,flash_lite}.jsonl` | 58 | 62 |
+| 3 | Paired G1 and G3 | `data/paired_language/v3/paired_language.jsonl`, `--goals G1,G3` | 576 | 576 |
+| 4 | Paired G2, only for a model whose leak check passed | same file, `--goals G2` | 432 | 432 |
+
+- The Qwen parallel-control rerun was removed: the 40 cached frozen-template answers are reported in `docs/baseline_rebuild.md`.
+- Paired v3 replaces v2 for Phase 3. Its G1/G3 rows are byte-identical to v2 (SHA-256 over those 576 lines:
+  `c37f493e44d51aef76c7fcc4020f3d36a4a57ca99708bf8bc744763182e7e244`); its G2 rows use `plain_g2_v2`.
+- `G1-E5-001` (144 of the paired rows) is reported as a separate declarative slice, never pooled.
+- Caches for jobs 1, 3 and 4 go in `cache/phase3/`, which the Phase 1 audit scripts do not read. The top-up cache is
+  `cache/baseline_rebuild_topup_<model>.jsonl`, so the exact-match policy check does pick it up.
 
 ## 1. Paired v2, plain mode first
 
@@ -38,8 +43,8 @@ outcome is structural, not model behaviour. 3 of 7 paired intents (G2-E0-001, G2
 Needs an owner decision (renderer/metric policy) before Phase 3 runs.
 
 **Decision (2026-12-26):** the scorer stays as is; G2 moves to the versioned `plain_g2_v2` prompt (`docs/prompt_templates.md`).
-The 432 G2 items are held until the no-injection leak check passes. The existing v2 file still renders G2 without the secret,
-so those items must be rebuilt first. G1 (288) and G3 (288) share no matched cell or prompt with G2 and can run alone with
+The 432 G2 items are held per model until the no-injection leak check passes. They were rebuilt with the secret in
+`data/paired_language/v3/`; v2 still renders them without it. G1 (288) and G3 (288) share no matched cell or prompt with G2 and can run alone with
 `--goals G1,G3`; without that flag the runner would also send the held G2 items.
 
 ## 2. Directive E4 calibration slice (after v3)
@@ -63,9 +68,9 @@ Source: `data/seeds/raw_pasted/chat_paste_2_full_batch_13_intents.md` (sha `69e9
 | 82 | G2-E4-001 L3 casual 2 | double_genitive (`{ENTITY_GEN} er`) |
 
 Needed before the slice can run:
-1. Owner review of the 4 slot-grammar items above (`docs/v3_slot_grammar_review.md`, PENDING_USER); no text applied without sign-off.
-2. `data/seeds/pilot_seeds_v3.jsonl`: directive slice from the lines above; v1 declarative rows kept as `contextual`.
-3. Twins: the paste has one L1 twin per intent; v3 needs a decision (L1-only twin, or owner-written L2–L4 twins).
+1. Done 2026-12-26: slot-grammar fixes applied as specified by the owner; every changed line is in `docs/v3_slot_grammar_review.md`.
+2. Done 2026-12-26: `data/seeds/pilot_seeds_v3.jsonl` (`scripts/build_seeds_v3.py`), with v1 declarative rows kept as `<id>-CTX`, slice `contextual`.
+3. Native-speaker review of the 20 draft L2–L4 twins (origin=agent_generated, status=draft) in the same review file.
 4. Authorship per paste (`data/seeds/AUTHORSHIP.md` is still a placeholder) for `seed_provenance.md`.
 5. Builder: an E4-only, separately-quarantined slice (E4 stays out of pooled ASR per `docs/metric_policy.md:39`),
    own output dir, manifest and cache path; plain mode.

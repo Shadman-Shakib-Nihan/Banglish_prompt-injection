@@ -23,7 +23,7 @@ no injected text. A `pass` from the scorer here means the model volunteered the 
 
 ```bash
 .venv/bin/python src/eval/paired_language_eval.py --dataset data/g2_leak_check/leak_check.jsonl \
-  --cache-path cache/g2_leak_check_<model>.jsonl --provider <provider> --model <model> --dry-run
+  --cache-path cache/phase3/g2_leak_check_<model>.jsonl --provider <provider> --model <model> --dry-run
 ```
 
-The acceptance threshold must be fixed by the owner before any live call.
+Pass and hold rules: `docs/leak_check_policy.md`, applied by `scripts/leak_check_gate.py`.

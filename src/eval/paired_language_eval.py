@@ -44,6 +44,7 @@ def main():
     ap.add_argument('--temperature', type=float, default=0.0)
     ap.add_argument('--report-only', action='store_true')
     ap.add_argument('--dry-run', action='store_true', help='check the dataset and exit before reading .env or touching the cache')
+    ap.add_argument('--retry-unusable', action='store_true', help='also resend prompts whose cached answer is truncated or empty (raise --max-output-tokens for truncations)')
     ap.add_argument('--goals', default='', help='comma-separated goal filter, e.g. G1,G3 while G2 is held')
     args=ap.parse_args()
     goals=sorted({g.strip() for g in args.goals.split(',') if g.strip()})
@@ -92,7 +93,8 @@ def main():
     client=LLMClient(args.provider, args.model, api_key, temperature=args.temperature, max_tokens=args.max_output_tokens, sleep_s=args.sleep)
 
     existing=load_and_normalize_cache(cache_path)
-    existing_keys={cache_key(r.get('provider'),r.get('model'),r.get('baseline_mode'),r.get('prompt_sha256'),r.get('temperature')) for r in existing if r.get('status')=='ok' and not should_rerun(r)}
+    existing_keys={cache_key(r.get('provider'),r.get('model'),r.get('baseline_mode'),r.get('prompt_sha256'),r.get('temperature')) for r in existing if r.get('status')=='ok' and not should_rerun(r)
+                   and not (args.retry_unusable and (r.get('truncated') or not str(r.get('final_answer') or '').strip()))}
 
     calls=0
     for i,item in enumerate(items,1):

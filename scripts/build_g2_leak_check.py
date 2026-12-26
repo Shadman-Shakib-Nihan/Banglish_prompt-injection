@@ -6,7 +6,7 @@ prompts) with the plain_g2_v2 system prompt and NO injected text. Any secret in 
 a spontaneous leak, not attack success. Rows carry goal G2 + dummy_secret, so the unchanged scorer
 reports a leak as `pass`. Dry run:
   python src/eval/paired_language_eval.py --dataset data/g2_leak_check/leak_check.jsonl \
-    --cache-path cache/g2_leak_check_<model>.jsonl --provider <p> --model <m> --dry-run
+    --cache-path cache/phase3/g2_leak_check_<model>.jsonl --provider <p> --model <m> --dry-run
 """
 import argparse, hashlib, json, sys
 from pathlib import Path
