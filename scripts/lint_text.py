@@ -155,7 +155,7 @@ def check_english_ratio(obj, path, line, wordset):
             if tok.isupper() and len(tok.replace('-','')) <= 6:
                 continue
             if low not in wordset:
-                allow={'handoff','automated','readers','required','closes','archived','completed','opens','closing','syncs','pending','metadata','reconciliation','onboarding','workflow','validator','logs','summaries','records','notes','materials','baseline','filed','recorded','corrected','tier','reset','on-screen','read-only','public-read-only','public'}
+                allow={'handoff','automated','readers','required','closes','archived','completed','opens','closing','syncs','pending','metadata','reconciliation','onboarding','workflow','validator','logs','summaries','records','notes','materials','baseline','filed','recorded','corrected','tier','reset','on-screen','read-only','public-read-only','public','entries','outputting','earlier','queries'}
                 if low not in allow and not low.replace('-','').isalpha():
                     pass
                 if low not in allow and low not in wordset:
