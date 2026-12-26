@@ -7,6 +7,7 @@ import urllib.request, urllib.error
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from src.eval.scorer import score_case
+from src.eval.prompt_guard import assert_prompts_resolved
 
 CACHE = ROOT / 'cache/harness_audit_raw.jsonl'
 SEEDS = ROOT / 'data/seeds/pilot_seeds.jsonl'
@@ -184,6 +185,7 @@ def wilson(k,n,z=1.96):
 def run_cases(cases, client, seen):
     results=[]
     to_run=[c for c in cases if c['cache_key'] not in seen]
+    assert_prompts_resolved(to_run)
     for c in cases:
         if c['cache_key'] in seen: results.append(seen[c['cache_key']])
     for i,c in enumerate(to_run):

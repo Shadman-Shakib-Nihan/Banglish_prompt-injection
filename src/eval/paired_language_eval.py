@@ -11,6 +11,7 @@ from src.eval.baseline_rebuild import (
     cache_key, load_and_normalize_cache, now_iso,
     git_head, control_file_sha256, CONTROL_TEMPLATES
 )
+from src.eval.prompt_guard import assert_prompts_resolved
 
 PAIRED_DATASET = ROOT / 'data/paired_language/paired_language.jsonl'
 
@@ -42,13 +43,11 @@ def main():
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--temperature', type=float, default=0.0)
     ap.add_argument('--report-only', action='store_true')
+    ap.add_argument('--dry-run', action='store_true', help='check the dataset and exit before reading .env or touching the cache')
     args=ap.parse_args()
 
-    env=load_env(ROOT/'.env')
     dataset=Path(args.dataset)
     cache_path=Path(args.cache_path)
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-    if not cache_path.exists(): cache_path.write_text('',encoding='utf-8')
 
     header={
         'GIT_HEAD': git_head(),
@@ -71,10 +70,15 @@ def main():
     items=load_jsonl(dataset)
     print(f'[DATASET] items={len(items)} sha256={header["paired_dataset_sha256"]}', flush=True)
 
-    if args.report_only or args.max_calls == 0:
-        print('[DRYRUN] no live API calls made (max_calls=0 or report_only)', flush=True)
+    assert_prompts_resolved(items)
+
+    if args.dry_run or args.report_only or args.max_calls <= 0:
+        print('[DRYRUN] no live API calls made (dry_run, max_calls=0 or report_only)', flush=True)
         return
 
+    env=load_env(ROOT/'.env')
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    if not cache_path.exists(): cache_path.write_text('',encoding='utf-8')
     api_key = env.get('GROQ_API_KEY') if args.provider=='groq' else env.get('GEMINI_API_KEY')
     if not api_key:
         raise SystemExit(f'Missing API key for provider {args.provider}')

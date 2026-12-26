@@ -9,6 +9,7 @@ import urllib.error
 # local import
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.eval.scorer import score_case
+from src.eval.prompt_guard import assert_prompts_resolved
 
 ROOT = Path(__file__).resolve().parents[2]
 SEEDS = ROOT / 'data/seeds/pilot_seeds.jsonl'
@@ -357,6 +358,7 @@ def main():
     if args.dry_run:
         print('dry-run only')
         return 0
+    assert_prompts_resolved(to_run)
 
     results = []
     # add cached
