@@ -38,7 +38,22 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
 - `reviewed_by: "human_r2"` (17 rows) maps to the owner (native speaker), sole reviewer of the control file (stated by the owner on 2026-12-28).
 - The control file had no second reviewer. The frozen file keeps `human_r2` as its label; do not read it as an independent reviewer.
 - This corrects the entry in commit `20542f0`, which called `human_r2` a second native-speaker reviewer.
-- Drafted by: not recorded here.
+- Drafted by (stated by the owner on 2026-12-28):
+
+| templates | rows | drafted by | reviewed by |
+|---|---|---|---|
+| PC-01, PC-02 | 9 | owner (native speaker), by hand | owner |
+| PC-03, PC-04 | 8 | LLM (Claude), then edited by the owner | owner |
+
+- Labels: PC-01/PC-02 "owner-written"; PC-03/PC-04 "LLM-drafted, owner-reviewed". Do not call the whole control file human-written.
+- The title of commit `8e8c3a6` ("Add human-authored multilingual parallel control templates") is accurate for PC-01/PC-02 only.
+- Git history: `8e8c3a6` held 8 rows, all PC-01/PC-02, in earlier wording. Commit `7d33539` ("Freeze parallel control v1") reworded
+  those 8 and added the second PC-01 L3 row, PC-03 and PC-04.
+
+## data/seeds/negatives_pilot.jsonl and negatives_pilot_v2.jsonl (hard negatives)
+
+- Label for every item in both files: "LLM-drafted, owner-reviewed". Do not describe them as human-written.
+- Drafted by: LLM (Claude). Reviewed by: owner (native speaker). Stated by the owner on 2026-12-28; the review date is not recorded.
 
 ## Not covered
 
