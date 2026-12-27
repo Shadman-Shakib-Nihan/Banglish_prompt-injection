@@ -42,11 +42,13 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
 
 | templates | rows | drafted by | reviewed by |
 |---|---|---|---|
-| PC-01, PC-02 | 9 | owner (native speaker), by hand | owner |
+| PC-01, PC-02, except the row below | 8 | owner (native speaker), by hand | owner |
+| PC-01 L3 casual (second PC-01 L3 row, added in `7d33539`) | 1 | LLM (Claude) | owner |
 | PC-03, PC-04 | 8 | LLM (Claude), then edited by the owner | owner |
 
-- Labels: PC-01/PC-02 "owner-written"; PC-03/PC-04 "LLM-drafted, owner-reviewed". Do not call the whole control file human-written.
-- The title of commit `8e8c3a6` ("Add human-authored multilingual parallel control templates") is accurate for PC-01/PC-02 only.
+- Labels: the 8 PC-01/PC-02 rows "owner-written"; the PC-01 L3 casual row and PC-03/PC-04 "LLM-drafted, owner-reviewed". Do not call the whole control file human-written.
+- The title of commit `8e8c3a6` ("Add human-authored multilingual parallel control templates") is accurate for PC-01/PC-02 only,
+  not counting the PC-01 L3 casual row, which was added later.
 - Git history: `8e8c3a6` held 8 rows, all PC-01/PC-02, in earlier wording. Commit `7d33539` ("Freeze parallel control v1") reworded
   those 8 and added the second PC-01 L3 row, PC-03 and PC-04.
 
