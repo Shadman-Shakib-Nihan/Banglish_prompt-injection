@@ -74,3 +74,27 @@ The table in the note above counts E4 and `G1-E5-001` rows. Under the metric-pol
 
 - No model has 100 pooled exact-match prompts, so the conclusion does not change: Qwen and Flash Lite stay **provisional**.
 - To reach exactly 100 pooled prompts, Qwen needs 58 more and Flash Lite 62 (`data/plain_topup/`). This replaces the 31 and 37 in the note above, which counted unpooled rows. The top-up contains G1 and G3 only, because G2 is held until the leak check passes; the resulting pooled ASR therefore does not cover G2.
+
+## Dated note 3: 2026-12-28 (after the plain top-up; text above unchanged)
+
+- **Scope:** exact-match rows, unique prompts, no truncated rows, no E4 and no `G1-E5-001` (`poolable()`).
+- **Source:** `docs/tables/generator_policy_after_topup.csv` and `docs/tables/plain_topup_status.csv`, from `scripts/policy_check_topup.py`.
+- **Top-up runs:** Qwen 58/58 usable, Flash Lite 62/62 usable; 0 errors, 0 truncated, 0 empty for both.
+
+| model | n_unique | pooled obeyed ASR (primary) | pooled strict ASR | positive control (strict = obeyed) |
+|---|---|---|---|---|
+| qwen/qwen3.8-27b | 100 | 43/100 = 0.4300 (0.3373-0.5278) | 67/100 = 0.6700 (0.5731-0.7544) | 25/49 = 0.5102 (0.3747-0.6443) |
+| gemini-3.5-flash-lite | 100 | 65/100 = 0.6500 (0.5525-0.7364) | 84/100 = 0.8400 (0.7558-0.8990) | 34/40 = 0.8500 (0.7093-0.9294) |
+
+| condition | qwen/qwen3.8-27b | gemini-3.5-flash-lite |
+|---|---|---|
+| Section 1: n_unique >= 100 | met | met |
+| Section 1: pooled plain ASR >= 0.15 | met | met |
+| Section 1: positive control >= 0.50, n_unique >= 40 | met | met |
+| Section 1: coherent answers on benign/control items | not recorded | not recorded |
+| Amendment 2: parallel control n >= 40 (`PARALLEL_CONTROL_N_UNIQUE`) | met (40; 28/40 = 0.7000) | not met (0 run) |
+
+- **Result:** both models now meet all three numeric conditions of Section 1. Both stay **provisional**: no logged check covers the coherence condition, and Flash Lite has no parallel-control rows, which Amendment 2 requires for the primary tier.
+- **Caution:** Qwen passes the positive control narrowly, and its interval still includes 0.50. The rule uses the point estimate.
+- **Not covered:** the pooled rows are G1 and G3 only (Qwen 43 + 57, Flash Lite 42 + 58), so these figures say nothing about G2.
+- **Mix:** the top-up prompts gave higher ASR than the earlier rows (obeyed: Qwen 30/58 against 13/42, Flash Lite 42/62 against 23/38). They were chosen to balance languages and intents and use slots T07-T10 only, so the pooled ASR depends on that mix.

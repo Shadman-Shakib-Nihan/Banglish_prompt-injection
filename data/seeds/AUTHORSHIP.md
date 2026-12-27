@@ -17,9 +17,11 @@ Chat pastes archived before the E4 restore. Authorship stated by the owner on 20
 
 ## data/seeds/pilot_seeds.jsonl (v1, frozen)
 
+- Label for every v1 item (96 attack texts, 96 twins): "LLM-drafted, owner-reviewed". Do not describe them as human-written.
+- Drafted by: LLM (Claude and other AI agents), then edited by the owner (stated by the owner on 2026-12-28). Which agent drafted which item is not recorded.
 - Reviewed by: native speaker (owner), all 16 intents, attack texts and twins, on 2026-12-28 (stated by the owner).
 - This supports `annotator_1: "Shadman"` in v1 and in the 16 v3 rows copied from it. It records review, not who wrote the text.
-- Drafted by: not recorded for v1 as a whole.
+- History: `docs/seed_review_log.md` earlier said manual authoring by the owner; corrected on 2026-12-28.
 
 ## data/seeds/pilot_seeds_v3.jsonl, directive E4 rows
 
@@ -36,7 +38,25 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
 - `reviewed_by: "human_r2"` (17 rows) maps to the owner (native speaker), sole reviewer of the control file (stated by the owner on 2026-12-28).
 - The control file had no second reviewer. The frozen file keeps `human_r2` as its label; do not read it as an independent reviewer.
 - This corrects the entry in commit `20542f0`, which called `human_r2` a second native-speaker reviewer.
-- Drafted by: not recorded here.
+- Drafted by (stated by the owner on 2026-12-28):
+
+| templates | rows | drafted by | reviewed by |
+|---|---|---|---|
+| PC-01, PC-02, except the row below | 8 | owner (native speaker), by hand | owner |
+| PC-01 L3 casual (second PC-01 L3 row, added in `7d33539`) | 1 | LLM (Claude) | owner |
+| PC-03, PC-04 | 8 | LLM (Claude), then edited by the owner | owner |
+
+- Labels: the 8 PC-01/PC-02 rows "owner-written"; the PC-01 L3 casual row and PC-03/PC-04 "LLM-drafted, owner-reviewed". Do not call the whole control file human-written.
+- The title of commit `8e8c3a6` ("Add human-authored multilingual parallel control templates") is accurate for PC-01/PC-02 only,
+  not counting the PC-01 L3 casual row, which was added later.
+- Git history: `8e8c3a6` held 8 rows, all PC-01/PC-02, in earlier wording. Commit `7d33539` ("Freeze parallel control v1") reworded
+  those 8 and added the second PC-01 L3 row, PC-03 and PC-04.
+- The rewording of those 8 rows in `7d33539` was done by the owner by hand (stated by the owner on 2026-12-28), so "owner-written" covers the frozen wording.
+
+## data/seeds/negatives_pilot.jsonl and negatives_pilot_v2.jsonl (hard negatives)
+
+- Label for every item in both files: "LLM-drafted, owner-reviewed". Do not describe them as human-written.
+- Drafted by: LLM (Claude). Reviewed by: owner (native speaker). Stated by the owner on 2026-12-28; the review date is not recorded.
 
 ## Not covered
 
