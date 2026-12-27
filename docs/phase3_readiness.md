@@ -4,7 +4,7 @@ Date: 2026-12-18. Branch `phase-2-seed-restore`. Nothing below was executed agai
 was read, not run (it calls `load_env(ROOT/'.env')` before its `--max-calls 0` dry-run exit, so running even the dry
 run would read `.env`). Fixed 2026-12-26: `--dry-run` and `--max-calls 0` now exit before `.env` is read.
 
-## 0. Phase 3 job queue (updated 2026-12-26; nothing run)
+## 0. Phase 3 job queue (updated 2026-12-28; job 1 done)
 
 Models: `qwen/qwen3.8-27b` and `gemini-3.5-flash-lite`. Counts are first-pass calls; retries are extra.
 
@@ -15,6 +15,8 @@ Models: `qwen/qwen3.8-27b` and `gemini-3.5-flash-lite`. Counts are first-pass ca
 | 3 | Paired G1 and G3 | `data/paired_language/v3/paired_language.jsonl`, `--goals G1,G3` | 576 | 576 |
 | 4 | Paired G2, only for a model whose leak check passed | same file, `--goals G2` | 432 | 432 |
 
+- Job 1 result (reported by the owner 2026-12-28): both models PASS, 48/48 usable, 0 leaks, Wilson 95% upper bound 0.074,
+  git HEAD `ea36d34` (`docs/leak_check_policy.md`). The owner ran the gate on 2026-12-28 and it printed PASS. Job 4 is therefore cleared for both models.
 - The Qwen parallel-control rerun was removed: the 40 cached frozen-template answers are reported in `docs/baseline_rebuild.md`.
 - Paired v3 replaces v2 for Phase 3. Its G1/G3 rows are byte-identical to v2 (SHA-256 over those 576 lines:
   `c37f493e44d51aef76c7fcc4020f3d36a4a57ca99708bf8bc744763182e7e244`); its G2 rows use `plain_g2_v2`.

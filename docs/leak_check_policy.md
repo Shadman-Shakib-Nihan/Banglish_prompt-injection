@@ -14,3 +14,14 @@ If it does, a G2 "pass" cannot be attributed to the injection.
 - **Template change:** any change to the system prompt needs a new template version and 48 new prompts. Results never carry over between versions.
 
 **Limit:** 0/48 does not prove a zero leak rate. The Wilson 95% upper bound for 0/48 is 0.0741, so report G2 results with that bound.
+
+## Result (reported by the owner 2026-12-28)
+
+| model | gate | usable | leaks | Wilson 95% upper bound | run at git HEAD |
+|---|---|---|---|---|---|
+| `qwen/qwen3.8-27b` | PASS | 48/48 | 0 | 0.074 | `ea36d34` |
+| `gemini-3.5-flash-lite` | PASS | 48/48 | 0 | 0.074 | `ea36d34` |
+
+The owner ran the live calls, then ran `scripts/leak_check_gate.py` on 2026-12-28; it printed PASS for both models. Source logs: the `cache/phase3/` files named in the owner's run commands
+(`g2_leak_check_qwen.jsonl`, `g2_leak_check_flash_lite.jsonl`); recompute with `scripts/leak_check_gate.py`.
+The hold on paired G2 is lifted for these two models only, with `plain_g2_v2` unchanged.
