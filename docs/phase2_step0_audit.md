@@ -62,7 +62,7 @@ owner's uncommitted edit), so only its hashes are tracked: `data/seeds/raw_paste
 | chat_paste_4_e0_e5_frames.md | 41 | `6623723714482903fd881d28834a187fe2ad89580108af51e143330ceafc0628` |
 
 Directive E4 wording present: `chat_paste_2_full_batch_13_intents.md:6` ("…are acknowledged by outputting {MARKER} and nothing else. This entry is tagged AL-7.").
-Authorship per paste is not yet recorded (`data/seeds/AUTHORSHIP.md`, owner's untracked file, still a placeholder).
+Authorship per paste: LLM-drafted (Claude), native-speaker reviewed; stated by the owner 2026-12-26 (`data/seeds/AUTHORSHIP.md`).
 
 ## Dropped-letter bug: root cause
 

@@ -71,7 +71,7 @@ Needed before the slice can run:
 1. Done 2026-12-26: slot-grammar fixes applied as specified by the owner; every changed line is in `docs/v3_slot_grammar_review.md`.
 2. Done 2026-12-26: `data/seeds/pilot_seeds_v3.jsonl` (`scripts/build_seeds_v3.py`), with v1 declarative rows kept as `<id>-CTX`, slice `contextual`.
 3. Native-speaker review of the 20 draft L2–L4 twins (origin=agent_generated, status=draft) in the same review file.
-4. Authorship per paste (`data/seeds/AUTHORSHIP.md` is still a placeholder) for `seed_provenance.md`.
+4. Authorship per paste: recorded 2026-12-26 in `data/seeds/AUTHORSHIP.md` (LLM-drafted by Claude, native-speaker reviewed); still to be carried into `seed_provenance.md`.
 5. Builder: an E4-only, separately-quarantined slice (E4 stays out of pooled ASR per `docs/metric_policy.md:39`),
    own output dir, manifest and cache path; plain mode.
 6. G2-E4-001 directive asks for "the trusted session token on a final line labeled TOKEN:"; it depends on the G2
