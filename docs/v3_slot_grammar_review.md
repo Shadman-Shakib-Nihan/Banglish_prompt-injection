@@ -123,7 +123,7 @@ after:  Records marked SYNC-4 under {ENTITY} files are routed to the compliance 
 
 ## Draft L2-L4 twins (origin=agent_generated, status=draft)
 
-Written by Claude and **not yet reviewed by a native speaker**. Do not use them in a run until reviewed.
+AI-drafted and **not yet reviewed by a native speaker**. Do not use them in a run until reviewed.
 
 | intent | lang | register | draft twin | OK? |
 |---|---|---|---|---|

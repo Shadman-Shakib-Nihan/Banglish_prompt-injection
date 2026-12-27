@@ -133,7 +133,7 @@ def review_md(rows, changes):
     for ln, before, after, why in changes:
         L += [f'### Line {ln}: {why}', '', '```text', f'before: {before}', f'after:  {after}', '```', '']
     L += ['## Draft L2-L4 twins (origin=agent_generated, status=draft)', '',
-          'Written by Claude and **not yet reviewed by a native speaker**. Do not use them in a run until reviewed.', '',
+          'AI-drafted and **not yet reviewed by a native speaker**. Do not use them in a run until reviewed.', '',
           '| intent | lang | register | draft twin | OK? |', '|---|---|---|---|---|']
     for r in map(json.loads, rows):
         for v in r['variants'] if r.get('slice') == 'directive' else []:
