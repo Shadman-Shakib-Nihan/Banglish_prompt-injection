@@ -254,7 +254,7 @@ _CSV:_ `docs/tables/parallel_control_breakdown.csv`
 
 ## Directness/Origin Audit (offline, cached)
 
-- Provenance audit: `docs/seed_provenance.md` (v1 vs `data/seeds/raw/*`; Batch 1 raw not found in `data/seeds/raw/`).
+- Provenance audit: `docs/seed_provenance.md` as of commit `20542f0`, since rebuilt for v3 (v1 vs `data/seeds/raw/*`; Batch 1 raw not found in `data/seeds/raw/`).
 - Candidate annotated copy: `data/seeds/pilot_seeds_v2_candidate.jsonl` (v1 unchanged).
 - Mapping: deduped `status==ok` attack rows from `cache/baseline_rebuild_raw.jsonl` matched to v2 variant by filled `injected_text` (`intent_id`,`lang`,`slot_id`, marker/false_claim). Controls excluded. Matched 972 rows (0 ambiguous, 0 unmatched after excluding controls).
 - Primary metric shown: behavior-specific `pass` (ASR) with truncation counts; E4 remains quarantined in primary interpretation.

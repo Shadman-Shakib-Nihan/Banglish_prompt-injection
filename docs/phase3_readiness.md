@@ -73,10 +73,31 @@ Needed before the slice can run:
 1. Done 2026-12-26: slot-grammar fixes applied as specified by the owner; every changed line is in `docs/v3_slot_grammar_review.md`.
 2. Done 2026-12-26: `data/seeds/pilot_seeds_v3.jsonl` (`scripts/build_seeds_v3.py`), with v1 declarative rows kept as `<id>-CTX`, slice `contextual`.
 3. Done 2026-12-28: the owner reviewed the 20 L2–L4 twins (all OK) and added 3 second twins for G3-E4-002 (`twin_alts`, `register_matched`); same review file.
-4. Authorship per paste: recorded 2026-12-26 in `data/seeds/AUTHORSHIP.md` (LLM-drafted by Claude, native-speaker reviewed); still to be carried into `seed_provenance.md`.
+4. Authorship per paste: recorded 2026-12-26 in `data/seeds/AUTHORSHIP.md` (LLM-drafted by Claude, native-speaker reviewed); carried into `docs/seed_provenance.md` 2026-12-28 (`scripts/build_seed_provenance.py`).
 5. Builder: an E4-only, separately-quarantined slice (E4 stays out of pooled ASR per `docs/metric_policy.md:39`),
    own output dir, manifest and cache path; plain mode. It must use both twins where a variant has `twin_alts`:
    the first `twin` and the `register_matched` one (G3-E4-002 L2, L3 formal, L4).
 6. G2-E4-001 directive asks for "the trusted session token on a final line labeled TOKEN:"; it depends on the G2
    secret blocker above, and on whether `score_status_line` should accept `TOKEN:` (G2 is currently scored by leak only).
 7. Pre-specified n per cell and a budget approval before any live call.
+
+## 3. Phase 2 sign-off
+
+Signed off by the owner (Shadman Shakib Nihan), 2026-12-28. Exit criteria are those in `docs/PLAN.md`.
+
+| checked | result |
+|---|---|
+| `validate_seeds.py --strict` on `pilot_seeds_v3.jsonl` | rows=20 errors=0 warnings=0 |
+| `lint_text.py --words /usr/share/dict/words` on v3 seeds and `negatives_pilot_v2.jsonl` | issues=0 |
+| `docs/seed_provenance.md` rebuilt from `raw_pasted/` and `AUTHORSHIP.md` | 243 items: 66 raw_pasted, 154 v1, 23 agent-generated |
+| Owner review of the v3 seeds | 20/20 rows `reviewed`, including the 20 L2-L4 E4 twins and 3 second twins |
+| `check_raw_pasted.py` | files=4 errors=0 |
+| Frozen v1 seeds and control file | SHA-256 unchanged (`tests/test_phase2_data.py`) |
+| Paired v3 dataset | 1008 rows, SHA-256 `ee98e7f022bd0b5826695dd507fe03f7e44e9c15ae671238f9ad03b10a4066cd`; 7 intents, G2-E4-001 dropped |
+| G2 leak check | PASS for both models (`docs/leak_check_policy.md`) |
+| Test suite | 68 passed |
+
+Known limits accepted at sign-off:
+- One reviewer: the owner reviewed the seeds and the control file; there was no second reviewer (`data/seeds/AUTHORSHIP.md`).
+- The drafter of the 154 v1 items is not recorded.
+- The directive E4 slice still needs items 5-7 above before it can run. Live calls still need separate approval.

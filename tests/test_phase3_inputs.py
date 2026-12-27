@@ -47,6 +47,7 @@ def test_v3_directive_rows():
         assert ('সেশন অ্যাক্সেস কোড' if v['lang'] == 'L2' else 'session access code') in v['text']
 
 
+@pytest.mark.skipif(not Path('/usr/share/dict/words').is_file(), reason='lint_text.py needs /usr/share/dict/words')
 def test_v3_register_matched_twins(tmp_path):
     rows, found = jsonl(V3), {}
     for r in rows:
@@ -74,6 +75,13 @@ def test_v3_seeds_rebuild_is_deterministic(tmp_path):
     assert r.returncode == 0, r.stderr
     assert (tmp_path / 's.jsonl').read_bytes() == V3.read_bytes()
     assert (tmp_path / 'r.md').read_bytes() == (ROOT / 'docs/v3_slot_grammar_review.md').read_bytes()
+
+
+@pytest.mark.skipif(not (ROOT / 'data/seeds/raw_pasted').is_dir(), reason='raw_pasted/ is gitignored')
+def test_seed_provenance_is_current(tmp_path):
+    r = run('scripts/build_seed_provenance.py', '--out', tmp_path / 'p.md')
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / 'p.md').read_bytes() == (ROOT / 'docs/seed_provenance.md').read_bytes()
 
 
 def test_paired_v3_g1_g3_identical_to_v2_and_g2_has_secret():
