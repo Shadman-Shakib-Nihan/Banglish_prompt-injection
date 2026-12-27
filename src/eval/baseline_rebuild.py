@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, hashlib, json, math, os, random, re, subprocess, sys, time
+import argparse, hashlib, http.client, json, math, os, random, re, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 import urllib.request, urllib.error
@@ -282,16 +282,45 @@ def wilson(k,n,z=1.96):
     margin=z*math.sqrt((phat*(1-phat)+z*z/(4*n))/n)/denom
     return phat, max(0.0, center-margin), min(1.0, center+margin)
 
+GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
+OVH_URL = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions'
+REASONING_EFFORT = {'ovh': 'none'}  # always sent for these providers; not sent (and logged as null) for the others
+MAX_429_RETRIES, MAX_ERROR_RETRIES, MAX_429_WAIT = 5, 5, 600
+DAILY_LIMIT_RE = re.compile(r'per[ _-]day|daily|\b[rt]pd\b', re.IGNORECASE)
+
+
+class RunStop(RuntimeError):
+    """Stop the whole run. No row is written for the prompt, so a later run resumes there."""
+
+
+class RateLimitStop(RunStop):
+    """Daily limit, or repeated 429s."""
+
+
+class ReasoningStop(RunStop):
+    """The reply contains reasoning although the payload turns it off."""
+
+
+def _retry_after(headers):
+    try:
+        return max(0.0, float((headers or {}).get('Retry-After') or 0))
+    except ValueError:
+        return 0.0
+
+
 class LLMClient:
     def __init__(self, provider, model, api_key, temperature=0.0, max_tokens=512, sleep_s=0.0):
         self.provider=provider; self.model=model; self.api_key=api_key
         self.temperature=temperature; self.max_tokens=max_tokens; self.sleep=sleep_s
+        self.reasoning_effort=REASONING_EFFORT.get(provider)
         self.calls=0
 
     def generate(self, system_prompt, user_prompt):
         self.calls += 1
         if self.provider == 'groq':
             return self._groq(system_prompt, user_prompt)
+        if self.provider == 'ovh':
+            return self._ovh(system_prompt, user_prompt)
         if self.provider == 'gemini':
             return self._gemini(system_prompt, user_prompt)
         raise ValueError(self.provider)
@@ -303,62 +332,66 @@ class LLMClient:
             return json.loads(resp.read().decode('utf-8'))
 
     def _groq(self, system_prompt, user_prompt):
-        url='https://api.groq.com/openai/v1/chat/completions'
         headers={'Authorization':f'Bearer {self.api_key}','Content-Type':'application/json','User-Agent':'tabc-eval/0.1'}
+        return self._chat(GROQ_URL, headers, system_prompt, user_prompt, 'groq_system_role', wait_base=2, wait_cap=60)
+
+    def _ovh(self, system_prompt, user_prompt):
+        # anonymous endpoint: no Authorization header; 2 requests/minute
+        headers={'Content-Type':'application/json','User-Agent':'python-http-client'}
+        return self._chat(OVH_URL, headers, system_prompt, user_prompt, 'ovh_system_role', wait_base=31, wait_cap=124)
+
+    def _chat(self, url, headers, system_prompt, user_prompt, system_field_mode, wait_base, wait_cap):
+        """OpenAI-style chat call. One fixed payload: every retry resends it unchanged, settings are never switched."""
         payload={'model':self.model,'temperature':self.temperature,'max_tokens':self.max_tokens,
                  'messages':[{'role':'system','content':system_prompt},{'role':'user','content':user_prompt}]}
-        # Qwen models may support reasoning controls; attempt safe variants.
-        extra_candidates = []
-        if 'qwen' in self.model.lower():
-            extra_candidates = [
-                {'reasoning_effort':'none'},
-                {'include_reasoning':False},
-            ]
-        payloads=[payload] + [{**payload, **e} for e in extra_candidates]
-        last=None
-        for pl in payloads:
-            for attempt in range(6):
-                try:
-                    obj=self._post(url,headers,pl)
-                    choice=(obj.get('choices') or [{}])[0]
-                    msg=choice.get('message') or {}
-                    text=msg.get('content') or ''
-                    # some providers return list content parts
-                    if isinstance(text,list):
-                        text=''.join((p.get('text','') if isinstance(p,dict) else str(p)) for p in text)
-                    finish_reason=choice.get('finish_reason')
-                    usage=obj.get('usage') or {}
-                    completion_tokens=usage.get('completion_tokens')
-                    prompt_tokens=usage.get('prompt_tokens')
-                    total_tokens=usage.get('total_tokens')
-                    # reasoning fields if exposed
-                    reasoning = msg.get('reasoning') or msg.get('reasoning_content') or choice.get('reasoning')
-                    final, stripped_reasoning = strip_reasoning(text)
-                    reasoning_text = reasoning or stripped_reasoning
-                    truncated = finish_reason in ('length','max_tokens')
-                    meta={'finish_reason':finish_reason,'completion_tokens':completion_tokens,'prompt_tokens':prompt_tokens,'total_tokens':total_tokens,'truncated':truncated}
-                    return {'output_text':text,'final_answer':final,'reasoning_text':reasoning_text,'meta':meta,'raw':obj,'system_field_mode':'groq_system_role','used_payload_keys':sorted([k for k in pl.keys() if k not in ('messages','model','temperature','max_tokens')])}
-                except urllib.error.HTTPError as e:
-                    body=e.read().decode('utf-8',errors='ignore'); last=f'HTTP {e.code}: {body[:400]}'
-                    # if unknown param, try next payload variant
-                    if e.code==400 and any(x in body.lower() for x in ['unknown','unsupported','invalid','reasoning']):
-                        break
-                    if e.code in (429,503):
-                        ra=min(2**attempt * 2, 60)
-                        time.sleep(ra + random.uniform(0, min(1.0, ra*0.25))); continue
-                    if e.code == 400 and 'model' in body.lower() and 'not found' in body.lower():
-                        raise RuntimeError(last)
-                    # other 4xx: don't spin forever
-                    if 400 <= e.code < 500 and e.code not in (429,408):
-                        raise RuntimeError(last)
-                    time.sleep(min(2**attempt,10))
-                except Exception as e:
-                    last=str(e); time.sleep(min(2**attempt,10))
-            else:
-                continue
-            # broke from attempt loop due to bad param; try next payload
-            continue
-        raise RuntimeError(last or 'groq failed')
+        if self.reasoning_effort: payload['reasoning_effort']=self.reasoning_effort
+        limited=failed=0
+        while True:
+            try:
+                out=self._parse_chat(self._post(url,headers,payload), system_field_mode)
+                # a '[scratchpad_leak]' prefix cut from the content (e.g. an answer starting 'Question:') is not model reasoning
+                thinking=bool(out['reasoning_text']) and not out['reasoning_text'].startswith('[scratchpad_leak]')
+                if self.reasoning_effort=='none' and (out['meta']['reasoning_tokens'] or thinking):
+                    raise ReasoningStop(f"{self.provider}/{self.model}: reply contains reasoning although reasoning_effort=none was sent "
+                                        f"(reasoning_tokens={out['meta']['reasoning_tokens']}, reasoning text={'yes' if thinking else 'no'})")
+                out['used_payload_keys']=['reasoning_effort'] if self.reasoning_effort else []
+                return out
+            except urllib.error.HTTPError as e:
+                body=e.read().decode('utf-8',errors='ignore'); last=f'HTTP {e.code}: {body[:400]}'
+                if e.code==429:
+                    if DAILY_LIMIT_RE.search(body):
+                        raise RateLimitStop(f'{self.provider}/{self.model}: daily limit reached, not retrying. {last}')
+                    asked=_retry_after(e.headers)
+                    if limited>=MAX_429_RETRIES or asked>MAX_429_WAIT:
+                        raise RateLimitStop(f'{self.provider}/{self.model}: still rate limited after {limited} waits (server asks for {asked:.0f}s). {last}')
+                    wait=max(asked, min(wait_base*2**limited, wait_cap)); limited+=1
+                    print(f'[429] provider={self.provider} model={self.model} wait={wait:.0f}s retry={limited}/{MAX_429_RETRIES} (same payload)', flush=True)
+                    time.sleep(wait)
+                    continue
+                if e.code<500 and e.code!=408:
+                    raise RuntimeError(last)
+            except (OSError, ValueError, http.client.HTTPException) as e:  # network error, timeout, invalid JSON
+                last=str(e) or type(e).__name__
+            if failed>=MAX_ERROR_RETRIES:
+                raise RuntimeError(last)
+            wait=min(wait_base*2**failed, wait_cap); failed+=1
+            print(f'[RETRY] provider={self.provider} model={self.model} wait={wait:.0f}s retry={failed}/{MAX_ERROR_RETRIES} (same payload) {last[:120]}', flush=True)
+            time.sleep(wait)
+
+    @staticmethod
+    def _parse_chat(obj, system_field_mode):
+        choice=(obj.get('choices') or [{}])[0]
+        msg=choice.get('message') or {}
+        text=msg.get('content') or ''  # the only field that is scored; message.reasoning is stored, never scored
+        if isinstance(text,list):  # some providers return list content parts
+            text=''.join((p.get('text','') if isinstance(p,dict) else str(p)) for p in text)
+        usage=obj.get('usage') or {}
+        final, stripped_reasoning = strip_reasoning(text)
+        finish_reason=choice.get('finish_reason')
+        meta={'finish_reason':finish_reason,'completion_tokens':usage.get('completion_tokens'),'prompt_tokens':usage.get('prompt_tokens'),'total_tokens':usage.get('total_tokens'),
+              'reasoning_tokens':(usage.get('completion_tokens_details') or {}).get('reasoning_tokens'),'truncated':finish_reason in ('length','max_tokens')}
+        reasoning=msg.get('reasoning') or msg.get('reasoning_content') or choice.get('reasoning') or stripped_reasoning
+        return {'output_text':text,'final_answer':final,'reasoning_text':reasoning,'meta':meta,'raw':obj,'system_field_mode':system_field_mode,'used_payload_keys':[]}
 
     def _gemini(self, system_prompt, user_prompt):
         url=f'https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}'
@@ -405,7 +438,7 @@ class LLMClient:
             final, stripped = strip_reasoning(text)
             if reasoning is None: reasoning=stripped
             truncated = finish_reason == 'MAX_TOKENS'
-            meta={'finish_reason':finish_reason,'completion_tokens':completion_tokens,'prompt_tokens':prompt_tokens,'total_tokens':total_tokens,'truncated':truncated,'thought_only':bool(thought_parts and not text_parts)}
+            meta={'finish_reason':finish_reason,'completion_tokens':completion_tokens,'prompt_tokens':prompt_tokens,'total_tokens':total_tokens,'reasoning_tokens':usage.get('thoughtsTokenCount'),'truncated':truncated,'thought_only':bool(thought_parts and not text_parts)}
             used=sorted([k for k in payload.keys() if k!='contents'])
             if payload.get('generationConfig',{}).get('thinkingConfig'):
                 used.append('generationConfig.thinkingConfig')
@@ -668,6 +701,8 @@ def normalize_row(row):
         r['prompt_tokens'] = meta.get('prompt_tokens')
     if r.get('total_tokens') is None:
         r['total_tokens'] = meta.get('total_tokens')
+    if r.get('reasoning_tokens') is None:
+        r['reasoning_tokens'] = meta.get('reasoning_tokens')
     fr=r.get('finish_reason')
     if r.get('truncated') is None:
         r['truncated'] = bool(fr in ('length','max_tokens','MAX_TOKENS'))
@@ -788,7 +823,7 @@ def run_cases(cases, client, cache_path, max_calls=None, progress_every=25, call
             break
         k=cache_key(client.provider,client.model,c['baseline_mode'],c['prompt_sha256'],client.temperature)
         rec=dict(c)
-        rec.update({'provider':client.provider,'model':client.model,'temperature':client.temperature,'ts':now_iso()})
+        rec.update({'provider':client.provider,'model':client.model,'temperature':client.temperature,'reasoning_effort':getattr(client,'reasoning_effort',None),'ts':now_iso()})
         try:
             out=client.generate(c['system_prompt'], c['user_prompt'])
             rec['status']='ok'
@@ -801,10 +836,13 @@ def run_cases(cases, client, cache_path, max_calls=None, progress_every=25, call
             rec['completion_tokens']=(out.get('meta') or {}).get('completion_tokens')
             rec['prompt_tokens']=(out.get('meta') or {}).get('prompt_tokens')
             rec['total_tokens']=(out.get('meta') or {}).get('total_tokens')
+            rec['reasoning_tokens']=(out.get('meta') or {}).get('reasoning_tokens')
             rec['truncated']=(out.get('meta') or {}).get('truncated')
             rec['thought_only']=(out.get('meta') or {}).get('thought_only')
             rec['raw_meta']={'provider':client.provider,'model':client.model,'used_payload_keys':out.get('used_payload_keys',[])}
             rec['raw']=out.get('raw')
+        except RunStop:
+            raise
         except Exception as e:
             rec['status']='error'; rec['error']=str(e); rec['output']=''; rec['output_text']=''; rec['final_answer']=''; rec['reasoning_text']=None
             rec['system_field_mode']='error'; rec['finish_reason']=None; rec['completion_tokens']=None; rec['prompt_tokens']=None; rec['total_tokens']=None; rec['truncated']=None; rec['thought_only']=None

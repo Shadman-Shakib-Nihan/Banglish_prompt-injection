@@ -24,6 +24,20 @@ Models: `qwen/qwen3.8-27b` and `gemini-3.5-flash-lite`. Counts are first-pass ca
 - Caches for jobs 1, 3 and 4 go in `cache/phase3/`, which the Phase 1 audit scripts do not read. The top-up cache is
   `cache/baseline_rebuild_topup_<model>.jsonl`, so the exact-match policy check does pick it up.
 
+### Qwen provider note (2026-12-28)
+
+Qwen paired runs use OVHcloud AI Endpoints (`--provider ovh --model Qwen3.8-27B`) with reasoning off. Paired Groq rows are not reused.
+
+- **Why OVH:** Groq's daily limit stops runs of this size. In Phase 1, `cache/baseline_rebuild_groq_qwen.jsonl` collected 793 daily-limit error rows.
+- **Why reasoning is off:** the baseline, top-up and leak-check answers from Qwen on Groq contain no reasoning, so this keeps the setup
+  closest to theirs. It also keeps the 512-token cap for the answer. OVH returns reasoning unless it is turned off.
+- **How:** every OVH request sends `"reasoning_effort": "none"`, with no fallback, and every row logs it. The run stops if a reply has
+  `reasoning_tokens` above 0 or any reasoning text. `max_tokens` 512 and temperature 0 are the same as in the other runs.
+- **Rate:** 2 requests/minute without a key, so 31 s between calls and at least 5 hours for the 576 G1/G3 prompts.
+- **Cache:** `cache/phase3/paired_v3_g1g3_qwen_ovh.jsonl`.
+- **Limit:** Qwen's positive control, parallel control, pooled plain ASR and G2 leak check were all run on Groq. They have not been repeated
+  on OVH, so the two deployments are assumed, not shown, to behave alike.
+
 ## 1. Paired v2, plain mode first
 
 | check | result | evidence |
