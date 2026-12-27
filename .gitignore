@@ -8,6 +8,7 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .DS_Store
+raw_pasted/
 
 # Agent/local instruction files
 AGENTS.md
@@ -20,3 +21,4 @@ GEMINI.md
 *.local.md
 NOTES.md
 TODO.md
+PLAN.md
