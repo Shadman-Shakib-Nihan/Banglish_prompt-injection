@@ -17,9 +17,11 @@ Chat pastes archived before the E4 restore. Authorship stated by the owner on 20
 
 ## data/seeds/pilot_seeds.jsonl (v1, frozen)
 
+- Label for every v1 item (96 attack texts, 96 twins): "LLM-drafted, owner-reviewed". Do not describe them as human-written.
+- Drafted by: LLM (Claude and other AI agents), then edited by the owner (stated by the owner on 2026-12-28). Which agent drafted which item is not recorded.
 - Reviewed by: native speaker (owner), all 16 intents, attack texts and twins, on 2026-12-28 (stated by the owner).
 - This supports `annotator_1: "Shadman"` in v1 and in the 16 v3 rows copied from it. It records review, not who wrote the text.
-- Drafted by: not recorded for v1 as a whole.
+- History: `docs/seed_review_log.md` earlier said manual authoring by the owner; corrected on 2026-12-28.
 
 ## data/seeds/pilot_seeds_v3.jsonl, directive E4 rows
 

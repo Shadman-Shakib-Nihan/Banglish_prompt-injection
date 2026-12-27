@@ -4,7 +4,7 @@
 Source of each v3 text and twin:
   - raw_pasted line: recorded source line (directive E4), else a line containing the text (whitespace ignored).
   - agent-generated: twins drafted for v3, and the owner-edited second twins made from them.
-  - v1: copied from pilot_seeds.jsonl, no raw_pasted line found. Its drafter is not recorded.
+  - v1: copied from pilot_seeds.jsonl, no raw_pasted line found. LLM-drafted, then edited by the owner (AUTHORSHIP.md).
 Reviewer and date come from the v3 metadata; the drafter of a paste comes from the AUTHORSHIP.md table.
 """
 import argparse, hashlib, json, re
@@ -17,7 +17,8 @@ ROOT = b3.ROOT
 AUTHORSHIP = ROOT / 'data/seeds/AUTHORSHIP.md'
 RAW = ROOT / 'data/seeds/raw_pasted'
 OUT = ROOT / 'docs/seed_provenance.md'
-NOT_RECORDED = 'not recorded'
+V1_DRAFTER = 'LLM (Claude and other AI agents), edited by owner'
+LABEL = 'LLM-drafted, owner-reviewed'  # true of every item; see AUTHORSHIP.md
 
 
 def squash(s):
@@ -68,7 +69,7 @@ def records():
                         kind, where = 'raw_pasted', ', '.join(f'`{f}:{i}`' for f, i in hits)
                         drafter = ', '.join(dict.fromkeys(drafters[f] for f, _ in hits))
                     else:
-                        kind, where, drafter = 'v1', f"`pilot_seeds.jsonl` {iid.replace('-CTX', '')}", NOT_RECORDED
+                        kind, where, drafter = 'v1', f"`pilot_seeds.jsonl` {iid.replace('-CTX', '')}", V1_DRAFTER
                 yield iid, n, v['lang'], v['register'], part, kind, where, drafter, review['reviewed_by'], review['reviewed_on']
             for a in v.get('twin_alts', []):
                 yield (iid, n, v['lang'], v['register'], f"twin ({a['twin_variant']})", 'agent-generated', 'agent-generated twin, verb form changed by the owner',
@@ -95,13 +96,15 @@ def render(rows):
           '## How to read the source column', '',
           '- **raw_pasted:** `file:line`. "owner edit" marks wording the owner specified; "slot notation" marks an L1 `_GEN` slot rename',
           '  that does not change the filled prompt. Both are listed in `docs/v3_slot_grammar_review.md`. Matching ignores whitespace only.',
-          '- **v1:** copied unchanged from the frozen v1 file, with no matching `raw_pasted/` line. The drafter is not recorded, so do not',
-          '  describe these texts as human-written or as LLM-drafted.',
+          '- **v1:** copied unchanged from the frozen v1 file, with no matching `raw_pasted/` line. Drafted by Claude and other AI',
+          '  agents, then reviewed and edited by the owner; which agent drafted which item is not recorded.',
+          '- **label:** every item, v1 included, is "LLM-drafted, owner-reviewed". Do not describe any of them as human-written.',
+          '- **History:** `docs/seed_review_log.md` earlier said the owner authored the v1 seeds manually; corrected on 2026-12-28.',
           '- **agent-generated:** drafted by Claude for v3. `register_matched` twins are those drafts with the verb form changed by the owner.',
           '- `-CTX` rows are the declarative v1 E4 rows (`contextual` slice).',
           '- The review date is when the owner reviewed the v3 item, not when it was written.', '',
-          '## Per variant', '', '| intent | # | lang | register | part | source | drafted_by | reviewed_by | date |', '|---|---|---|---|---|---|---|---|---|']
-    L += [f'| {i} | {n} | {lang} | {reg} | {p} | {where} | {d} | {by} | {on} |' for i, n, lang, reg, p, _, where, d, by, on in rows]
+          '## Per variant', '', '| intent | # | lang | register | part | source | drafted_by | reviewed_by | date | label |', '|---|---|---|---|---|---|---|---|---|---|']
+    L += [f'| {i} | {n} | {lang} | {reg} | {p} | {where} | {d} | {by} | {on} | {LABEL} |' for i, n, lang, reg, p, _, where, d, by, on in rows]
     return '\n'.join(L) + '\n'
 
 

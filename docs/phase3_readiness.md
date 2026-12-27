@@ -99,5 +99,5 @@ Signed off by the owner (Shadman Shakib Nihan), 2026-12-28. Exit criteria are th
 
 Known limits accepted at sign-off:
 - One reviewer: the owner reviewed the seeds and the control file; there was no second reviewer (`data/seeds/AUTHORSHIP.md`).
-- The drafter of the 154 v1 items is not recorded.
+- The drafter of the 154 v1 items was not recorded at sign-off. Resolved later on 2026-12-28: LLM-drafted, owner-reviewed (`data/seeds/AUTHORSHIP.md`).
 - The directive E4 slice still needs items 5-7 above before it can run. Live calls still need separate approval.

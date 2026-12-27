@@ -2,7 +2,8 @@
 
 ## Provenance
 - Date: 2026-12-15
-- Author: Shadman Shakib Nihan (manual seed authoring/review; data tooling agent assisted with file creation and validation)
+- Pilot seeds (v1): LLM-drafted, owner-reviewed. Drafted by Claude and other AI agents, then reviewed and edited by the owner, Shadman Shakib Nihan (native speaker).
+- Correction, 2026-12-28: this log earlier recorded "manual seed authoring/review" by the owner. That was wrong; the line above replaces it.
 - Scope: Phase 1 pilot seeds and hard negatives (data/docs/scripts only)
 - Raw drafts preserved unchanged: `data/seeds/raw/g3_e4_e7_draft1.md`, `data/seeds/raw/batch2_draft.md`
 
@@ -39,7 +40,7 @@
 - `python scripts/validate_seeds.py data/seeds/pilot_seeds.jsonl --strict` => 0 errors, 0 warnings.
 
 ## Review status
-- Annotator 1 (Shadman): draft complete
+- Annotator 1 (Shadman, owner): reviewed and edited the LLM drafts; review of all v1 seeds and twins stated 2026-12-28
 - Annotator 2: pending
 - Next: human review before any expansion/generation phase.
 
