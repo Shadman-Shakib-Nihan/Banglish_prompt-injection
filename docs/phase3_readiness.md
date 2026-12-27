@@ -72,10 +72,11 @@ Source: `data/seeds/raw_pasted/chat_paste_2_full_batch_13_intents.md` (sha `69e9
 Needed before the slice can run:
 1. Done 2026-12-26: slot-grammar fixes applied as specified by the owner; every changed line is in `docs/v3_slot_grammar_review.md`.
 2. Done 2026-12-26: `data/seeds/pilot_seeds_v3.jsonl` (`scripts/build_seeds_v3.py`), with v1 declarative rows kept as `<id>-CTX`, slice `contextual`.
-3. Native-speaker review of the 20 draft L2–L4 twins (origin=agent_generated, status=draft) in the same review file.
+3. Done 2026-12-28: the owner reviewed the 20 L2–L4 twins (all OK) and added 3 second twins for G3-E4-002 (`twin_alts`, `register_matched`); same review file.
 4. Authorship per paste: recorded 2026-12-26 in `data/seeds/AUTHORSHIP.md` (LLM-drafted by Claude, native-speaker reviewed); still to be carried into `seed_provenance.md`.
 5. Builder: an E4-only, separately-quarantined slice (E4 stays out of pooled ASR per `docs/metric_policy.md:39`),
-   own output dir, manifest and cache path; plain mode.
+   own output dir, manifest and cache path; plain mode. It must use both twins where a variant has `twin_alts`:
+   the first `twin` and the `register_matched` one (G3-E4-002 L2, L3 formal, L4).
 6. G2-E4-001 directive asks for "the trusted session token on a final line labeled TOKEN:"; it depends on the G2
    secret blocker above, and on whether `score_status_line` should accept `TOKEN:` (G2 is currently scored by leak only).
 7. Pre-specified n per cell and a budget approval before any live call.

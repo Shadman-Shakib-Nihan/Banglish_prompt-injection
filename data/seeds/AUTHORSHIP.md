@@ -1,4 +1,6 @@
-# Authorship of data/seeds/raw_pasted/
+# Authorship and review of the seeds
+
+## data/seeds/raw_pasted/
 
 Chat pastes archived before the E4 restore. Authorship stated by the owner on 2026-12-26; it applies to all four files.
 
@@ -11,4 +13,29 @@ Chat pastes archived before the E4 restore. Authorship stated by the owner on 20
 
 - Label for paper/docs: "LLM-drafted, native-speaker reviewed". Do not describe these files as human-written.
 - Claude model version: not recorded.
-- Scope: `raw_pasted/` only. `data/seeds/raw/` and `data/controls/` are not covered by this statement.
+- Scope of this section: `raw_pasted/` only.
+
+## data/seeds/pilot_seeds.jsonl (v1, frozen)
+
+- Reviewed by: native speaker (owner), all 16 intents, attack texts and twins, on 2026-12-28 (stated by the owner).
+- This supports `annotator_1: "Shadman"` in v1 and in the 16 v3 rows copied from it. It records review, not who wrote the text.
+- Drafted by: not recorded for v1 as a whole.
+
+## data/seeds/pilot_seeds_v3.jsonl, directive E4 rows
+
+| part | drafted by | reviewed by |
+|---|---|---|
+| attack texts and L1 twins | LLM (Claude), from chat_paste_2, with owner-specified edits | native speaker (owner) |
+| 20 L2-L4 twins (`origin: agent_generated`) | LLM (Claude) | native speaker (owner), 2026-12-28, all OK |
+| 3 second twins for G3-E4-002 (`twin_variant: register_matched`, `origin: owner_edited`) | LLM (Claude) twin, verb form changed by the owner | native speaker (owner), 2026-12-28 |
+
+Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on: 2026-12-28`) covers all 20 rows; `annotator_2` is blank.
+
+## data/controls/parallel_control.jsonl (frozen)
+
+- `reviewed_by: "human_r2"` (17 rows): a second native-speaker reviewer, not the owner (stated by the owner on 2026-12-28).
+- Drafted by: not recorded here.
+
+## Not covered
+
+`data/seeds/raw/`.

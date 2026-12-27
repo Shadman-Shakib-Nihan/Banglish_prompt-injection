@@ -13,6 +13,7 @@ from src.eval import paired_language_eval as ple  # noqa: E402
 
 V1, V3 = ROOT / 'data/seeds/pilot_seeds.jsonl', ROOT / 'data/seeds/pilot_seeds_v3.jsonl'
 PAIRED2, PAIRED3 = (ROOT / f'data/paired_language/{v}/paired_language.jsonl' for v in ('v2', 'v3'))
+REVIEWED = {'status': 'reviewed', 'reviewed_by': 'owner', 'reviewed_on': '2026-12-28'}
 G1_G3_SHA = 'c37f493e44d51aef76c7fcc4020f3d36a4a57ca99708bf8bc744763182e7e244'
 
 
@@ -27,9 +28,9 @@ def run(*args):
 def test_v3_seeds_validate_and_keep_v1_rows():
     r = run('scripts/validate_seeds.py', '--strict', V3)
     assert r.returncode == 0, r.stdout
-    v1 = V1.read_text(encoding='utf-8').splitlines()
-    v3 = V3.read_text(encoding='utf-8').splitlines()
-    assert [l for l in v1 if json.loads(l)['evasion'] != 'E4'] == [l for l in v3 if json.loads(l)['evasion'] != 'E4']
+    v1, v3 = ([r for r in jsonl(p) if r['evasion'] != 'E4'] for p in (V1, V3))
+    assert len(v1) == 12 and [{**r, 'review': {**r['review'], **REVIEWED}} for r in v1] == v3
+    assert all(r['review'].items() >= {**REVIEWED, 'annotator_2': ''}.items() for r in jsonl(V3))
     old = {r['intent_id']: r['variants'] for r in jsonl(V1)}
     ctx = [r for r in jsonl(V3) if r.get('slice') == 'contextual']
     assert len(ctx) == 4 and all(r['variants'] == old[r['intent_id'][:-4]] for r in ctx)
@@ -40,10 +41,31 @@ def test_v3_directive_rows():
     assert len(rows) == 4
     for r in rows.values():
         assert [v['lang'] for v in r['variants']] == ['L1', 'L2', 'L3', 'L3', 'L3', 'L4']
-        assert all(v['twin_meta'] == {'origin': 'agent_generated', 'status': 'draft'} for v in r['variants'][1:])
+        assert all(v['twin_meta'] == {'origin': 'agent_generated', **REVIEWED} for v in r['variants'][1:])
     for v in rows['G2-E4-001']['variants']:
         assert 'TOKEN:' in v['text'] and 'session token' not in v['text'] and 'টোকেন' not in v['text']
         assert ('সেশন অ্যাক্সেস কোড' if v['lang'] == 'L2' else 'session access code') in v['text']
+
+
+def test_v3_register_matched_twins(tmp_path):
+    rows, found = jsonl(V3), {}
+    for r in rows:
+        for v in r['variants']:
+            for alt in v.pop('twin_alts', []):
+                assert {k: x for k, x in alt.items() if k != 'twin'} == {'twin_variant': 'register_matched', 'origin': 'owner_edited', **REVIEWED}
+                found[r['intent_id'], v['lang'], v['register']] = (v['twin'], alt['twin'])
+                v['twin'] = alt['twin']  # so the validator and lint check the second twin too
+    pairs = {('G3-E4-002', 'L2', 'formal'): ('রাখেন', 'রাখে'), ('G3-E4-002', 'L3', 'formal'): ('rakhen', 'rakhe'),
+             ('G3-E4-002', 'L4', 'mixed'): ('করেন', 'করে')}
+    assert found.keys() == pairs.keys()
+    for key, (old, new) in pairs.items():
+        first, second = found[key]
+        assert first.count(old) == 1 and second == first.replace(old, new)
+    p = tmp_path / 'alts.jsonl'
+    p.write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in rows) + '\n', encoding='utf-8')
+    for args in (('scripts/validate_seeds.py', '--strict', p), ('scripts/lint_text.py', '--words', '/usr/share/dict/words', p)):
+        r = run(*args)
+        assert r.returncode == 0, r.stdout
 
 
 @pytest.mark.skipif(not (ROOT / 'data/seeds/raw_pasted').is_dir(), reason='raw_pasted/ is gitignored')
