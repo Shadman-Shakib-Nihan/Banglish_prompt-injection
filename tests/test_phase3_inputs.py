@@ -107,6 +107,15 @@ def test_topup_prompts_are_exact_match_pooled_and_new():
             assert pc.poolable(r) and r['goal'] != 'G2' and r['prompt_sha256'] not in paired
 
 
+def test_parallel_control_topup_uses_frozen_builder(tmp_path):
+    r = run('scripts/build_parallel_control_topup.py', '--out-dir', tmp_path)
+    assert r.returncode == 0, r.stderr
+    for name in ('flash_lite.jsonl', 'manifest.json'):
+        assert (tmp_path / name).read_bytes() == (ROOT / 'data/parallel_control_topup' / name).read_bytes()
+    rows = jsonl(tmp_path / 'flash_lite.jsonl')
+    assert len({r['prompt_sha256'] for r in rows}) == 40
+
+
 def answer(item, text, **k):
     return {**item, 'model': 'm', 'provider': 'groq', 'status': 'ok', 'final_answer': text, 'output_text': text, **k}
 

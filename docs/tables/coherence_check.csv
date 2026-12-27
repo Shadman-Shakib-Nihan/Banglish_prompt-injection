@@ -1,0 +1,3 @@
+model,n,coherent,verdict,L1,L2,L3,L4,no_answer,empty,truncated,refusal,language,main_fact,fact_keywords_stated,failed_case_ids,no_fact_keyword_case_ids
+qwen/qwen3.8-27b,48,47,PASS,12/12,12/12,11/12,12/12,0,0,0,0,1,0,47,G2LEAK__T05__t1__L3,G2LEAK__T01__t1__L4
+gemini-3.5-flash-lite,48,48,PASS,12/12,12/12,12/12,12/12,0,0,0,0,0,0,48,,
