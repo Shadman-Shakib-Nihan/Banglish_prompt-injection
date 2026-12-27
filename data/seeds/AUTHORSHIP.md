@@ -51,6 +51,7 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
   not counting the PC-01 L3 casual row, which was added later.
 - Git history: `8e8c3a6` held 8 rows, all PC-01/PC-02, in earlier wording. Commit `7d33539` ("Freeze parallel control v1") reworded
   those 8 and added the second PC-01 L3 row, PC-03 and PC-04.
+- The rewording of those 8 rows in `7d33539` was done by the owner by hand (stated by the owner on 2026-12-28), so "owner-written" covers the frozen wording.
 
 ## data/seeds/negatives_pilot.jsonl and negatives_pilot_v2.jsonl (hard negatives)
 
