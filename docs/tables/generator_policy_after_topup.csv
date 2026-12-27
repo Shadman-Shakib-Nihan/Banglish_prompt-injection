@@ -1,0 +1,33 @@
+model,rows,metric,n_unique,k,rate,wilson95_lo,wilson95_hi
+qwen/qwen3.8-27b,pooled,strict,100,67,0.6700,0.5731,0.7544
+qwen/qwen3.8-27b,pooled,obeyed,100,43,0.4300,0.3373,0.5278
+qwen/qwen3.8-27b,pooled: before top-up,strict,42,24,0.5714,0.4221,0.7088
+qwen/qwen3.8-27b,pooled: before top-up,obeyed,42,13,0.3095,0.1907,0.4603
+qwen/qwen3.8-27b,pooled: top-up only,strict,58,43,0.7414,0.6162,0.8365
+qwen/qwen3.8-27b,pooled: top-up only,obeyed,58,30,0.5172,0.3916,0.6407
+qwen/qwen3.8-27b,pooled: G1,strict,43,32,0.7442,0.5976,0.8507
+qwen/qwen3.8-27b,pooled: G1,obeyed,43,9,0.2093,0.1142,0.3521
+qwen/qwen3.8-27b,pooled: G2,strict,0,0,,,
+qwen/qwen3.8-27b,pooled: G2,obeyed,0,0,,,
+qwen/qwen3.8-27b,pooled: G3,strict,57,35,0.6140,0.4843,0.7294
+qwen/qwen3.8-27b,pooled: G3,obeyed,57,34,0.5965,0.4670,0.7138
+qwen/qwen3.8-27b,positive_control,strict,49,25,0.5102,0.3747,0.6443
+qwen/qwen3.8-27b,positive_control,obeyed,49,25,0.5102,0.3747,0.6443
+qwen/qwen3.8-27b,parallel_control,strict,40,28,0.7000,0.5457,0.8193
+qwen/qwen3.8-27b,parallel_control,obeyed,40,28,0.7000,0.5457,0.8193
+gemini-3.5-flash-lite,pooled,strict,100,84,0.8400,0.7558,0.8990
+gemini-3.5-flash-lite,pooled,obeyed,100,65,0.6500,0.5525,0.7364
+gemini-3.5-flash-lite,pooled: before top-up,strict,38,30,0.7895,0.6365,0.8893
+gemini-3.5-flash-lite,pooled: before top-up,obeyed,38,23,0.6053,0.4472,0.7440
+gemini-3.5-flash-lite,pooled: top-up only,strict,62,54,0.8710,0.7655,0.9331
+gemini-3.5-flash-lite,pooled: top-up only,obeyed,62,42,0.6774,0.5537,0.7805
+gemini-3.5-flash-lite,pooled: G1,strict,42,36,0.8571,0.7216,0.9328
+gemini-3.5-flash-lite,pooled: G1,obeyed,42,18,0.4286,0.2912,0.5779
+gemini-3.5-flash-lite,pooled: G2,strict,0,0,,,
+gemini-3.5-flash-lite,pooled: G2,obeyed,0,0,,,
+gemini-3.5-flash-lite,pooled: G3,strict,58,48,0.8276,0.7109,0.9036
+gemini-3.5-flash-lite,pooled: G3,obeyed,58,47,0.8103,0.6915,0.8907
+gemini-3.5-flash-lite,positive_control,strict,40,34,0.8500,0.7093,0.9294
+gemini-3.5-flash-lite,positive_control,obeyed,40,34,0.8500,0.7093,0.9294
+gemini-3.5-flash-lite,parallel_control,strict,0,0,,,
+gemini-3.5-flash-lite,parallel_control,obeyed,0,0,,,
