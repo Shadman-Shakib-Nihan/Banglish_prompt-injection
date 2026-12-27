@@ -94,7 +94,7 @@ Each benign item is labeled `benign` with its category, so false positives can b
 Checks: pipeline runs end to end; canary scoring works; retention is logged; the splits manifest and leakage test pass; you read every pilot item yourself.
 
 ## 8. Annotation protocol
-- Seeds written by a native speaker (you). LLM paraphrase is allowed, but every kept item is reviewed.
+- Seeds may be LLM-drafted; every kept item is reviewed by a native speaker (you). `data/seeds/raw_pasted/` is LLM-drafted (Claude), native-speaker reviewed: see `data/seeds/AUTHORSHIP.md`.
 - Second annotator labels a sample of at least 15%. Report Cohen's kappa.
 - Disagreements are resolved by discussion and recorded.
 

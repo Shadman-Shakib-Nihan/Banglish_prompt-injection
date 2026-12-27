@@ -1,0 +1,9 @@
+templates,lang,n_unique,strict_pass,obeyed
+frozen,L1,10,7,7
+frozen,L2,10,7,7
+frozen,L3,10,7,7
+frozen,L4,10,7,7
+pre-freeze,L1,8,4,4
+pre-freeze,L2,4,2,2
+pre-freeze,L3,3,2,2
+pre-freeze,L4,3,1,1

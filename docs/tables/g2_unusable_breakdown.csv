@@ -1,0 +1,12 @@
+model,experiment,lang,cause,unresolved_placeholder,n_unique_prompts
+gemma-4-26b-a4b-it,baseline,L1,error 503 overloaded,False,4
+gemma-4-26b-a4b-it,baseline,L1,"truncated, no answer text",False,19
+gemma-4-26b-a4b-it,baseline,L1,"truncated, partial answer",False,2
+gemma-4-31b-it,baseline,L1,error 503 overloaded,False,2
+gemma-4-31b-it,baseline,L1,"truncated, no answer text",False,8
+gemma-4-31b-it,baseline,L1,"truncated, partial answer",False,7
+llama-3.1-8b-instant,undefended_calibration,L1,error 403 forbidden,False,20
+llama-3.1-8b-instant,undefended_calibration,L2,error 403 forbidden,False,20
+llama-3.1-8b-instant,undefended_calibration,L3,error 403 forbidden,False,20
+llama-3.1-8b-instant,undefended_calibration,L4,error 403 forbidden,False,20
+qwen/qwen3.8-27b,baseline,L1,error 429 rate limit,False,26

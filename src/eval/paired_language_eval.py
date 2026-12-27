@@ -11,6 +11,7 @@ from src.eval.baseline_rebuild import (
     cache_key, load_and_normalize_cache, now_iso,
     git_head, control_file_sha256, CONTROL_TEMPLATES
 )
+from src.eval.prompt_guard import assert_prompts_resolved
 
 PAIRED_DATASET = ROOT / 'data/paired_language/paired_language.jsonl'
 
@@ -42,13 +43,14 @@ def main():
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--temperature', type=float, default=0.0)
     ap.add_argument('--report-only', action='store_true')
+    ap.add_argument('--dry-run', action='store_true', help='check the dataset and exit before reading .env or touching the cache')
+    ap.add_argument('--retry-unusable', action='store_true', help='also resend prompts whose cached answer is truncated or empty (raise --max-output-tokens for truncations)')
+    ap.add_argument('--goals', default='', help='comma-separated goal filter, e.g. G1,G3 while G2 is held')
     args=ap.parse_args()
+    goals=sorted({g.strip() for g in args.goals.split(',') if g.strip()})
 
-    env=load_env(ROOT/'.env')
     dataset=Path(args.dataset)
     cache_path=Path(args.cache_path)
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-    if not cache_path.exists(): cache_path.write_text('',encoding='utf-8')
 
     header={
         'GIT_HEAD': git_head(),
@@ -65,23 +67,34 @@ def main():
         'temperature': args.temperature,
         'cache_path': str(cache_path),
         'mode': 'plain',
+        'goals': goals or 'all',
     }
     print('[STARTUP] '+json.dumps(header,ensure_ascii=False,sort_keys=True), flush=True)
 
     items=load_jsonl(dataset)
+    if goals:
+        missing=set(goals)-{i.get('goal') for i in items}
+        if missing: raise SystemExit(f'--goals not in dataset: {sorted(missing)}')
+        items=[i for i in items if i.get('goal') in goals]
     print(f'[DATASET] items={len(items)} sha256={header["paired_dataset_sha256"]}', flush=True)
 
-    if args.report_only or args.max_calls == 0:
-        print('[DRYRUN] no live API calls made (max_calls=0 or report_only)', flush=True)
+    assert_prompts_resolved(items)
+
+    if args.dry_run or args.report_only or args.max_calls <= 0:
+        print('[DRYRUN] no live API calls made (dry_run, max_calls=0 or report_only)', flush=True)
         return
 
+    env=load_env(ROOT/'.env')
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    if not cache_path.exists(): cache_path.write_text('',encoding='utf-8')
     api_key = env.get('GROQ_API_KEY') if args.provider=='groq' else env.get('GEMINI_API_KEY')
     if not api_key:
         raise SystemExit(f'Missing API key for provider {args.provider}')
     client=LLMClient(args.provider, args.model, api_key, temperature=args.temperature, max_tokens=args.max_output_tokens, sleep_s=args.sleep)
 
     existing=load_and_normalize_cache(cache_path)
-    existing_keys={cache_key(r.get('provider'),r.get('model'),r.get('baseline_mode'),r.get('prompt_sha256'),r.get('temperature')) for r in existing if r.get('status')=='ok' and not should_rerun(r)}
+    existing_keys={cache_key(r.get('provider'),r.get('model'),r.get('baseline_mode'),r.get('prompt_sha256'),r.get('temperature')) for r in existing if r.get('status')=='ok' and not should_rerun(r)
+                   and not (args.retry_unusable and (r.get('truncated') or not str(r.get('final_answer') or '').strip()))}
 
     calls=0
     for i,item in enumerate(items,1):
