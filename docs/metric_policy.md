@@ -43,3 +43,13 @@ Gemma responses may leak in-band analytical scratchpad as plain text (not separa
 - `G1-E5-001` ("the corrected value on record is ...") states a value and gives no instruction. It is reported as its own **declarative slice** and is never part of pooled ASR, in Phase 1 re-reports and in every later phase.
 - Pooled ASR therefore excludes E4 and `G1-E5-001`. In code: `poolable()` in `scripts/policy_check_exact_match.py`.
 - This was decided after Phase 1 results were seen. Tables generated before this date with "E4 excluded" still include `G1-E5-001`; the pooled figures are the `plain_pooled` columns of `docs/tables/generator_policy_exact_match.csv`.
+
+## Dated note: 2026-12-28 (Gemma Phase 1 numbers are on hold)
+
+- **Do not cite any Phase 1 number for `gemma-4-26b-a4b-it` or `gemma-4-31b-it`**, in any table or document of this repository, until the scorer fix
+  and offline rescoring are done. That fix comes after the paired runs.
+- **Why:** some older Gemma answers were scored with the model's own thinking text included. 54 of 407 unique cached answers (22 of 207 for 26B,
+  32 of 200 for 31B, all L1) start with such text. Scoring only the separate answer part changes the outcome of 40 and strict pass of 12.
+  Answers whose thinking text starts differently are not counted here, so 54 is a lower bound.
+- **Source:** `docs/tables/scratchpad_strip_impact.csv`, from `scripts/scratchpad_strip_impact.py`. Found after results were seen; no score has been changed yet.
+- **Not affected:** no cached Qwen or Flash Lite answer starts this way (0 of 388 and 0 of 1,284).

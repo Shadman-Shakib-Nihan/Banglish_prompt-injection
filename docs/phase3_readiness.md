@@ -37,6 +37,9 @@ Qwen paired runs use OVHcloud AI Endpoints (`--provider ovh --model Qwen3.8-27B`
 - **Cache:** `cache/phase3/paired_v3_g1g3_qwen_ovh.jsonl`.
 - **Limit:** Qwen's positive control, parallel control, pooled plain ASR and G2 leak check were all run on Groq. They have not been repeated
   on OVH, so the two deployments are assumed, not shown, to behave alike.
+- **Re-qualification on OVH (set up 2026-12-28, before any of its answers existed):** the same 237 prompts Qwen answered on Groq are sent
+  again: 100 pooled plain, 49 positive control, 48 leak check, 40 parallel control. Thresholds, leak rule and coherence rule are unchanged.
+  Run `scripts/requalify_qwen_ovh.sh`; rules are applied by `scripts/requalify_qwen_ovh.py`. New caches: `cache/phase3/requal_ovh_*.jsonl`.
 
 ## 1. Paired v2, plain mode first
 

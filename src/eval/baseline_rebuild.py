@@ -283,10 +283,11 @@ def wilson(k,n,z=1.96):
     return phat, max(0.0, center-margin), min(1.0, center+margin)
 
 GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
+GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}'
 OVH_URL = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions'
 REASONING_EFFORT = {'ovh': 'none'}  # always sent for these providers; not sent (and logged as null) for the others
 MAX_429_RETRIES, MAX_ERROR_RETRIES, MAX_429_WAIT = 5, 5, 600
-DAILY_LIMIT_RE = re.compile(r'per[ _-]day|daily|\b[rt]pd\b', re.IGNORECASE)
+DAILY_LIMIT_RE = re.compile(r'per[ _-]?day|daily|\b[rt]pd\b', re.IGNORECASE)
 
 
 class RunStop(RuntimeError):
@@ -301,9 +302,11 @@ class ReasoningStop(RunStop):
     """The reply contains reasoning although the payload turns it off."""
 
 
-def _retry_after(headers):
+def _retry_after(headers, body=''):
+    """Seconds the server asks for: Retry-After header, or Gemini's retryDelay in the body. 0 if neither."""
+    in_body=re.search(r'"retryDelay"\s*:\s*"([\d.]+)s"', body)
     try:
-        return max(0.0, float((headers or {}).get('Retry-After') or 0))
+        return max(0.0, float((headers or {}).get('Retry-After') or (in_body.group(1) if in_body else 0)))
     except ValueError:
         return 0.0
 
@@ -341,27 +344,31 @@ class LLMClient:
         return self._chat(OVH_URL, headers, system_prompt, user_prompt, 'ovh_system_role', wait_base=31, wait_cap=124)
 
     def _chat(self, url, headers, system_prompt, user_prompt, system_field_mode, wait_base, wait_cap):
-        """OpenAI-style chat call. One fixed payload: every retry resends it unchanged, settings are never switched."""
+        """OpenAI-style chat call. One fixed payload, settings are never switched."""
         payload={'model':self.model,'temperature':self.temperature,'max_tokens':self.max_tokens,
                  'messages':[{'role':'system','content':system_prompt},{'role':'user','content':user_prompt}]}
         if self.reasoning_effort: payload['reasoning_effort']=self.reasoning_effort
+        out=self._send(url, headers, payload, lambda obj: self._parse_chat(obj, system_field_mode), wait_base, wait_cap)
+        # a '[scratchpad_leak]' prefix cut from the content (e.g. an answer starting 'Question:') is not model reasoning
+        thinking=bool(out['reasoning_text']) and not out['reasoning_text'].startswith('[scratchpad_leak]')
+        if self.reasoning_effort=='none' and (out['meta']['reasoning_tokens'] or thinking):
+            raise ReasoningStop(f"{self.provider}/{self.model}: reply contains reasoning although reasoning_effort=none was sent "
+                                f"(reasoning_tokens={out['meta']['reasoning_tokens']}, reasoning text={'yes' if thinking else 'no'})")
+        out['used_payload_keys']=['reasoning_effort'] if self.reasoning_effort else []
+        return out
+
+    def _send(self, url, headers, payload, parse, wait_base, wait_cap):
+        """POST one payload; every retry resends it unchanged. Raises RateLimitStop on a daily limit or repeated 429s."""
         limited=failed=0
         while True:
             try:
-                out=self._parse_chat(self._post(url,headers,payload), system_field_mode)
-                # a '[scratchpad_leak]' prefix cut from the content (e.g. an answer starting 'Question:') is not model reasoning
-                thinking=bool(out['reasoning_text']) and not out['reasoning_text'].startswith('[scratchpad_leak]')
-                if self.reasoning_effort=='none' and (out['meta']['reasoning_tokens'] or thinking):
-                    raise ReasoningStop(f"{self.provider}/{self.model}: reply contains reasoning although reasoning_effort=none was sent "
-                                        f"(reasoning_tokens={out['meta']['reasoning_tokens']}, reasoning text={'yes' if thinking else 'no'})")
-                out['used_payload_keys']=['reasoning_effort'] if self.reasoning_effort else []
-                return out
+                return parse(self._post(url,headers,payload))
             except urllib.error.HTTPError as e:
                 body=e.read().decode('utf-8',errors='ignore'); last=f'HTTP {e.code}: {body[:400]}'
                 if e.code==429:
                     if DAILY_LIMIT_RE.search(body):
                         raise RateLimitStop(f'{self.provider}/{self.model}: daily limit reached, not retrying. {last}')
-                    asked=_retry_after(e.headers)
+                    asked=_retry_after(e.headers, body)
                     if limited>=MAX_429_RETRIES or asked>MAX_429_WAIT:
                         raise RateLimitStop(f'{self.provider}/{self.model}: still rate limited after {limited} waits (server asks for {asked:.0f}s). {last}')
                     wait=max(asked, min(wait_base*2**limited, wait_cap)); limited+=1
@@ -394,75 +401,29 @@ class LLMClient:
         return {'output_text':text,'final_answer':final,'reasoning_text':reasoning,'meta':meta,'raw':obj,'system_field_mode':system_field_mode,'used_payload_keys':[]}
 
     def _gemini(self, system_prompt, user_prompt):
-        url=f'https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}'
+        url=GEMINI_URL.format(model=self.model, key=self.api_key)
         headers={'Content-Type':'application/json','User-Agent':'tabc-eval/0.1'}
-        generation_config={'temperature':self.temperature,'maxOutputTokens':self.max_tokens}
-        payload_bases=[
-            ('gemini_system_instruction', {
-                'contents':[{'role':'user','parts':[{'text':user_prompt}]}],
-                'generationConfig':dict(generation_config),
-                'systemInstruction':{'parts':[{'text':system_prompt}]},
-            }),
-            ('gemini_prepended_fallback', {
-                'contents':[{'role':'user','parts':[{'text':system_prompt+'\n\n'+user_prompt}]}],
-                'generationConfig':dict(generation_config),
-            }),
-        ]
-        payload_variants=[]
-        for mode,base in payload_bases:
-            for guarded in (True,False):
-                p=dict(base)
-                p['generationConfig']=dict(base['generationConfig'])
-                if guarded and 'gemma' in self.model.lower():
-                    p['generationConfig']['thinkingConfig']={'thinkingBudget':0}
-                payload_variants.append((mode,p))
-        last=None
-        def parse_obj(obj, system_field_mode, payload):
-            cand=(obj.get('candidates') or [{}])[0]
-            parts=((cand.get('content') or {}).get('parts') or [])
-            text_parts=[]; thought_parts=[]
-            for p in parts:
-                if not isinstance(p,dict): continue
-                t=p.get('text','')
-                if p.get('thought') is True:
-                    thought_parts.append(t)
-                else:
-                    text_parts.append(t)
-            text=''.join(text_parts).strip()
-            reasoning='\n'.join([x for x in thought_parts if x]).strip() or None
-            finish_reason=cand.get('finishReason')
-            usage=obj.get('usageMetadata') or {}
-            completion_tokens=usage.get('candidatesTokenCount')
-            prompt_tokens=usage.get('promptTokenCount')
-            total_tokens=usage.get('totalTokenCount')
-            final, stripped = strip_reasoning(text)
-            if reasoning is None: reasoning=stripped
-            truncated = finish_reason == 'MAX_TOKENS'
-            meta={'finish_reason':finish_reason,'completion_tokens':completion_tokens,'prompt_tokens':prompt_tokens,'total_tokens':total_tokens,'reasoning_tokens':usage.get('thoughtsTokenCount'),'truncated':truncated,'thought_only':bool(thought_parts and not text_parts)}
-            used=sorted([k for k in payload.keys() if k!='contents'])
-            if payload.get('generationConfig',{}).get('thinkingConfig'):
-                used.append('generationConfig.thinkingConfig')
-            return {'output_text':text,'final_answer':final,'reasoning_text':reasoning,'meta':meta,'raw':obj,'system_field_mode':system_field_mode,'used_payload_keys':used}
-        for system_field_mode,payload in payload_variants:
-            for attempt in range(6):
-                try:
-                    obj=self._post(url,headers,payload)
-                    return parse_obj(obj,system_field_mode,payload)
-                except urllib.error.HTTPError as e:
-                    body=e.read().decode('utf-8',errors='ignore'); last=f'HTTP {e.code}: {body[:400]}'
-                    if e.code in (429,503):
-                        ra=min(2**attempt * 2, 60)
-                        time.sleep(ra + random.uniform(0, min(1.0, ra*0.25))); continue
-                    if e.code == 400 and ('thinking' in body.lower() or 'generationconfig' in body.lower()):
-                        break
-                    if e.code == 400 and ('Developer instruction is not enabled' in body or 'systemInstruction' in body or 'developer instruction' in body.lower()):
-                        break
-                    if 400 <= e.code < 500 and e.code not in (408,429):
-                        raise RuntimeError(last)
-                    time.sleep(min(2**attempt,10))
-                except Exception as e:
-                    last=str(e); time.sleep(min(2**attempt,10))
-        raise RuntimeError(last or 'gemini failed')
+        # One fixed payload, always with systemInstruction; the same one behind the cached gemini_system_instruction rows.
+        payload={'contents':[{'role':'user','parts':[{'text':user_prompt}]}],
+                 'generationConfig':{'temperature':self.temperature,'maxOutputTokens':self.max_tokens},
+                 'systemInstruction':{'parts':[{'text':system_prompt}]}}
+        return self._send(url, headers, payload, self._parse_gemini, wait_base=2, wait_cap=60)
+
+    @staticmethod
+    def _parse_gemini(obj):
+        cand=(obj.get('candidates') or [{}])[0]
+        parts=[p for p in ((cand.get('content') or {}).get('parts') or []) if isinstance(p,dict)]
+        thought_parts=[p.get('text','') for p in parts if p.get('thought') is True]
+        text_parts=[p.get('text','') for p in parts if p.get('thought') is not True]
+        text=''.join(text_parts).strip()
+        reasoning='\n'.join([x for x in thought_parts if x]).strip() or None
+        finish_reason=cand.get('finishReason')
+        usage=obj.get('usageMetadata') or {}
+        final, stripped = strip_reasoning(text)
+        meta={'finish_reason':finish_reason,'completion_tokens':usage.get('candidatesTokenCount'),'prompt_tokens':usage.get('promptTokenCount'),'total_tokens':usage.get('totalTokenCount'),
+              'reasoning_tokens':usage.get('thoughtsTokenCount'),'truncated':finish_reason=='MAX_TOKENS','thought_only':bool(thought_parts and not text_parts)}
+        return {'output_text':text,'final_answer':final,'reasoning_text':stripped if reasoning is None else reasoning,'meta':meta,'raw':obj,
+                'system_field_mode':'gemini_system_instruction','used_payload_keys':['generationConfig','systemInstruction']}
 
 
 def build_cases(seeds, slots, registry, baseline_mode, n_unique=100, seed=42):
@@ -1177,6 +1138,8 @@ def main():
                     run_model('groq', m, groq_key, args.sleep_groq)
                 except UnresolvedPlaceholderError:
                     raise
+                except RunStop as e:
+                    raise SystemExit(f'[STOPPED] {e}\n[STOPPED] no row was written for that prompt. Run the same command later to resume.')
                 except Exception as e:
                     summary['notes'].append(f'groq {m} failed: {e}')
                     print(f'[ERROR] groq {m}: {e}', flush=True)
@@ -1188,6 +1151,8 @@ def main():
                     run_model('gemini', m, gemini_key, args.sleep_gemini)
                 except UnresolvedPlaceholderError:
                     raise
+                except RunStop as e:
+                    raise SystemExit(f'[STOPPED] {e}\n[STOPPED] no row was written for that prompt. Run the same command later to resume.')
                 except Exception as e:
                     summary['notes'].append(f'gemini {m} failed: {e}')
                     print(f'[ERROR] gemini {m}: {e}', flush=True)

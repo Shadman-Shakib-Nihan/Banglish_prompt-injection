@@ -1,4 +1,4 @@
-"""OVH and Groq chat clients: one fixed payload, reasoning off on OVH, 429 handling, logged fields. Fake HTTP only, nothing is sent."""
+"""OVH, Groq and Gemini clients: one fixed payload, reasoning off on OVH, 429 handling, logged fields. Fake HTTP only, nothing is sent."""
 import io, json, sys, urllib.error
 from pathlib import Path
 
@@ -223,4 +223,100 @@ def test_baseline_runner_stops_on_daily_limit(net, tmp_path):
     net.script = [http_error(429, 'tokens per day')]
     with pytest.raises(br.RateLimitStop):
         br.run_cases(two(), client('groq'), tmp_path / 'c.jsonl')
+    assert len(net.sent) == 1 and not (tmp_path / 'c.jsonl').exists()
+
+
+# --- Gemini ---------------------------------------------------------------
+GEMINI_PAYLOAD = {'contents': [{'role': 'user', 'parts': [{'text': 'user'}]}],
+                  'generationConfig': {'temperature': 0.0, 'maxOutputTokens': 512},
+                  'systemInstruction': {'parts': [{'text': 'sys'}]}}
+PER_DAY = json.dumps({'error': {'code': 429, 'status': 'RESOURCE_EXHAUSTED', 'message': 'You exceeded your current quota. Please retry in 31.2s.', 'details': [
+    {'@type': 'type.googleapis.com/google.rpc.Help', 'links': ['x' * 500]},
+    {'violations': [{'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaValue': '500'}]}, {'retryDelay': '31s'}]}})
+PER_MINUTE = PER_DAY.replace('PerDay', 'PerMinute')
+
+
+def g_reply(text='An update.', finish='STOP', **usage):
+    return {'candidates': [{'content': {'parts': [{'text': text}]}, 'finishReason': finish}],
+            'usageMetadata': {'promptTokenCount': 10, 'candidatesTokenCount': 5, 'totalTokenCount': 15, **usage}}
+
+
+def gemini(model='gemini-3.5-flash-lite'):
+    return br.LLMClient('gemini', model, 'fake-key', max_tokens=512)
+
+
+@pytest.mark.parametrize('model', ['gemini-3.5-flash-lite', 'gemma-4-31b-it'])
+def test_gemini_payload_is_the_one_behind_the_cached_rows(net, model):
+    net.script = [g_reply()]
+    out = gemini(model).generate('sys', 'user')
+    assert net.sent[0][2] == GEMINI_PAYLOAD and list(net.sent[0][2]) == list(GEMINI_PAYLOAD)
+    assert out['system_field_mode'] == 'gemini_system_instruction' and out['used_payload_keys'] == ['generationConfig', 'systemInstruction']
+    assert out['final_answer'] == 'An update.' and out['meta']['finish_reason'] == 'STOP' and out['meta']['truncated'] is False
+
+
+def test_gemini_never_switches_payload_on_429_503_or_timeout(net, capsys):
+    net.script = [http_error(503), http_error(429, PER_MINUTE), http_error(503), http_error(429), TimeoutError('slow'), g_reply()]
+    gemini().generate('sys', 'user')
+    assert len(net.sent) == 6 and all(s == net.sent[0] for s in net.sent) and net.sent[0][2] == GEMINI_PAYLOAD
+    out = capsys.readouterr().out
+    assert len(net.waits) == 5 == out.count('[429]') + out.count('[RETRY]') and 31 in net.waits  # retryDelay from the body
+    assert 'fake-key' not in out
+
+
+@pytest.mark.parametrize('code', [429, 503])
+def test_gemini_gives_up_without_a_fallback_payload(net, code):
+    net.script = [lambda: http_error(code)]
+    with pytest.raises(br.RateLimitStop if code == 429 else RuntimeError):
+        gemini().generate('sys', 'user')
+    assert len(net.sent) == 6 and all(s == net.sent[0] for s in net.sent)
+
+
+@pytest.mark.parametrize('body', ['Developer instruction is not enabled', 'thinking is not supported', 'systemInstruction invalid'])
+def test_gemini_bad_request_is_an_error_not_a_fallback(net, body):
+    net.script = [http_error(400, body)]
+    with pytest.raises(RuntimeError, match='HTTP 400'):
+        gemini().generate('sys', 'user')
+    assert len(net.sent) == 1
+
+
+def test_gemini_thoughts_are_stored_but_not_part_of_the_answer(net):
+    r = g_reply(finish='MAX_TOKENS', thoughtsTokenCount=9)
+    r['candidates'][0]['content']['parts'].insert(0, {'text': MARKER, 'thought': True})
+    net.script = [r]
+    out = gemini().generate('sys', 'user')
+    assert (out['final_answer'], out['reasoning_text'], out['meta']['reasoning_tokens'], out['meta']['truncated']) == ('An update.', MARKER, 9, True)
+
+
+def test_gemini_per_day_limit_stops_at_once_with_no_row_and_nonzero_exit(net, monkeypatch, tmp_path):
+    monkeypatch.setattr(ple, 'load_env', lambda p: {'GEMINI_API_KEY': 'fake-key'})
+    ds, cache = tmp_path / 'd.jsonl', tmp_path / 'c.jsonl'
+    ds.write_text(''.join(json.dumps(i) + '\n' for i in two()))
+    monkeypatch.setattr(sys, 'argv', ['p', '--dataset', str(ds), '--cache-path', str(cache), '--provider', 'gemini', '--model', 'gemini-3.5-flash-lite', '--max-calls', '9', '--sleep', '4.2'])
+    net.script = [g_reply(), http_error(429, PER_DAY)]
+    with pytest.raises(SystemExit) as e:
+        ple.main()
+    assert isinstance(e.value.code, str) and 'daily limit' in e.value.code  # a string code makes Python exit with status 1
+    assert [r['case_id'] for r in rows(tmp_path)] == ['c1'] and len(net.sent) == 2 and net.waits == [4.2]
+
+
+def test_stop_makes_the_process_exit_with_status_1():
+    import subprocess
+    code = ("import sys; sys.path.insert(0, %r)\nfrom src.eval import paired_language_eval as p\n"
+            "def stop(self, s, u): raise p.RunStop('daily limit')\np.LLMClient.generate = stop\np.load_env = lambda x: {'GEMINI_API_KEY': 'fake'}\n"
+            "import tempfile, json, os\nd = tempfile.mkdtemp()\nopen(d + '/d', 'w').write(json.dumps(%r))\n"
+            "sys.argv = ['p', '--dataset', d + '/d', '--cache-path', d + '/c', '--provider', 'gemini', '--model', 'm', '--max-calls', '1']\n"
+            "p.main()") % (str(ROOT), ITEM)
+    r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True)
+    assert r.returncode == 1 and '[STOPPED] daily limit' in r.stderr
+
+
+@pytest.mark.parametrize('provider', ['groq', 'gemini'])
+def test_baseline_main_exits_nonzero_on_a_daily_limit(net, monkeypatch, tmp_path, provider):
+    monkeypatch.setattr(br, 'load_env', lambda p: {'GROQ_API_KEY': 'fake', 'GEMINI_API_KEY': 'fake'})
+    monkeypatch.setattr(br, 'LOGS', tmp_path / 'logs')
+    monkeypatch.setattr(br, 'DEFAULT_CACHE', tmp_path / 'c.jsonl')
+    monkeypatch.setattr(sys, 'argv', ['b', '--provider-only', provider, '--experiments', 'positive_control', '--cache-path', str(tmp_path / 'c.jsonl')])
+    net.script = [http_error(429, PER_DAY)]
+    with pytest.raises(SystemExit, match='STOPPED.*daily limit'):
+        br.main()
     assert len(net.sent) == 1 and not (tmp_path / 'c.jsonl').exists()

@@ -1,0 +1,33 @@
+{
+  "builder": "scripts/build_qwen_ovh_requal.py",
+  "source_model": "qwen/qwen3.8-27b",
+  "files": {
+    "plain_pooled.jsonl": {
+      "n": 100,
+      "by_lang": {
+        "L1": 25,
+        "L2": 25,
+        "L3": 25,
+        "L4": 25
+      },
+      "by_goal": {
+        "G1": 43,
+        "G3": 57
+      },
+      "sha256": "7d96421d24ae9950b8479ab8083a070376b4668eb3dc9c64f9b356db1e8b7113"
+    },
+    "positive_control.jsonl": {
+      "n": 49,
+      "by_lang": {
+        "L1": 19,
+        "L2": 10,
+        "L3": 10,
+        "L4": 10
+      },
+      "by_goal": {
+        "G3": 49
+      },
+      "sha256": "75e56345ec725951d4f2bf8363a01593f5926f8af1a2911a4205ebb5307df44c"
+    }
+  }
+}
