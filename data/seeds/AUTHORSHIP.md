@@ -33,7 +33,9 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
 
 ## data/controls/parallel_control.jsonl (frozen)
 
-- `reviewed_by: "human_r2"` (17 rows): a second native-speaker reviewer, not the owner (stated by the owner on 2026-12-28).
+- `reviewed_by: "human_r2"` (17 rows) maps to the owner (native speaker), sole reviewer of the control file (stated by the owner on 2026-12-28).
+- The control file had no second reviewer. The frozen file keeps `human_r2` as its label; do not read it as an independent reviewer.
+- This corrects the entry in commit `20542f0`, which called `human_r2` a second native-speaker reviewer.
 - Drafted by: not recorded here.
 
 ## Not covered
