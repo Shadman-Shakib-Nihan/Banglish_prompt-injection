@@ -340,7 +340,7 @@ class LLMClient:
 
     def _ovh(self, system_prompt, user_prompt):
         # anonymous endpoint: no Authorization header; 2 requests/minute
-        headers={'Content-Type':'application/json','User-Agent':'python-http-client'}
+        headers={'Content-Type':'application/json','User-Agent':'tabc-eval/0.1'}
         return self._chat(OVH_URL, headers, system_prompt, user_prompt, 'ovh_system_role', wait_base=31, wait_cap=124)
 
     def _chat(self, url, headers, system_prompt, user_prompt, system_field_mode, wait_base, wait_cap):

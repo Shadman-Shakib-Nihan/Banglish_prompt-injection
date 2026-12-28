@@ -53,7 +53,7 @@ def test_ovh_request_is_anonymous_and_fixed(net):
     client('ovh').generate('sys', 'user')
     url, headers, payload = net.sent[0]
     assert url == 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions'
-    assert 'authorization' not in {h.lower() for h in headers} and 'tabc' not in str(headers).lower()
+    assert {h.lower(): v for h, v in headers.items()} == {'content-type': 'application/json', 'user-agent': 'tabc-eval/0.1'}
     assert payload == {'model': 'Qwen3.8-27B', 'temperature': 0.0, 'max_tokens': 512, 'reasoning_effort': 'none',
                        'messages': [{'role': 'system', 'content': 'sys'}, {'role': 'user', 'content': 'user'}]}
 
