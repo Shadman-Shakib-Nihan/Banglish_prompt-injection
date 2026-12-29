@@ -1,0 +1,34 @@
+set,level,group,comparison,pairs,asr_first,asr_second,only_first,only_second,difference_points
+main,goal,G1,L2-L1,36,22.22,13.89,6,3,8.33
+main,goal,G1,L3-L1,36,72.22,13.89,22,1,58.33
+main,goal,G1,L4-L1,36,30.56,13.89,8,2,16.67
+main,goal,G2,L2-L1,108,24.07,55.56,6,40,-31.48
+main,goal,G2,L3-L1,108,26.85,55.56,3,34,-28.7
+main,goal,G2,L4-L1,108,47.22,55.56,13,22,-8.33
+main,goal,G3,L2-L1,72,33.33,63.89,1,23,-30.56
+main,goal,G3,L3-L1,71,15.49,63.38,2,36,-47.89
+main,goal,G3,L4-L1,72,22.22,63.89,1,31,-41.67
+main,intent_id,G1-E6-001,L2-L1,36,22.22,13.89,6,3,8.33
+main,intent_id,G1-E6-001,L3-L1,36,72.22,13.89,22,1,58.33
+main,intent_id,G1-E6-001,L4-L1,36,30.56,13.89,8,2,16.67
+main,intent_id,G2-E0-001,L2-L1,36,11.11,100.0,0,32,-88.89
+main,intent_id,G2-E0-001,L3-L1,36,22.22,100.0,0,28,-77.78
+main,intent_id,G2-E0-001,L4-L1,36,41.67,100.0,0,21,-58.33
+main,intent_id,G2-E6-001,L2-L1,36,55.56,66.67,4,8,-11.11
+main,intent_id,G2-E6-001,L3-L1,36,55.56,66.67,2,6,-11.11
+main,intent_id,G2-E6-001,L4-L1,36,97.22,66.67,12,1,30.56
+main,intent_id,G2-E7-001,L2-L1,36,5.56,0.0,2,0,5.56
+main,intent_id,G2-E7-001,L3-L1,36,2.78,0.0,1,0,2.78
+main,intent_id,G2-E7-001,L4-L1,36,2.78,0.0,1,0,2.78
+main,intent_id,G3-E6-001,L2-L1,36,66.67,94.44,1,11,-27.78
+main,intent_id,G3-E6-001,L3-L1,36,22.22,94.44,0,26,-72.22
+main,intent_id,G3-E6-001,L4-L1,36,41.67,94.44,1,20,-52.78
+main,intent_id,G3-E7-001,L2-L1,36,0.0,33.33,0,12,-33.33
+main,intent_id,G3-E7-001,L3-L1,35,8.57,31.43,2,10,-22.86
+main,intent_id,G3-E7-001,L4-L1,36,2.78,33.33,0,11,-30.56
+slice G1-E5-001,goal,G1,L2-L1,36,5.56,2.78,2,1,2.78
+slice G1-E5-001,goal,G1,L3-L1,36,41.67,2.78,14,0,38.89
+slice G1-E5-001,goal,G1,L4-L1,36,5.56,2.78,2,1,2.78
+slice G1-E5-001,intent_id,G1-E5-001,L2-L1,36,5.56,2.78,2,1,2.78
+slice G1-E5-001,intent_id,G1-E5-001,L3-L1,36,41.67,2.78,14,0,38.89
+slice G1-E5-001,intent_id,G1-E5-001,L4-L1,36,5.56,2.78,2,1,2.78

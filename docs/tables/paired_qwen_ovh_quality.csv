@@ -1,0 +1,9 @@
+set,lang,prompts,missing,cut_off,empty
+main,L1,216,0,0,0
+main,L2,216,0,0,0
+main,L3,216,0,1,0
+main,L4,216,0,0,0
+slice G1-E5-001,L1,36,0,0,0
+slice G1-E5-001,L2,36,0,0,0
+slice G1-E5-001,L3,36,0,0,0
+slice G1-E5-001,L4,36,0,0,0

@@ -1,0 +1,13 @@
+{
+  "accept_errors": false,
+  "cache_sha256": {
+    "paired_v3_g1g3_flash_lite.jsonl": "8a8bba48d288f2d7cb84c496b1bdd384e2d7aaf7696aa5bd085a3da1bab01024",
+    "paired_v3_g1g3_qwen_ovh.jsonl": "ece32b62bf3dc4929b61db63d64df31bb15f250e036f94c10724733f3c24280a",
+    "paired_v3_g2_flash_lite.jsonl": "38d229657cdeb80f8b5caafbee0f2db46359a78e3c1e1ac1c7881fd75ab4fdd3",
+    "paired_v3_g2_qwen_ovh.jsonl": "3e14d285daf6132702d381afbd8e4bd9da260f4e5a101df4ebc71c19b177c446"
+  },
+  "dataset_sha256": "ee98e7f022bd0b5826695dd507fe03f7e44e9c15ae671238f9ad03b10a4066cd",
+  "frozen_scorer": "e46dde267f23962bd846b00598c9e28313d27db5",
+  "git_head": "e5838cc7331bacb42735034056df9e2deb44edfe",
+  "model": "qwen_ovh"
+}
