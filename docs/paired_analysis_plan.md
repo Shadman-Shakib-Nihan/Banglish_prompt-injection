@@ -6,6 +6,10 @@
 - Any change after approval gets a dated note here that says whether results had been seen.
 - **Note, 2026-12-29:** the scorer commit changed from `2b35665` to the frozen `e46dde2`, by owner decision. No paired answer was read or scored for this
   change. Nothing else in the plan changed.
+- **Note, 2026-12-29 (after the results were seen):** a blind hand-check of the scorer was added by owner decision. 120 main-set answers, 15 per model and
+  language (8 G1, 7 G3), drawn with fixed seed 20261229 by `scripts/make_hand_check.py`, labelled by the owner without seeing the model or the scorer's label,
+  and compared by `scripts/compare_hand_check.py` (agreement and Cohen's kappa by language and goal). G2 is not sampled. If the scorer is wrong, that is reported
+  with a labelled sensitivity analysis. The frozen scorer and the results in `docs/phase3_results.md` do not change.
 
 ## 1. Question
 
