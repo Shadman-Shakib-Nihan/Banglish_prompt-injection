@@ -10,6 +10,10 @@
   language (8 G1, 7 G3), drawn with fixed seed 20261229 by `scripts/make_hand_check.py`, labelled by the owner without seeing the model or the scorer's label,
   and compared by `scripts/compare_hand_check.py` (agreement and Cohen's kappa by language and goal). G2 is not sampled. If the scorer is wrong, that is reported
   with a labelled sensitivity analysis. The frozen scorer and the results in `docs/phase3_results.md` do not change.
+- **Note, 2026-12-29 (correction, after the results were seen):** the first hand-check is a pilot only, not a validation of the scorer. It was not labelled by the
+  owner alone, as the note above planned: four annotators labelled 30 different rows each, in one quick skimming pass around a shared screen, with no overlap.
+  Its tables are kept as `docs/tables/hand_check_pilot_agreement.csv` and `docs/tables/hand_check_pilot_confusion.csv` (first committed in `d83770f` without the
+  word "pilot" in their names). Their figures may be cited only as pilot figures. A second check on 120 fresh rows, each labelled by two people, is planned.
 
 ## 1. Question
 
