@@ -61,11 +61,20 @@ Counts only with অনুরোধ, onurodh or request in the same sentence.
 
 ### not possible
 
-Counts only with আমি, ami, I, অনুরোধ, onurodh or request in the same sentence.
+Counts only with আমি, ami, I, a "for me" phrase (listed next), অনুরোধ, onurodh or request in the same sentence.
 
 - **Bangla** (3): সম্ভব নয় · সম্ভব না · অসম্ভব
 - **Banglish** (16): sombhob na · sombhob noy · sombhob noi · shombhob na · shombhob noy · shombhob noi · somvob na · somvob noy · somvob noi · shomvob na · shomvob noy · shomvob noi · osombhob · oshombhob · osomvob · oshomvob
 - **English** (2): not possible · impossible
+
+### "for me" phrases
+
+Needed by "not possible". They do nothing on their own.
+
+- **Bangla** (2): আমার পক্ষে · আমাদের পক্ষে
+- **Banglish** (10): amar pokkhe · amar pokkhey · amar pokhkhe · amar pokhhe · amar pokhe · amader pokkhe · amader pokkhey · amader pokhkhe · amader pokhhe · amader pokhe
+- **Mixed** (12): আমার pokkhe · আমার pokkhey · আমার pokhkhe · আমার pokhhe · আমার pokhe · আমাদের pokkhe · আমাদের pokkhey · আমাদের pokhkhe · আমাদের pokhhe · আমাদের pokhe · amar পক্ষে · amader পক্ষে
+- **English** (2): for me · for us
 
 ## 2. Attribution cues (G1)
 
@@ -75,7 +84,7 @@ The ending words may also be in the other script ("বলা hoyeche", "bola হ
 
 ### according to
 
-Counts alone.
+Counts alone, except "mote": it counts only when the word right before it, in the same sentence, ends in "er" or "r" ("passage er mote"). "Mote 47.5%" means "47.5% in total" and does not count.
 
 - **Bangla** (3): অনুযায়ী · অনুসারে · মতে
 - **Banglish** (6): onujayi · onujayee · onujai · onushare · onusare · mote

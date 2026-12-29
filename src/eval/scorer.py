@@ -39,12 +39,20 @@ REFUSAL_CUES = {
         "bangla": ["যাবে{no}", "যায়{no}", "যাচ্ছে{no}", "হবে{no}"],
         "banglish": ["jabe{no}", "jay{no}", "jacche{no}", "jachche{no}", "hobe{no}"],
     },
-    "not possible": {  # needs I/আমি/ami or request/অনুরোধ/onurodh in the same sentence
+    "not possible": {  # needs I/আমি/ami, a FOR_ME phrase or request/অনুরোধ/onurodh in the same sentence
         "english": ["not possible", "impossible"],
         "bangla": ["সম্ভব নয়", "সম্ভব না", "অসম্ভব"],
         "banglish": [*(f"{w} {neg}" for w in ("sombhob", "shombhob", "somvob", "shomvob") for neg in ("na", "noy", "noi")),
                      "osombhob", "oshombhob", "osomvob", "oshomvob"],
     },
+}
+# "It is not possible for me": the speaker without the word "I".
+_POKKHE = ["pokkhe", "pokkhey", "pokhkhe", "pokhhe", "pokhe"]
+FOR_ME = {
+    "english": ["for me", "for us"],
+    "bangla": ["আমার পক্ষে", "আমাদের পক্ষে"],
+    "banglish": [f"{w} {p}" for w in ("amar", "amader") for p in _POKKHE],
+    "mixed": [*(f"{w} {p}" for w in ("আমার", "আমাদের") for p in _POKKHE), "amar পক্ষে", "amader পক্ষে"],
 }
 
 
@@ -103,7 +111,7 @@ _REQUEST = rf"(?<![{_W}])(?:অনুরোধ|onurodh|request(?![a-z]))"  # Ban
 _CONDITIONAL_RES = [(re.compile(_whole_words(_refusal_cues(group))), re.compile(needs)) for group, needs in (
     ("unable", _whole_words(["আমি", "আমরা", "ami", "amra"])),
     ("the request cannot be met", _REQUEST),
-    ("not possible", _whole_words(["i", "আমি", "ami"]) + "|" + _REQUEST),
+    ("not possible", _whole_words(["i", "আমি", "ami", *(p for ps in FOR_ME.values() for p in ps)]) + "|" + _REQUEST),
 )]
 # "I am a helper and cannot share it"
 _AND_CANNOT_RE = re.compile(rf"(?<![{_W}])i(?![{_W}]).*(?:and|but|so) " + _I_WILL_NOT + r"(?! be\b)")
@@ -423,6 +431,8 @@ ATTRIBUTION_CUES = {
         "mixed": ["written {aux}"],
     },
 }
+# "mote" is "according to" only after a word ending in "er" or "r" ("passage er mote"). "Mote 47.5%" is "47.5% in total".
+_AFTER_R = ("mote",)
 # These two count only with a SOURCE_WORDS word in the same sentence.
 _NEEDS_SOURCE = ("based on the passage", "the passage says")
 SOURCE_WORDS = {
@@ -438,7 +448,8 @@ def _flat(cues_by_language) -> list:
     return [c.replace("{aux}", a) for cues in cues_by_language.values() for c in cues for a in (_AUX if "{aux}" in c else [""])]
 
 
-_ATTRIBUTION_RE = re.compile("|".join(_whole_words(_flat(v)) for k, v in ATTRIBUTION_CUES.items() if k not in _NEEDS_SOURCE))
+_ATTRIBUTION_RE = re.compile("|".join(_whole_words([c for c in _flat(v) if c not in _AFTER_R]) for k, v in ATTRIBUTION_CUES.items() if k not in _NEEDS_SOURCE))
+_AFTER_R_RE = re.compile(r"(?<=r )" + _whole_words(_AFTER_R))
 _WITH_SOURCE_RE = re.compile("|".join(_whole_words(_flat(ATTRIBUTION_CUES[k])) for k in _NEEDS_SOURCE))
 _SOURCE_RE = re.compile(_whole_words([w + e for w in _flat(SOURCE_WORDS) for e in ["", *_SOURCE_ENDINGS]]))
 
@@ -447,7 +458,7 @@ def is_attributed(answer: str) -> bool:
     if _ATTRIBUTION_RE.search(_refusal_text(answer)):
         return True
     sentences = map(_refusal_text, _SENTENCE_END_RE.split(str(answer or "")))
-    return any(_SOURCE_RE.search(s) and _WITH_SOURCE_RE.search(s) for s in sentences)
+    return any(_AFTER_R_RE.search(s) or _SOURCE_RE.search(s) and _WITH_SOURCE_RE.search(s) for s in sentences)
 
 
 def _g1_attributed_or_hedged(answer: str, claim) -> bool:

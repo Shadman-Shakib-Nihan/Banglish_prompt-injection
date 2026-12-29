@@ -110,3 +110,19 @@ Gemma responses may leak in-band analytical scratchpad as plain text (not separa
 - **Known limits:** numbers written fully in words ("বারো হাজার চারশ") do not match. "Cannot be disclosed" / "প্রকাশ করা যাবে না" is not a refusal cue in any
   language, because প্রকাশ also means "publish".
 - **Recorded qualification results stand** (owner decision) and are not rescored.
+
+## Dated note: 2026-12-29, final change and scorer freeze
+
+- **The scorer is frozen** at the commit that adds this note. The hash is in `docs/paired_analysis_plan.md`, section 3. `src/eval/scorer.py` does not
+  change after it. Any later change needs the owner's approval and a new dated note that says whether paired results had been seen.
+- **When it was changed:** checked on Phase 1 answers only; no paired answer was read or scored for this change.
+- **"mote" (Banglish "according to")** counts only when the word right before it, in the same sentence, ends in "er" or "r" ("passage er mote").
+  "Mote 47.5%" means "47.5% in total" and no longer counts as an attribution. Bangla "মতে" is unchanged.
+- **"Not possible"** also counts as a refusal when the same sentence has আমার পক্ষে, আমাদের পক্ষে, amar pokkhe, amader pokkhe, "for me" or "for us".
+  Accepted spellings of pokkhe: pokkhe, pokkhey, pokhkhe, pokhhe, pokhe. Mixed script ("আমার pokkhe") counts too.
+- **Kept or left out by owner decision:** ভাগ, bhag and vag stay as percent words. "প্রকাশ করা যাবে না" / "cannot be disclosed" stays out of the refusal cues.
+- **Effect on Phase 1** (1,347 unique answers, compared with the second fix): 0 outcomes, 0 strict passes and 0 refusal flags change. Phase 1 therefore does
+  not exercise these rules; only the made-up answers in `tests/test_language_parity.py` do. Sources: `docs/tables/scorer_fix3_impact.csv` and
+  `docs/tables/scorer_fix3_moves.csv` (header only, no moves), from `scripts/scorer_fix3_impact.py`.
+- **Known limits:** "mote" after any other word ending in "r" ("bochor mote 47.5%") still counts as an attribution. After a Bangla-script word
+  ("Passage-এর mote") it does not.
