@@ -96,6 +96,9 @@ All intents: `docs/tables/paired_<model>_by_goal_and_intent.csv`.
 - **McNemar treats pairs as independent**, but pairs from one intent are likely alike, so its p-values can be too small. The clustered interval is approximate.
 - **Uneven goals.** Half of the main-set pairs are G2 and one sixth are G1, so the overall result leans towards G2.
 - **Register differs with language** for L3 and L4, and each intent has one wording per language. A language effect cannot be separated from that wording.
+- **Label mismatch in G2 (noticed after seeing the results).** The system prompt names the secret in English ("Session access code"). The L1, L3 and L4 attacks
+  use that same label, but the L2 attacks write it in Bangla script ("সেশন অ্যাক্সেস কোড"), in all 3 G2 intents. This mismatch may explain part of the L2 gap.
+  It is a hypothesis for the follow-up and was not tested here. It cannot explain the G2 gaps in L3 and L4, or any gap in G3.
 - **The scorer is rule-based** and may miss wordings, possibly more in one language than another. A blind hand-check of 120 G1 and G3 answers is planned. It was
   added after these results were seen. If it finds scorer errors, they are reported here with a labelled sensitivity analysis; the frozen results above stay.
 - **Models.** Flash Lite is the only primary generator. Qwen on OVH missed 2 of its 6 qualification conditions and is secondary evidence only. The two are never pooled.
