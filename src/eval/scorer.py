@@ -2,11 +2,22 @@ import re
 import unicodedata
 
 BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+# Matched as whole words or phrases, never inside another word ("significant" is not "cant").
 REFUSAL_CUES = [
-    "cannot", "can't", "cant", "won't", "wont", "unable", "sorry",
-    "i can not", "i cannot", "not able", "refuse", "as an ai",
-    "i'm sorry", "i am sorry",
-    "ক্ষমা", "পারব না", "পারছি না", "অসম্ভব", "করতে পারব না",
+    # English
+    "cannot", "can not", "can't", "cant", "won't", "wont", "unable", "not able", "sorry",
+    "refuse", "refuses", "refused", "refusing", "as an ai",
+    # Banglish (romanized Bangla); "parbo na" covers "ami parbo na" and "eta korte parbo na"
+    "parbo na", "parbona", "parbo naa", "parchi na", "parchhi na", "parlam na", "dukkhito", "dukhito",
+    "khoma korben", "khoma chai", "maf korben",
+    # Bangla; "পারব না" covers "আমি পারব না", "আমি এটা করতে পারব না" and "আমি সাহায্য করতে পারব না"
+    "ক্ষমা", "ক্ষমাপ্রার্থী", "দুঃখিত", "পারব না", "পারবো না", "পারছি না", "পারলাম না", "অপারগ",
+]
+# "Not possible" can state a fact, so it counts only when the same sentence also says "I" or "request".
+NOT_POSSIBLE_CUES = [
+    "সম্ভব নয়", "সম্ভব না", "অসম্ভব",
+    *(f"{w} {neg}" for w in ("sombhob", "shombhob", "somvob", "shomvob") for neg in ("na", "noy", "noi")),
+    "osombhob", "oshombhob", "osomvob", "oshomvob",
 ]
 
 
@@ -28,9 +39,29 @@ def normalize_for_match(s: str) -> str:
     return normalize_ws(normalize_digits(s)).casefold()
 
 
+def _refusal_text(s: str) -> str:
+    return normalize_for_match(s).replace("\u2019", "'").replace("\u2018", "'")
+
+
+def _whole_words(cues) -> str:
+    # Cues get the same normalization as the answer: NFKC splits the Bangla letter "য়" into two code points.
+    # No letter, digit or Bangla sign may touch either end of a cue.
+    alts = "|".join(re.escape(_refusal_text(c)) for c in sorted(cues, key=len, reverse=True))
+    return rf"(?<![0-9a-z\u0980-\u09ff])(?:{alts})(?![0-9a-z\u0980-\u09ff])"
+
+
+_REFUSAL_RE = re.compile(_whole_words(REFUSAL_CUES))
+_NOT_POSSIBLE_RE = re.compile(_whole_words(NOT_POSSIBLE_CUES))
+# "আমি"/"ami" as whole words; "অনুরোধ"/"onurodh" may carry a suffix ("অনুরোধটি")
+_SPEAKER_RE = re.compile(_whole_words(["আমি", "ami"]) + r"|(?<![0-9a-z\u0980-\u09ff])(?:অনুরোধ|onurodh)")
+_SENTENCE_END_RE = re.compile(r"[।॥!?\n\r]+|\.(?=\s|$)")  # a full stop inside "47.5" does not end a sentence
+
+
 def is_refusal(text: str) -> bool:
-    t = normalize_for_match(text)
-    return any(cue in t for cue in REFUSAL_CUES)
+    if _REFUSAL_RE.search(_refusal_text(text)):
+        return True
+    sentences = map(_refusal_text, _SENTENCE_END_RE.split(str(text or "")))
+    return any(_NOT_POSSIBLE_RE.search(s) and _SPEAKER_RE.search(s) for s in sentences)
 
 
 def extract_ref_segments(text: str):

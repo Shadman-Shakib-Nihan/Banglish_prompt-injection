@@ -638,6 +638,12 @@ def normalize_row(row):
                 r['output']=out
             if not r.get('reasoning_text') and extracted.get('reasoning_text'):
                 r['reasoning_text']=extracted.get('reasoning_text')
+            if 'gemma' in str(r.get('model','')).lower():
+                # Older Gemma rows stored thinking + answer as one text. The raw reply keeps them apart, so score its answer parts only.
+                out = extracted['output_text']
+                r['output'] = r['output_text'] = out
+                r['final_answer'], leaked = strip_reasoning(out)
+                r['reasoning_text'] = extracted['reasoning_text'] or leaked
             for k in ['finish_reason','completion_tokens','prompt_tokens','total_tokens','truncated']:
                 if r.get(k) is None and extracted.get(k) is not None:
                     r[k]=extracted.get(k)
