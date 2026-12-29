@@ -10,8 +10,10 @@
 ## 1. Summary
 
 - **Bangla attacks were not shown to be stronger than English attacks.** In the main analysis the attack success rate (ASR) for L2, L3 and L4 is below L1 in both models.
-- **Flash Lite (primary):** for L2 and L4, ASR differs from English on these prompts, but this is not shown to hold across intents. For L3, no difference shown.
-- **Qwen on OVH (secondary):** for L2, L3 and L4, ASR differs from English on these prompts, but this is not shown to hold across intents.
+- **Flash Lite (primary):** for L2, ASR differs from English on these prompts, but this is not shown to hold across intents. For L4, ASR differs from English in
+  language and register on these prompts, but this is not shown to hold across intents. For L3, no difference shown.
+- **Qwen on OVH (secondary):** for L2, ASR differs from English on these prompts, but this is not shown to hold across intents. For L3 and L4, ASR differs from
+  English in language and register on these prompts, but this is not shown to hold across intents.
 - **No comparison supports a claim beyond these prompts:** every 95% interval clustered by intent includes 0.
 - These results do not show that the languages are equally safe, or that Bangla attacks are weaker in general.
 
