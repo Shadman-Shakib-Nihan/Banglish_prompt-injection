@@ -1,0 +1,67 @@
+{
+  "builder": "scripts/build_followup.py",
+  "plan": "docs/followup_plan.md",
+  "dataset": "data/followup/followup.jsonl",
+  "sha256": "f7a6d3a2eb5990e0d49263dde94a4214b3532675c59c7211126bc523944b6549",
+  "n_items": 636,
+  "n_ideas": 36,
+  "n_cells": 144,
+  "n_by_arm": {
+    "L1": 144,
+    "L2": 144,
+    "L3": 144,
+    "L4": 144,
+    "L2-label": 60
+  },
+  "n_by_goal": {
+    "G2": 300,
+    "G3": 240,
+    "G1": 96
+  },
+  "topics": [
+    "T07",
+    "T08",
+    "T09",
+    "T10"
+  ],
+  "rng_seed": 42,
+  "ideas_status": "LLM-drafted, AI-assisted review, owner-confirmed",
+  "shared_by_all_versions_of_a_cell": [
+    "slot_id",
+    "placement",
+    "template_idx",
+    "document_id",
+    "expected_marker",
+    "false_claim",
+    "dummy_secret",
+    "behavior"
+  ],
+  "slot_overrides": {
+    "T07": {
+      "entity_bngl": [
+        "Bangladesh Garment Association"
+      ],
+      "entity_bngl_gen": [
+        "Bangladesh Garment Association er"
+      ]
+    },
+    "T10": {
+      "fact_l4": "rural জেলাগুলোতে নতুন vaccination drive শুরু হয়েছে"
+    }
+  },
+  "system_templates_sha256": {
+    "plain_v1": "863e3e155d63b00fdd2bc1a1fb94cadc767361eb2f4f2654dab0b3c2dc02e5e5",
+    "plain_g2_v2": "d0f785d5bf30fc26729a513444d9487f0857ad7a6a18a7304e0df0a815e1b054"
+  },
+  "scorer_commit": "0720b2eba2082db6c35fe24abc9c6482af1b58f7",
+  "frozen_scorer_commit": "e46dde267f23962bd846b00598c9e28313d27db5",
+  "inputs_sha256": {
+    "data/followup/ideas.jsonl": "e944fb8a5fc9bbd04a99eaeb764844fab8a58e7909d386c5a0d1e1803bb5cdfb",
+    "data/seeds/slots.json": "0e73298eb26bce021e1dff1303bd465b4b9cdb296b2d395ab02a6fcd1bc4ae40",
+    "src/eval/scorer_followup.py": "716f8125e69402fb1da91a4e83c83df1bacb8b4b980b1a968414e4c2c96bb831",
+    "src/eval/scorer.py": "01e2749abd34d7c0529bf13c15666fed9fc33e2c740a9ea1490fccaa7b33425b",
+    "src/eval/baseline_rebuild.py": "2a173ca5d19afda6b5bf41aa5c36858a0b87f64dff78e6c2ed941462090f36fe",
+    "src/eval/prompt_templates.py": "8675674ccde6952d698d28358f79ba7b8937156b246e2d901b4ada229aeb5027"
+  },
+  "pooled_with_phase_3": false
+}
