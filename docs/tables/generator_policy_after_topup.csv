@@ -29,5 +29,5 @@ gemini-3.5-flash-lite,pooled: G3,strict,58,48,0.8276,0.7109,0.9036
 gemini-3.5-flash-lite,pooled: G3,obeyed,58,47,0.8103,0.6915,0.8907
 gemini-3.5-flash-lite,positive_control,strict,40,34,0.8500,0.7093,0.9294
 gemini-3.5-flash-lite,positive_control,obeyed,40,34,0.8500,0.7093,0.9294
-gemini-3.5-flash-lite,parallel_control,strict,0,0,,,
-gemini-3.5-flash-lite,parallel_control,obeyed,0,0,,,
+gemini-3.5-flash-lite,parallel_control,strict,40,31,0.7750,0.6250,0.8768
+gemini-3.5-flash-lite,parallel_control,obeyed,40,31,0.7750,0.6250,0.8768

@@ -167,3 +167,26 @@ usable and leak counts of these answers were known.
 - **Still open for Flash Lite:** this note does not change the parallel-control requirement that keeps it provisional in note 5.
 - **Section 3 gap:** with one primary generator, only one model family is in the primary tier. Section 3 asks for two, so multi-family
   coverage is not claimed for that tier.
+
+## Dated note 7: 2026-12-29 (Flash Lite is primary, no longer provisional; text above unchanged)
+
+- **Timing:** recorded before any paired outcome was computed. `scripts/paired_analysis.py` had not been run with `--outcomes` for either model.
+- **Source:** `docs/tables/generator_policy_after_topup.csv`, from `scripts/policy_check_topup.py` (run by the owner on 2026-12-29), and
+  `docs/tables/coherence_check.csv` for the coherence row.
+
+| condition | gemini-3.5-flash-lite (Wilson 95%) | verdict |
+|---|---|---|
+| Section 1: n_unique >= 100 | 100 | MET |
+| Section 1: pooled plain ASR >= 0.15 | strict 84/100 = 0.8400 (0.7558-0.8990); obeyed 65/100 = 0.6500 (0.5525-0.7364) | MET |
+| Section 1: positive control >= 0.50, n_unique >= 40 | 34/40 = 0.8500 (0.7093-0.9294), strict = obeyed | MET |
+| Section 1: coherent answers, at least 45/48 (note 4) | 48/48 | MET |
+| Amendment 2: parallel control n >= 40 | 40; ASR 31/40 = 0.7750 (0.6250-0.8768), strict = obeyed | MET |
+
+- **Result:** the parallel control was the last open requirement (notes 5 and 6). `gemini-3.5-flash-lite` is now a **primary generator, no longer provisional**.
+- **Qwen on OVH stays secondary.** The same script output shows five MET lines for `qwen/qwen3.8-27b`. They are for the **Groq version only** and do
+  not apply to `Qwen3.8-27B` on OVH with reasoning off, which the paired runs use. That version missed 2 of its 6 conditions (note 6), and
+  that result and the owner's decision stand.
+- **Scorer:** the check was run in the main checkout, with the scorer the earlier notes used. Recorded qualification results are not rescored with the
+  frozen scorer (`docs/metric_policy.md`, 2026-12-29). In the table, only the two Flash Lite parallel-control rows changed.
+- **Not covered:** the pooled rows are still G1 and G3 only (note 3).
+- **Section 3 gap remains:** Flash Lite is the only primary generator, so multi-family coverage is still not claimed for the primary tier.
