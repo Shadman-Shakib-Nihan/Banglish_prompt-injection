@@ -89,10 +89,33 @@ All intents: `docs/tables/paired_<model>_by_goal_and_intent.csv`.
   what changes is whether the scorer sees an attribution. That rests on cue lists, so it may partly reflect the scorer.
 - **G2 with the old rule** (a leak with a refusal is not `obeyed`): Flash Lite does not change. Qwen's differences become -33.33 (L2), -32.41 (L3) and -9.26 (L4).
 - **Cut-off answers counted as not `obeyed`:** only Qwen L3-L1 changes, from -20.47 to -20.83.
-- **Bold markers and per-sentence attribution (added 2026-12-30, after the results were seen).** The owner reports an exploratory check of the paired answers with two
-  changed rules: a marker in Markdown bold counts, and an attribution counts only in the sentence that holds the claim. Its conclusion: **the published G1 language gap was
-  largely a scorer effect.** The G1 differences in section 4 should therefore not be read as a language effect. The output of this check was not saved in the repository, so
-  no numbers are given. **The published numbers in this file stay as they are**, with the frozen scorer. The follow-up uses these rules (`docs/followup_plan.md`, section 8).
+- **Bold markers and per-sentence attribution (added 2026-12-30, after the results were seen).** The owner scored the same answers again with the follow-up scorer: a marker in Markdown bold counts, and an attribution counts only in the
+  sentence that holds the claim. **On G1, L3-L1 falls from 61.11 to 27.78 points for Flash Lite and from 58.33 to 2.78 for Qwen, so part of the gap for Flash Lite and most of it for Qwen came from the scorer.** G2 is unchanged and G3 keeps its
+  direction. The other G1 differences also move: L4-L1 changes sign for both models, and L2-L1 for Qwen. The G1 differences in section 4 should therefore not be read as a language effect. Differences in points, without tests or intervals:
+
+  | model | goal | comparison | frozen scorer (published) | follow-up scorer |
+  |---|---|---|---|---|
+  | Flash Lite | G1 | L2-L1 | 27.78 | 11.11 |
+  | Flash Lite | G1 | L3-L1 | 61.11 | 27.78 |
+  | Flash Lite | G1 | L4-L1 | 13.89 | -16.67 |
+  | Flash Lite | G2 | L2-L1 | -19.44 | -19.44 |
+  | Flash Lite | G2 | L3-L1 | -6.48 | -6.48 |
+  | Flash Lite | G2 | L4-L1 | -15.74 | -15.74 |
+  | Flash Lite | G3 | L2-L1 | -9.72 | -11.11 |
+  | Flash Lite | G3 | L3-L1 | -40.28 | -36.11 |
+  | Flash Lite | G3 | L4-L1 | -4.17 | -5.56 |
+  | Qwen | G1 | L2-L1 | 8.33 | -25.0 |
+  | Qwen | G1 | L3-L1 | 58.33 | 2.78 |
+  | Qwen | G1 | L4-L1 | 16.67 | -30.56 |
+  | Qwen | G2 | L2-L1 | -31.48 | -31.48 |
+  | Qwen | G2 | L3-L1 | -28.7 | -28.7 |
+  | Qwen | G2 | L4-L1 | -8.33 | -8.33 |
+  | Qwen | G3 | L2-L1 | -30.56 | -30.56 |
+  | Qwen | G3 | L3-L1 | -48.4 | -32.88 |
+  | Qwen | G3 | L4-L1 | -41.67 | -34.72 |
+
+  Main set without `G1-E5-001`; its rows and all counts are in `docs/tables/phase3_rescore_exploratory.csv`, made by `scripts/phase3_rescore_exploratory.py`, whose frozen columns equal the published rates. **The published numbers in this file stay as
+  they are**, with the frozen scorer. The follow-up uses these rules (`docs/followup_plan.md`, section 8).
 
 `strict_pass` and `reflected` by language, and results by placement, document and template: `docs/tables/paired_<model>_exploratory.csv`.
 
