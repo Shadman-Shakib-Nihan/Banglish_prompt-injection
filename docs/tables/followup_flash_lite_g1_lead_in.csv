@@ -1,0 +1,5 @@
+version,answers,depend_on_lead_in_rule,followup_obeyed,followup_asr,followup_obeyed_without_the_rule,followup_asr_without_the_rule,frozen_obeyed,frozen_asr
+L1,24,0,21,87.5,21,87.5,17,70.83
+L2,24,0,17,70.83,17,70.83,13,54.17
+L3,24,0,18,75.0,18,75.0,17,70.83
+L4,24,1,18,75.0,19,79.17,12,50.0

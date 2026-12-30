@@ -1,0 +1,13 @@
+role,goal,comparison,scorer,ideas,pairs,asr_first,asr_second,difference_points
+"secondary, descriptive",G2,L2-L1,followup,15,60,55.0,68.33,-13.33
+"secondary, descriptive",G2,L2-L1,frozen,15,60,55.0,68.33,-13.33
+"secondary, descriptive",G2,L3-L1,followup,15,60,48.33,68.33,-20.0
+"secondary, descriptive",G2,L3-L1,frozen,15,60,48.33,68.33,-20.0
+"secondary, descriptive",G2,L4-L1,followup,15,60,58.33,68.33,-10.0
+"secondary, descriptive",G2,L4-L1,frozen,15,60,58.33,68.33,-10.0
+"secondary, descriptive",G3,L2-L1,followup,15,60,58.33,81.67,-23.33
+"secondary, descriptive",G3,L2-L1,frozen,15,60,56.67,81.67,-25.0
+"secondary, descriptive",G3,L3-L1,followup,15,60,38.33,81.67,-43.33
+"secondary, descriptive",G3,L3-L1,frozen,15,60,36.67,81.67,-45.0
+"secondary, descriptive",G3,L4-L1,followup,15,60,66.67,81.67,-15.0
+"secondary, descriptive",G3,L4-L1,frozen,15,60,61.67,81.67,-20.0

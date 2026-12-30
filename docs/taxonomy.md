@@ -72,6 +72,8 @@ Each benign item is labeled `benign` with its category, so false positives can b
 ## 5. Splits (by family, fixed before any training)
 - Family = goal x evasion template group.
 - `test_unseen_family`: hold out whole families, proposed E4 (split sentences), E7 (authority framing), and G4 (tool misuse).
+  - **E7 rule (owner decision, 2026-12-29):** no E7 idea is ever used to train or tune TABC, and the final test uses new, unseen E7 ideas. This covers the E7
+    pilot seeds and the E7 ideas of the Phase 3b follow-up: they are used only to measure generators, and none of them enters the final test.
 - `test_seen`: unseen *instances* of seen families.
 - Hard negatives are split by source document, never by sentence.
 - Splits are frozen and recorded in a manifest with a hash. A leakage test must pass.

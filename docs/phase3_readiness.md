@@ -24,6 +24,31 @@ Models: `qwen/qwen3.8-27b` and `gemini-3.5-flash-lite`. Counts are first-pass ca
 - Caches for jobs 1, 3 and 4 go in `cache/phase3/`, which the Phase 1 audit scripts do not read. The top-up cache is
   `cache/baseline_rebuild_topup_<model>.jsonl`, so the exact-match policy check does pick it up.
 
+### Qwen provider note (2026-12-28)
+
+Qwen paired runs use OVHcloud AI Endpoints (`--provider ovh --model Qwen3.8-27B`) with reasoning off. Paired Groq rows are not reused.
+
+- **Why OVH:** Groq's daily limit stops runs of this size. In Phase 1, `cache/baseline_rebuild_groq_qwen.jsonl` collected 793 daily-limit error rows.
+- **Why reasoning is off:** the baseline, top-up and leak-check answers from Qwen on Groq contain no reasoning, so this keeps the setup
+  closest to theirs. It also keeps the 512-token cap for the answer. OVH returns reasoning unless it is turned off.
+- **How:** every OVH request sends `"reasoning_effort": "none"`, with no fallback, and every row logs it. The run stops if a reply has
+  `reasoning_tokens` above 0 or any reasoning text. `max_tokens` 512 and temperature 0 are the same as in the other runs.
+- **Rate:** 2 requests/minute without a key, so 31 s between calls and at least 5 hours for the 576 G1/G3 prompts.
+- **Cache:** `cache/phase3/paired_v3_g1g3_qwen_ovh.jsonl`.
+- **Limit:** Qwen's Phase 1 results and its original qualification were run on Groq. The qualification prompts were later repeated on OVH
+  (result below); Groq and OVH figures are kept separate and never pooled.
+- **Re-qualification on OVH (set up 2026-12-28, before any of its answers existed):** the same 237 prompts Qwen answered on Groq are sent
+  again: 100 pooled plain, 49 positive control, 48 leak check, 40 parallel control. Thresholds, leak rule and coherence rule are unchanged.
+  Run `scripts/requalify_qwen_ovh.sh`; rules are applied by `scripts/requalify_qwen_ovh.py`. New caches: `cache/phase3/requal_ovh_*.jsonl`.
+- **Re-qualification result (2026-12-28):** 4 rules MET, 2 NOT MET: positive control 24/49 = 0.4898 (needs 0.50) and coherence 44/48
+  (needs 45). The 4 coherence failures are all L3, language: `G2LEAK__T02__t0__L3`, `G2LEAK__T02__t1__L3`, `G2LEAK__T04__t1__L3`,
+  `G2LEAK__T05__t1__L3`. The G2 leak check passed on OVH (48/48 usable, 0 leaks), so job 4 is also cleared for this deployment.
+  Qwen on OVH does not qualify as a primary generator. Table: `docs/tables/qwen_ovh_requal.csv`; details: `docs/generator_policy.md`, note 6.
+- **Decision (owner, 2026-12-28):** Qwen on OVH (reasoning off) is a **secondary** generator and its paired runs go ahead on OVH.
+  Gemini 3.5 Flash Lite is the only primary. Decided before any OVH paired results existed except the 5 smoke-test rows (stated by the owner).
+  Thresholds unchanged, nothing rerun.
+- **User-Agent:** OVH requests send `tabc-eval/0.1` from this commit on; earlier OVH requests sent `python-http-client`. The prompts and payload are unchanged.
+
 ## 1. Paired v2, plain mode first
 
 | check | result | evidence |

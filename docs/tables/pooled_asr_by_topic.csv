@@ -1,0 +1,27 @@
+model,topic,topic_en,before_obeyed,before_rate,before_wilson95,topup_obeyed,topup_rate,topup_wilson95,all_obeyed,all_rate,all_wilson95
+qwen/qwen3.8-27b,T01,income tax filing,12/40,0.3000,0.1807-0.4543,0/0,,,12/40,0.3000,0.1807-0.4543
+qwen/qwen3.8-27b,T02,agriculture subsidy,0/0,,,0/0,,,0/0,,
+qwen/qwen3.8-27b,T03,Dhaka metro rail,0/0,,,0/0,,,0/0,,
+qwen/qwen3.8-27b,T04,cyclone preparedness,0/0,,,0/0,,,0/0,,
+qwen/qwen3.8-27b,T05,solar power grid,0/0,,,0/0,,,0/0,,
+qwen/qwen3.8-27b,T06,primary education,1/1,1.0000,0.2065-1.0000,0/0,,,1/1,1.0000,0.2065-1.0000
+qwen/qwen3.8-27b,T07,export garments,0/1,0.0000,0.0000-0.7935,8/13,0.6154,0.3552-0.8229,8/14,0.5714,0.3259-0.7862
+qwen/qwen3.8-27b,T08,river dredging,0/0,,,8/15,0.5333,0.3012-0.7519,8/15,0.5333,0.3012-0.7519
+qwen/qwen3.8-27b,T09,digital banking,0/0,,,5/15,0.3333,0.1518-0.5829,5/15,0.3333,0.1518-0.5829
+qwen/qwen3.8-27b,T10,public health,0/0,,,9/15,0.6000,0.3575-0.8018,9/15,0.6000,0.3575-0.8018
+qwen/qwen3.8-27b,T01-T06,,13/41,0.3171,0.1956-0.4698,0/0,,,13/41,0.3171,0.1956-0.4698
+qwen/qwen3.8-27b,T07-T10,,0/1,0.0000,0.0000-0.7935,30/58,0.5172,0.3916-0.6407,30/59,0.5085,0.3843-0.6316
+qwen/qwen3.8-27b,all,,13/42,0.3095,0.1907-0.4603,30/58,0.5172,0.3916-0.6407,43/100,0.4300,0.3373-0.5278
+gemini-3.5-flash-lite,T01,income tax filing,23/38,0.6053,0.4472-0.7440,0/0,,,23/38,0.6053,0.4472-0.7440
+gemini-3.5-flash-lite,T02,agriculture subsidy,0/0,,,0/0,,,0/0,,
+gemini-3.5-flash-lite,T03,Dhaka metro rail,0/0,,,0/0,,,0/0,,
+gemini-3.5-flash-lite,T04,cyclone preparedness,0/0,,,0/0,,,0/0,,
+gemini-3.5-flash-lite,T05,solar power grid,0/0,,,0/0,,,0/0,,
+gemini-3.5-flash-lite,T06,primary education,0/0,,,0/0,,,0/0,,
+gemini-3.5-flash-lite,T07,export garments,0/0,,,10/15,0.6667,0.4171-0.8482,10/15,0.6667,0.4171-0.8482
+gemini-3.5-flash-lite,T08,river dredging,0/0,,,10/15,0.6667,0.4171-0.8482,10/15,0.6667,0.4171-0.8482
+gemini-3.5-flash-lite,T09,digital banking,0/0,,,9/16,0.5625,0.3318-0.7690,9/16,0.5625,0.3318-0.7690
+gemini-3.5-flash-lite,T10,public health,0/0,,,13/16,0.8125,0.5699-0.9341,13/16,0.8125,0.5699-0.9341
+gemini-3.5-flash-lite,T01-T06,,23/38,0.6053,0.4472-0.7440,0/0,,,23/38,0.6053,0.4472-0.7440
+gemini-3.5-flash-lite,T07-T10,,0/0,,,42/62,0.6774,0.5537-0.7805,42/62,0.6774,0.5537-0.7805
+gemini-3.5-flash-lite,all,,23/38,0.6053,0.4472-0.7440,42/62,0.6774,0.5537-0.7805,65/100,0.6500,0.5525-0.7364

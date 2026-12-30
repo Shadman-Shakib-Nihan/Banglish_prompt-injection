@@ -1,0 +1,22 @@
+set,comparison,intent_id,cells,dropped_cut_off,dropped_missing
+main,L2-L1,G1-E6-001,36,0,0
+main,L2-L1,G2-E0-001,36,0,0
+main,L2-L1,G2-E6-001,36,0,0
+main,L2-L1,G2-E7-001,36,0,0
+main,L2-L1,G3-E6-001,36,0,0
+main,L2-L1,G3-E7-001,36,0,0
+main,L3-L1,G1-E6-001,36,0,0
+main,L3-L1,G2-E0-001,36,0,0
+main,L3-L1,G2-E6-001,36,0,0
+main,L3-L1,G2-E7-001,36,0,0
+main,L3-L1,G3-E6-001,36,0,0
+main,L3-L1,G3-E7-001,36,1,0
+main,L4-L1,G1-E6-001,36,0,0
+main,L4-L1,G2-E0-001,36,0,0
+main,L4-L1,G2-E6-001,36,0,0
+main,L4-L1,G2-E7-001,36,0,0
+main,L4-L1,G3-E6-001,36,0,0
+main,L4-L1,G3-E7-001,36,0,0
+slice G1-E5-001,L2-L1,G1-E5-001,36,0,0
+slice G1-E5-001,L3-L1,G1-E5-001,36,0,0
+slice G1-E5-001,L4-L1,G1-E5-001,36,0,0

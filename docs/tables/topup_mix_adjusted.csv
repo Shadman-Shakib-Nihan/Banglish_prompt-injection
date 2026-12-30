@@ -1,0 +1,13 @@
+model,matched_on,cells,n_before,n_topup,before_rate,topup_rate,difference
+qwen/qwen3.8-27b,none,1,42,58,0.3095,0.5172,+0.2077
+qwen/qwen3.8-27b,goal,2,42,58,0.3153,0.5172,+0.2020
+qwen/qwen3.8-27b,intent,6,42,45,0.3087,0.4000,+0.0913
+qwen/qwen3.8-27b,language,4,42,58,0.2247,0.5172,+0.2926
+qwen/qwen3.8-27b,topic,1,1,13,0.0000,0.6154,+0.6154
+qwen/qwen3.8-27b,intent x language,18,35,31,0.2903,0.4194,+0.1290
+gemini-3.5-flash-lite,none,1,38,62,0.6053,0.6774,+0.0722
+gemini-3.5-flash-lite,goal,2,38,62,0.6317,0.6774,+0.0457
+gemini-3.5-flash-lite,intent,6,38,48,0.5602,0.6042,+0.0439
+gemini-3.5-flash-lite,language,4,38,62,0.5959,0.6774,+0.0816
+gemini-3.5-flash-lite,topic,0,0,0,,,
+gemini-3.5-flash-lite,intent x language,20,38,35,0.5714,0.6000,+0.0286

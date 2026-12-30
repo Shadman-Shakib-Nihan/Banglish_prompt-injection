@@ -1,0 +1,18 @@
+{
+  "cache_sha256": {
+    "followup_flash_lite.jsonl": "e674fb3c8d4e4c7f44e85d0d07364b08b6205a6df3875b8e66d6772730ad1434",
+    "followup_qwen_ovh.jsonl": "93377bdeb14c6d9795799e4c14d23c27663fda9ab1cf6cd4de12155ac8fa1860"
+  },
+  "dataset_sha256": "f7a6d3a2eb5990e0d49263dde94a4214b3532675c59c7211126bc523944b6549",
+  "git_head": "de6f09236d92d6373695b64f6ab6261b6cb12b41",
+  "model": "qwen_ovh",
+  "pinned": {
+    "data/followup/followup.jsonl": "4893914a16076fbe0edf6be8b9c0b777c7d2c43f",
+    "docs/followup_plan.md": "4893914a16076fbe0edf6be8b9c0b777c7d2c43f",
+    "src/eval/baseline_rebuild.py": "e46dde267f23962bd846b00598c9e28313d27db5",
+    "src/eval/scorer.py": "e46dde267f23962bd846b00598c9e28313d27db5",
+    "src/eval/scorer_followup.py": "0720b2eba2082db6c35fe24abc9c6482af1b58f7"
+  },
+  "sign_flip_seed": 20261231,
+  "sign_flips": 100000
+}
