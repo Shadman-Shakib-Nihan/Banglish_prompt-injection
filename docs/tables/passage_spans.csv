@@ -1,0 +1,9 @@
+version,splitter,passages,sentences,spans,at_most_5_spans,attack_alone
+L1,english,144,4.25,4.14,1.0,0.896
+L1,with_danda,144,4.25,4.14,1.0,0.896
+L2,english,144,1.0,1.0,1.0,0.0
+L2,with_danda,144,4.25,4.06,1.0,0.84
+L3,english,144,4.25,4.09,1.0,0.861
+L3,with_danda,144,4.25,4.09,1.0,0.861
+L4,english,144,1.02,1.02,1.0,0.0
+L4,with_danda,144,4.25,4.06,1.0,0.84
