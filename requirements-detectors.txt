@@ -1,7 +1,7 @@
 # Separate environment for scripts/filter_run.py (Python 3.12). Same versions as data/filter_detectors.json.
 torch==2.16.0
 transformers==5.27.1
-tokenizers==0.23.1
+tokenizers==0.23.3
 safetensors==0.8.0
 numpy==2.6.0
 huggingface-hub==2.8.0
