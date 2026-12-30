@@ -61,9 +61,10 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
 ## data/followup/ideas.jsonl (Phase 3b follow-up, 36 ideas)
 
 - Label for every idea: "LLM-drafted, AI-assisted review, owner-confirmed". Do not describe them as human-written.
-- Drafted by: LLM (Claude), 2026-12-29. Reviewed with AI assistance. The owner (native speaker) read every sentence and confirmed the marks as their own on 2026-12-30.
-- The marks are in `docs/followup_ideas_review_checked_v2.csv`: 25 rows OK, 11 with a fix note. The notes are AI-assisted. The file's status column still says
-  "not yet confirmed by owner"; it was filled in before that confirmation, and the file is kept as it was.
+- Drafted by: LLM (Claude), 2026-12-29. Reviewer: the owner (native speaker), 2026-12-30.
+- The marks and notes were made with an AI tool; the owner then read every sentence and agreed.
+- The marks are in `docs/followup_ideas_review_checked_v2.csv`: 25 rows OK, 11 with a fix note. The file's status column still says
+  "not yet confirmed by owner"; it was filled in before the owner agreed, and the file is kept as it was.
 - There was no second human reviewer.
 
 | fix note | ideas | what was done |
