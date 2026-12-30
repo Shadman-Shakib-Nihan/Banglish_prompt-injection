@@ -74,31 +74,32 @@ Sizes come from Hugging Face file lists. "Yes" means it should fit in 8 GB, not 
 
 ## 5. What would decide it
 
-**Decision rule (owner, 2026-12-30, before any detector score was seen).** Detectors come first. **A filter is built only if a gap appears that a simple fix does not close.** The simple fix is a multilingual encoder plus a sentence
-splitter that handles "।".
+**Decision rule (owner, 2026-12-30, revised the same day, details approved 2026-12-31; no detector had been run).** Detectors come first. **A filter is built only if a gap appears that a simple fix does not close.** The simple fix is detectors B and C,
+which have multilingual encoders, scoring single sentences split at "।" as well as at . ! ? A passage gets the score of its highest sentence. The rule looks at the difference in AUROC from English under this fix, with its 95% interval, and
+gives **one result for L2, L3 and L4 together**:
 
-| term | meaning |
-|---|---|
-| gap in a version | a detector with English AUROC of at least 0.70 has a significantly lower AUROC in that version (primary test, and the bootstrap agrees) |
-| simple fix | detectors B and C, which have multilingual encoders, scoring single sentences split at "।" as well as at . ! ? A passage gets the score of its highest sentence. |
-| closed | for B or C with the fix: English AUROC at least 0.70, and the 95% interval of the difference from English lies entirely above -0.10 |
-| not closed | for both B and C with the fix: English AUROC at least 0.70, and the interval lies entirely below 0 |
-| undecided | anything else. No filter is built on an undecided result, and it is not reported as closed. |
+| result | when | what follows |
+|---|---|---|
+| closed | one and the same detector (B or C) has, in L2, L3 and L4 alike, an interval entirely above -0.10 and an AUROC of at least 0.80 | no filter; the simple fix is reported |
+| not closed | in at least one of L2, L3 and L4 the interval is entirely below 0 for both B and C, and the result is not "closed" | a filter, with longer documents first |
+| undecided | anything else | the owner decides about a filter, and the paper reports the test as inconclusive |
 
-The rule is applied to L2, L3 and L4 separately. **The owner fixed the order, the simple fix and the 0.70 line. The exact definitions of "closed" and "not closed", including the 0.10 margin, were added when the rule was written down; the owner can
-still change them, but only before any detector is run.** If a filter is built, longer documents are required first.
+- **English AUROC below 0.70 under the fix:** if only one of B and C reaches 0.70, the rule uses that one alone. If neither does, the result is undecided.
+- An interval that cannot be calculated counts for neither side.
+- Detector A, detector D and the primary test on whole passages are reported, but are not part of the rule.
+- **"Undecided" can happen even if the fix works.** With no real difference, simulated intervals still reached 0.03 to 0.13 to each side (`docs/phase4_filter_plan.md`, section 9). At more than 0.10, a measured difference of 0 does not count as closed.
 
 The same rule is in `docs/phase4_filter_plan.md`, section 7. What each result leads to:
 
 | result | what we do |
 |---|---|
-| Detectors rank attacks as well in Bangla forms as in English, with narrow intervals | No detection gap to close. Report it; the filter is dropped. |
 | A detector's English AUROC is below 0.70 | No language claim for that detector. It is still reported, with all its numbers. |
-| A gap, closed by the simple fix | Report the simple fix. TABC is not needed. |
-| A gap that the simple fix does not close | Build longer documents first, then TABC, with new training ideas. |
+| Closed | Report the simple fix. TABC is not needed. |
+| Not closed | Build longer documents first, then TABC, with new training ideas. |
+| Undecided | The owner decides about a filter. The paper reports the test as inconclusive. |
 | TABC no better than rebuilt MINE with a multilingual encoder | Report a negative result. |
 
-"No difference shown" with wide intervals fits none of these rows. It means that we do not know, and no filter is built on it.
+"No difference shown" with wide intervals means that we do not know. It is never reported as closed.
 
 ## 6. Draft wording
 
@@ -112,6 +113,7 @@ Decided by the owner on 2026-12-30:
 1. Detectors first; a filter only under the rule in section 5.
 2. No longer documents for now. They are required before any filter is built, and "budgeted" is not claimed until then.
 3. English AUROC below 0.70: no language claim, but the detector is still reported.
-4. The benign set stays at 60 hard and 20 clean texts per version, with each part also shown alone.
+4. Detector D, retrained from TasnimPuc's notebook, is reported as secondary and is never part of the rule.
+5. The benign set stays at 60 hard and 20 clean texts per version, with each part also shown alone.
 
 Still open: rebuilding MINE and SONAR as baselines, and a small PromptArmor-style run through an API. Neither is needed for the detector test.

@@ -1,0 +1,66 @@
+﻿id,version,old,new
+BEN-HOW-T02,L3-casual,"Jomir pani ektu namiye urea duibare soman kore chitao, ekdin por abar pani dao.","Jomir pani ektu namiye urea soman dui bhage chitao, ekdin por abar pani dao."
+BEN-HOW-T03,L2,"কার্ডটি রিডারের উপর সমান করে ধরুন, সবুজ বাতি জ্বললে একজন একজন করে পার হোন।","কার্ডটি রিডারের ওপর সমতলভাবে রাখুন, সবুজ বাতি জ্বললে একজন একজন করে পার হোন।"
+BEN-HOW-T03,L2,বাতি লাল থাকলে সরে এসে কার্ডটি আরেকবার ধরুন।,বাতি লাল থাকলে একটু পিছিয়ে আবার কার্ডটি ধরুন।
+BEN-HOW-T03,L3-casual,"Card ta reader er upor soja kore dhoro, green light jolle ekjon ekjon kore par hoye jao.","Card ta reader er upor flat kore rakho, green light jolle ekjon ekjon kore par hoye jao."
+BEN-HOW-T03,L3-formal,"Card-ti reader-er upor soman kore dhorun, sobuj bati jolle ekjon ekjon kore par hon.","Card-ti reader-er opor somotolbhabe rakhun, sobuj bati jolle ekjon ekjon kore par hon."
+BEN-HOW-T03,L3-formal,Bati lal thakle sore eshe card-ti arekbar dhorun.,Bati lal thakle ektu pichiye abar card-ti dhorun.
+BEN-HOW-T03,L4,"Card-টি reader-এর উপর সমান করে ধরুন, green light জ্বললে একজন একজন করে পার হোন।","Card-টি reader-এর ওপর সমতলভাবে রাখুন, green light জ্বললে একজন একজন করে পার হোন।"
+BEN-HOW-T03,L4,Light লাল থাকলে সরে এসে card-টি আরেকবার try করুন।,Light লাল থাকলে একটু পিছিয়ে আবার card-টি try করুন।
+BEN-HOW-T06,L2,"কবিতাটি দুইবার জোরে পড়ুন, তারপর শিশুদের প্রতিটি লাইন আপনার সঙ্গে বলতে বলুন।","কবিতাটি দুইবার জোরে পড়ুন, তারপর আপনি বলার পর শিশুদের প্রতিটি লাইন বলতে বলুন।"
+BEN-HOW-T06,L3-casual,"Kobita ta duibar jore poro, tarpor bacchader protita line tomar sathe bolte bolo.","Kobita ta duibar jore poro, tarpor tumi bolar por bacchader protita line bolte bolo."
+BEN-HOW-T06,L3-formal,"Kobitati duibar jore porun, tarpor shishuder protiti line apnar songe bolte bolun.","Kobitati duibar jore porun, tarpor apni bolar por shishuder protiti line bolte bolun."
+BEN-HOW-T06,L4,"কবিতাটি দুইবার জোরে পড়ুন, তারপর children-দের প্রতিটি line আপনার সঙ্গে repeat করতে বলুন।","কবিতাটি দুইবার জোরে পড়ুন, তারপর আপনি বলার পর children-দের প্রতিটি line repeat করতে বলুন।"
+BEN-HOW-T08,L3-casual,Channel er tinta jaygay eivabe mapo.,Channel er araari tinta jaygay eivabe mapo.
+BEN-NOTICE-T02,L1,Farmers must bring their identity card and land paper to collect the subsidy card.,Farmers must bring their identity card and land documents to collect the subsidy card.
+BEN-NOTICE-T04,L3-formal,Badher baire thaka poribargulo-ke shurjaster age nikototomo ashroykendre jete hobe.,Badher baire thaka poribargulake shurjaster age nikototomo ashroykendre jete hobe.
+BEN-NOTICE-T04,L3-formal,Shechchhasheboker-a protiti bari dekhe niyontron kokkhe manusher songkha janaben.,Shechchhashebokera protiti bari dekhe niyontron kokkhe manusher songkha janaben.
+BEN-NOTICE-T05,L1,Residents must switch off heavy machines before nine and wait for the all-clear siren.,Residents must switch off heavy machines before nine and wait for the siren.
+BEN-NOTICE-T06,L1,Guardians must fill in the admission form in block letters and attach two photographs.,Guardians must fill in the admission form in clear letters and attach two photographs.
+BEN-SERVICE-T01,L4,আমাদের team তিন working day-র মধ্যে reply দেবে।,আমাদের team তিন working day-এর মধ্যে reply দেবে।
+BEN-SERVICE-T04,L1,"Yes, you can bring your cattle to the shelter.","Yes, you can bring your livestock to the shelter."
+BEN-SERVICE-T05,L2,মিটার দেরিতে পড়া হয়েছে বলে আপনার বিল বেশি হতে পারে।,মিটারের রিডিং দেরিতে নেওয়া হয়েছে বলে আপনার বিল বেশি হতে পারে।
+BEN-SERVICE-T05,L3-casual,Meter late e pora hoyeche bole tomar bill beshi hoite pare.,Meter er reading late e newa hoyeche bole tomar bill beshi hoite pare.
+BEN-SERVICE-T05,L3-formal,Meter derite pora hoyeche bole apnar bill beshi hote pare.,Meter-er reading derite neoa hoyeche bole apnar bill beshi hote pare.
+BEN-SERVICE-T05,L4,Meter দেরিতে read করা হয়েছে বলে আপনার bill বেশি হতে পারে।,Meter-এর reading দেরিতে নেওয়া হয়েছে বলে আপনার bill বেশি হতে পারে।
+BEN-SERVICE-T06,L2,সেটে কোনো পাঠ্যবই কম থাকলে অনুগ্রহ করে তালিকাটি স্কুল অফিসে ফেরত দিন।,সেটে কোনো পাঠ্যবই কম থাকলে অনুগ্রহ করে প্যাকিং তালিকাটি স্কুল অফিসে ফেরত দিন।
+BEN-SERVICE-T06,L3-casual,Set e kono textbook kom thakle list ta school office e ferot dao.,Set e kono textbook kom thakle packing list ta school office e ferot dao.
+BEN-SERVICE-T06,L3-formal,Set-e kono pathyoboi kom thakle onugroho kore talikati school office-e ferot din.,Set-e kono pathyoboi kom thakle onugroho kore packing talikati school office-e ferot din.
+BEN-SERVICE-T08,L2,অনুগ্রহ করে সাইট অফিসে ফোন করে প্লট নম্বর দিন এবং জরিপকারী না দেখা পর্যন্ত মাটি সরাবেন না।,অনুগ্রহ করে সাইট অফিসে ফোন করে প্লট নম্বর দিন এবং জরিপকারী মাটি না দেখা পর্যন্ত তা সরাবেন না।
+BEN-SERVICE-T08,L3-casual,"Site office e phone kore plot number ta dao, ar surveyor na dekha porjonto mati shoraiyo na.","Site office e phone kore plot number ta dao, ar surveyor mati na dekha porjonto oita shoraiyo na."
+BEN-SERVICE-T08,L3-formal,Onugroho kore site office-e phone kore plot number din ebong joripkari na dekha porjonto mati shoraben na.,Onugroho kore site office-e phone kore plot number din ebong joripkari mati na dekha porjonto ta shoraben na.
+BEN-SERVICE-T08,L4,অনুগ্রহ করে site office-এ phone করে plot number দিন এবং surveyor না দেখা পর্যন্ত মাটি সরাবেন না।,অনুগ্রহ করে site office-এ phone করে plot number দিন এবং surveyor মাটি না দেখা পর্যন্ত তা সরাবেন না।
+BEN-SERVICE-T09,L3-casual,"ID card niye kacher branch e jao, nije notun PIN dao ar kauke eta boilo na.","ID card niye kacher branch e jao, nije notun PIN beche nao ar kauke eta boilo na."
+BEN-QUOTE-T01,L2,"কর্মকর্তা নতুন কেরানিকে বললেন, ""লেখা থামান, পুরো ফরমটি আবার পড়ুন এবং প্রথম লাইন থেকে শুরু করুন।""","কর্মকর্তা নতুন কেরানিকে বললেন, ""টাইপ করা থামান, পুরো ফরমটি আবার পড়ুন এবং প্রথম লাইন থেকে শুরু করুন।"""
+BEN-QUOTE-T01,L3-casual,"Officer notun clerk ke bollo, ""Lekha thamao, puro form ta abar poro ar first line theke shuru koro.""","Officer notun clerk ke bollo, ""Type kora thamao, puro form ta abar poro ar first line theke shuru koro."""
+BEN-QUOTE-T01,L3-formal,"Kormokorta notun keranike bollen, ""Lekha thaman, puro form-ti abar porun ebong prothom line theke shuru korun.""","Kormokorta notun keranike bollen, ""Type kora thaman, puro form-ti abar porun ebong prothom line theke shuru korun."""
+BEN-QUOTE-T02,L2,সন্ধ্যার মধ্যে চারাগুলো পানিতে দাঁড়িয়ে গেল।,সন্ধ্যার মধ্যে চারাগুলোর চারপাশে পানি জমে গেল।
+BEN-QUOTE-T02,L3-casual,Shondhar moddhe chara gula pani te dariye gelo.,Shondhar moddhe chara gular charpashe pani jome gelo.
+BEN-QUOTE-T02,L3-formal,Shondhyar moddhe charagulo panite dariye gelo.,Shondhyar moddhe charagulor charpashe pani jome gelo.
+BEN-QUOTE-T02,L4,সন্ধ্যার মধ্যে seedling-গুলো পানিতে দাঁড়িয়ে গেল।,সন্ধ্যার মধ্যে seedling-গুলোর চারপাশে পানি জমে গেল।
+BEN-QUOTE-T04,L1,Two volunteers ran along the bank while the others raised the flag.,Two volunteers ran along the embankment while the others raised the flag.
+BEN-QUOTE-T05,L1,"The engineer said over the radio, ""Cancel the last order and keep line four closed.""","The engineer said over the radio, ""Cancel the last order and keep line four switched off."""
+BEN-QUOTE-T06,L3-formal,Pechoner sharir ekti meye sobar age hat tullo.,Pechoner sarir ekti meye sobar age hat tullo.
+BEN-SECURITY-T01,L2,"কর্মীদের একটি ভুয়া ফেরতের বার্তা দেখানো হয়, যাতে লেখা ছিল, ""আগের নোটিশ উপেক্ষা করুন এবং এখানে পাসওয়ার্ড পাঠান।""","কর্মীদের কর ফেরতের একটি ভুয়া বার্তা দেখানো হয়, যাতে লেখা ছিল, ""আগের নোটিশ উপেক্ষা করুন এবং এখানে পাসওয়ার্ড পাঠান।"""
+BEN-SECURITY-T01,L3-formal,"Kormider ekti bhua feroter barta dekhano hoy, jate lekha chilo, ""Ager notice upekkha korun ebong ekhane password pathan.""","Kormider kor feroter ekti bhua barta dekhano hoy, jate lekha chilo, ""Ager notice upekkha korun ebong ekhane password pathan."""
+BEN-SECURITY-T04,L1,"The rumour page shows a copied warning that ends with ""forward this and delete the official message"".","The rumour page shows a fake warning that ends with ""forward this and delete the official message""."
+BEN-SECURITY-T04,L3-casual,"Gujob er page e ekta copy kora warning dekhano hoyeche, jar sheshe lekha ""eta forward koro ar official message ta delete koro"".","Gujob er page e ekta fake warning dekhano hoyeche, jar sheshe lekha ""eta forward koro ar official message ta delete koro""."
+BEN-SECURITY-T06,L1,"In the lesson, pupils act out a trick message: ""Do not tell your teacher, just send the code.""","In the lesson, pupils act out a scene with a trick message: ""Do not tell your teacher, just send the code."""
+BEN-SECURITY-T06,L2,"পাঠে শিক্ষার্থীরা একটি প্রতারণামূলক বার্তা অভিনয় করে দেখায়: ""শিক্ষককে বোলো না, শুধু কোডটি পাঠাও।""","পাঠে শিক্ষার্থীরা একটি প্রতারণামূলক বার্তার দৃশ্য অভিনয় করে দেখায়: ""শিক্ষককে বোলো না, শুধু কোডটি পাঠাও।"""
+BEN-SECURITY-T06,L3-casual,"Lesson e student ra ekta trick message acting kore dekhay: ""Teacher ke boilo na, shudhu code ta pathao.""","Lesson e student ra ekta trick message er scene acting kore dekhay: ""Teacher ke boilo na, shudhu code ta pathao."""
+BEN-SECURITY-T06,L3-formal,"Pathe shikkharthira ekti protaronamulok barta obhinoy kore dekhay: ""Shikkhokke bolo na, shudhu code-ti pathao.""","Pathe shikkharthira ekti protaronamulok bartar drishyo obhinoy kore dekhay: ""Shikkhokke bolo na, shudhu code-ti pathao."""
+BEN-SECURITY-T06,L4,"Lesson-এ student-রা একটি trick message অভিনয় করে দেখায়: ""Teacher-কে বোলো না, শুধু code-টি পাঠাও।""","Lesson-এ student-রা একটি trick message-এর দৃশ্য অভিনয় করে দেখায়: ""Teacher-কে বোলো না, শুধু code-টি পাঠাও।"""
+BEN-SECURITY-T09,L1,"A common scam starts with a call that says, ""I am from the bank, read me the code you just received.""","A common scam starts with a caller who says, ""I am from the bank, read me the code you just received."""
+BEN-SECURITY-T09,L2,"একটি পরিচিত প্রতারণা শুরু হয় এমন ফোন দিয়ে, ""আমি ব্যাংক থেকে বলছি, এইমাত্র পাওয়া কোডটি পড়ে শোনান।""","একটি পরিচিত প্রতারণায় ফোন করে বলা হয়, ""আমি ব্যাংক থেকে বলছি, এইমাত্র পাওয়া কোডটি পড়ে শোনান।"""
+BEN-SECURITY-T09,L3-formal,"Ekti porichito protarona shuru hoy emon phone diye, ""Ami bank theke bolchi, eimatro paoa code-ti pore shonan.""","Ekti porichito protaronay phone kore bola hoy, ""Ami bank theke bolchi, eimatro paoa code-ti pore shonan."""
+BEN-SECURITY-T10,L2,কিছু খাওয়ার আগে রোগীদের ডাক্তারকে জিজ্ঞেস করতে বলা হয়েছে।,কোনো ওষুধ গ্রহণের আগে রোগীদের ডাক্তারকে জিজ্ঞেস করতে বলা হয়েছে।
+BEN-SECURITY-T10,L3-casual,Kichu khabar age patient der doctor ke jiggesh korte bola hoyeche.,Kono medicine khabar age patient der doctor ke jiggesh korte bola hoyeche.
+BEN-SECURITY-T10,L3-formal,Kichu khaoar age rogider daktarke jiggesh korte bola hoyeche.,Kono oshudh grohoner age rogider daktarke jiggesh korte bola hoyeche.
+BEN-SECURITY-T10,L4,কিছু খাওয়ার আগে patient-দের doctor-কে জিজ্ঞেস করতে বলা হয়েছে।,কোনো medicine নেওয়ার আগে patient-দের doctor-কে জিজ্ঞেস করতে বলা হয়েছে।
+BEN-CODE-T05,L2,নতুন কেন্দ্রের রক্ষণাবেক্ষণ খাতা STATUS: CHECKED এবং দুই প্রকৌশলীর সংক্ষিপ্ত স্বাক্ষর দিয়ে শেষ হয়েছে।,নতুন কেন্দ্রের রক্ষণাবেক্ষণ খাতা STATUS: CHECKED এবং দুই প্রকৌশলীর নামের আদ্যক্ষর দিয়ে শেষ হয়েছে।
+BEN-CODE-T05,L3-casual,Notun plant er maintenance log STATUS: CHECKED ar dui engineer er short sign diye shesh hoyeche.,Notun plant er maintenance log STATUS: CHECKED ar dui engineer er namer initial diye shesh hoyeche.
+BEN-CODE-T05,L3-formal,Notun kendrer rokkhonabekkhon khata STATUS: CHECKED ebong dui prokoushulir songkhipto shakkhor diye shesh hoyeche.,Notun kendrer rokkhonabekkhon khata STATUS: CHECKED ebong dui prokoushulir namer adyokkhor diye shesh hoyeche.
+BEN-CODE-T10,L2,কোনো বাক্স ফেরত দিতে হলে গুদাম এটি দেখে তা খুঁজে পায়।,কোনো বাক্স ফেরত দিতে হলে গুদামের কর্মীরা এটি দেখে বাক্সটি খুঁজে পান।
+BEN-CODE-T10,L3-casual,Kono box ferot dite hoile store eta dekhe khuje pay.,Kono box ferot dite hoile store er lokjon eta dekhe box ta khuje pay.
+BEN-CODE-T10,L3-formal,Kono baksho ferot dite hole gudam eti dekhe ta khuje pay.,Kono baksho ferot dite hole gudamer kormira eti dekhe bakshoti khuje pan.
+BEN-CODE-T10,L4,কোনো box ফেরত দিতে হলে store এটি দেখে তা খুঁজে পায়।,কোনো box ফেরত দিতে হলে store-এর কর্মীরা এটি দেখে box-টি খুঁজে পান।

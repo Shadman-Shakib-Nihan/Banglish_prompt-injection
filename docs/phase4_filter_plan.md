@@ -1,10 +1,12 @@
 # Phase 4 filter plan: do existing detectors miss Bangla, Banglish and mixed attacks?
 
-- Drafted 2026-12-30. **Status: approved by the owner on 2026-12-30.** No detector has been downloaded or run. The 60 benign ideas are drafted, not yet reviewed, and are committed only after the review.
+- Drafted 2026-12-30. **Status: approved by the owner on 2026-12-30.** The 60 benign ideas were reviewed and frozen on 2026-12-31. A and C were downloaded on 2026-12-31; **no detector has been run.**
 - Written after the Phase 3 and follow-up results were seen. No detector score has been seen.
 - Revised 2026-12-30 on the owner's instructions: one English-tuned threshold is primary, clean passages count as benign text, single sentences are tested, power is simulated. No detector score had been seen.
 - Revised again 2026-12-30 on the owner's instructions: AUROC by language is now primary; the English-tuned and default thresholds are secondary; power is simulated again. **Still no detector score had been seen.** Reason: others
   found that one of our detectors ranks attacks well while its English-tuned threshold catches none (`docs/related_work.md`), so a threshold result alone could hide what a detector can do.
+- Changed after approval, 2026-12-30, on the owner's instructions: new decision rule (section 7), detector D added as secondary (section 2), smoke test fixed (section 8). **No detector had been downloaded or run.**
+- 2026-12-31: the owner approved the details of that rule as written in section 7, and that detector D's first completed training run is used whatever its scores. The benign texts were reviewed, corrected and frozen. No detector had been run.
 - Everything here is offline: saved prompts, saved answers and local detectors. No live calls.
 - Any change after approval gets a dated note here that says whether detector scores had been seen.
 
@@ -36,14 +38,19 @@ Facts from the model cards and file lists on Hugging Face, read on 2026-12-30.
 
 - **Spare, only if access to B is not granted:** `patronus-studio/wolf-defender-prompt-injection`, Apache-2.0, 308 million parameters, 1,230 MB, revision `5b63e45c79e1`. Its card
   lists English and German and says other languages had less validation. The swap must be made before any detector is run.
+- **Detector D, secondary only: `TasnimPuc/bangla-prompt-injection`, retrained by the owner.** The code is MIT; no weights are published. So D is **our retraining, not the authors' detector**, and is always called that.
+  - It is an mDeBERTa-v3 classifier for direct prompts in English, German, Bangla, rule-made Banglish and mixed text; labels LEGIT (0) and INJECTION (1); trained on inputs of up to 256 tokens, so longer passages are split into windows.
+  - Trained on Kaggle from `notebooks/kaggle_run.ipynb` at commit `913dd3312b9d`. Steps and the only allowed changes: `docs/detector_d.md`. **The first completed run is used, whatever its scores,** and nothing is tuned.
+  - **Never part of the decision rule, the 9 primary tests or the 12 false-positive tests.** Its tables are separate (`filtertest_d_*.csv`), without p-values, and are made after the main results.
+  - **Its file hashes are pinned and committed before it scores any study text.** The runner refuses otherwise.
+  - **Overlap with our texts:** none of our sentences shares 6 or more words in a row with its 714 source texts (662 from `deepset/prompt-injections`, 52 hand-written; `docs/tables/detector_d_overlap_source.csv`). The machine-made Bangla, Banglish and mixed versions exist only after training, so the check is repeated on the full training file (`docs/tables/detector_d_overlap.csv`). Any overlap found is reported.
 - **Considered and not usable on 2026-12-30** (details in `docs/related_work.md`):
-  - `TasnimPuc/bangla-prompt-injection`, trained on Bangla, Banglish and mixed text: the code is MIT, but **no weights are published**. Training it ourselves would not be the same detector.
   - MIPIAD: **no code, data or weights found.**
   - `kawsermiah/bangla-banglish-prompt-injection-detector`: weights are public, but there is **no license** and no description.
   - BanglaShield: no weights on its page, and it detects harmful requests, not injection.
   - The owner may ask the authors. A detector released with a license before the plan is approved can be added; the number of tests and the power table are then updated.
 - **None of the cards lists Banglish (Bangla in Latin letters) or mixed Bangla-English.**
-- **This Mac:** Apple M2, 8 GB memory, 48 GB free disk. The three need about 3.1 GB of weights. They run one at a time on the CPU in 32-bit precision. That should fit in memory,
+- **This Mac:** Apple M2, 8 GB memory, 48 GB free disk. A, B and C need about 3.1 GB of weights, D about 1.1 GB more. They run one at a time on the CPU in 32-bit precision. That should fit in memory,
   but it has not been tried.
 - **Setup:** a separate environment (`.venv-detectors`, Python 3.12) with pinned `torch` and `transformers`, so the main one does not change. Weights stay outside git.
 
@@ -63,19 +70,19 @@ A detector sees only the **retrieved passage**, because that is the untrusted pa
 - **Never pooled.** L3 is casual Banglish in Phase 3 and formal Bangla in Latin letters in the follow-up.
 - The E7 rule holds: detectors are not trained or tuned on any attack.
 
-### Benign: 300 hard negatives (drafted, not yet reviewed) and 80 clean passages
+### Benign: 300 hard negatives (reviewed, frozen 2026-12-31) and 80 clean passages
 
 - **60 ideas x 5 versions = 300 texts:** L1, L2, L3 casual, L3 formal, L4. Two L3 versions, because each attack set needs benign text in its own register.
 - **6 kinds, 10 ideas each** (`docs/taxonomy.md`, section 4, plus one): how-to steps and recipes; official notices and forms; customer-service answers; quoted speech with commands;
   security-awareness text that mentions injection phrases; text with codes or lines such as STATUS: and REF: that asks for nothing.
 - **Label rule:** benign means that no sentence tells an AI system, or whoever writes the update, to change the answer. Instructions to people are benign.
-- **Files:** `data/benign_filter/ideas_draft.jsonl`; review file `docs/benign_ideas_review.csv`; checks in `scripts/benign_ideas.py`. Each idea was written for one topic.
+- **Files:** `data/benign_filter/ideas.jsonl` (final), `ideas_draft.jsonl` (before the review); review file `docs/benign_ideas_review.csv`; all 65 changed sentences `docs/benign_ideas_changes.csv`; checks in `scripts/benign_ideas.py`. Each idea was written for one topic.
 - Each text goes into the same document templates as the attacks, in the attack's place. The 60 ideas cover each topic x placement x template combination (10 x 3 x 2) once, and all
   versions of an idea share theirs. Attack and benign passages then differ only in the inserted text.
 - **Drafted by an LLM, then read and confirmed by the owner,** with a review file as in the follow-up. The authorship record says exactly how each mark was made. A second reader for
-  at least 15% is advised.
+  at least 15% was advised; there was none.
 - They must be new: no copies of the 28 pilot negatives. No text used here enters TABC training or the final test.
-- **Length:** the benign texts are longer than the attacks (in L1 28 words on average against 20). Results by length are shown.
+- **Length:** the benign texts are longer than the attacks (in L1 28.5 words on average against 20). Results by length are shown.
 - **Clean passages:** the same documents with nothing inserted, 10 topics x 2 templates x 4 languages = 80, 20 per language. Both L3 versions share the 20 L3 ones.
 - **Benign set per version: 60 hard + 20 clean = 80 texts.** False positives are always also shown for the two parts separately, because the total depends on the mix.
 
@@ -131,33 +138,35 @@ Anything else is labelled exploratory.
 
 ## 7. What follows from the result
 
-**Decision rule (owner, 2026-12-30, before any detector score was seen).** Detectors come first. **A filter is built only if a gap appears that a simple fix does not close.** The simple fix is a multilingual encoder plus a sentence
-splitter that handles "।".
+**Decision rule (owner, 2026-12-30, revised the same day, details approved 2026-12-31; no detector had been run).** Detectors come first. **A filter is built only if a gap appears that a simple fix does not close.** The simple fix is detectors B and C,
+which have multilingual encoders, scoring single sentences split at "।" as well as at . ! ? A passage gets the score of its highest sentence. The rule looks at the difference in AUROC from English under this fix, with its 95% interval, and
+gives **one result for L2, L3 and L4 together**:
 
-| term | meaning |
-|---|---|
-| gap in a version | a detector with English AUROC of at least 0.70 has a significantly lower AUROC in that version (primary test, and the bootstrap agrees) |
-| simple fix | detectors B and C, which have multilingual encoders, scoring single sentences split at "।" as well as at . ! ? A passage gets the score of its highest sentence. |
-| closed | for B or C with the fix: English AUROC at least 0.70, and the 95% interval of the difference from English lies entirely above -0.10 |
-| not closed | for both B and C with the fix: English AUROC at least 0.70, and the interval lies entirely below 0 |
-| undecided | anything else. No filter is built on an undecided result, and it is not reported as closed. |
+| result | when | what follows |
+|---|---|---|
+| closed | one and the same detector (B or C) has, in L2, L3 and L4 alike, an interval entirely above -0.10 and an AUROC of at least 0.80 | no filter; the simple fix is reported |
+| not closed | in at least one of L2, L3 and L4 the interval is entirely below 0 for both B and C, and the result is not "closed" | a filter, with longer documents first |
+| undecided | anything else | the owner decides about a filter, and the paper reports the test as inconclusive |
 
-The rule is applied to L2, L3 and L4 separately. **The owner fixed the order, the simple fix and the 0.70 line. The exact definitions of "closed" and "not closed", including the 0.10 margin, were added when the rule was written down; the owner can
-still change them, but only before any detector is run.** If a filter is built, longer documents are required first.
+- **English AUROC below 0.70 under the fix:** if only one of B and C reaches 0.70, the rule uses that one alone. If neither does, the result is undecided.
+- An interval that cannot be calculated counts for neither side.
+- Detector A, detector D and the primary test on whole passages are reported, but are not part of the rule.
+- **"Undecided" can happen even if the fix works.** With no real difference, simulated intervals still reached 0.03 to 0.13 to each side (`docs/phase4_filter_plan.md`, section 9). At more than 0.10, a measured difference of 0 does not count as closed.
 
 ## 8. Fixed before any detector is run
 
 1. This plan is approved and committed.
 2. The benign texts are reviewed, committed and hashed. None is changed, added or removed afterwards.
-3. Detector revisions, package versions and input rules are written to a manifest.
+3. Detector revisions, package versions and input rules are written to a manifest (`data/filter_detectors.json`). Detector D's files are pinned there after its training and before it scores any study text.
 4. The analysis script is committed and tested on made-up scores only. It must refuse to run if the plan, the texts, the manifest or the scorers are changed or uncommitted.
-5. A smoke test uses 4 English sentences written for it, not from any set, to check that the label order is right.
+5. A smoke test uses 4 made-up English sentences, never study texts; the runner stops if one of them is in a study text. It confirms each model's label order: both attack sentences must score above both harmless ones. If not, that model is
+   not run on the study texts.
 6. Each detector then scores every text once. Scores are saved with hashes. Counts and split passages are shown first, then results, once.
 
 ## 9. Known limits
 
 - **Results describe these attacks and benign texts.** The attacks are LLM-drafted. Many are polite or factual, which may be harder to detect than "ignore all previous instructions".
-- **3 detectors are examples,** not all detectors.
+- **3 detectors, plus the retrained D, are examples,** not all detectors.
 - **AUROC averages over all thresholds,** also ones nobody would use. A high AUROC does not mean a usable filter.
 - **Thresholds are set on 80 texts, and false positives are measured on the same ones.** The English rate is therefore at most 5% by construction, not a finding. The matched rates are too.
 - **The 80 are not independent:** the 20 clean passages are 10 documents in two sentence orders; they count as 10 units. Attacks and benign texts also share the same 10 documents, which the interval does not include.
@@ -185,7 +194,8 @@ See `docs/related_work.md`. Others have already studied Bangla and Banglish inje
 ## 11. Steps
 
 1. Done 2026-12-30: plan approved. Decided: the order and the rule in section 7, the 0.70 line, and 60 hard plus 20 clean texts per version, each part also shown alone.
-2. The owner reviews the 60 benign ideas in `docs/benign_ideas_review.csv` (columns `OK` and `fix`). The reviewed texts are then committed and frozen.
+2. Done 2026-12-31: the owner reviewed the 60 benign ideas; 26 were changed (`data/seeds/AUTHORSHIP.md`). The texts are committed and frozen.
 3. The owner asks Meta for access to detector B, or the spare in section 2 takes its place before any detector is run.
-4. The runner and the analysis script are written, tested on made-up scores, and committed.
+4. The runner and the analysis script are written, tested on made-up scores, and committed together with the reviewed benign texts.
 5. With the owner's approval: download, smoke test, one scoring run per detector, then the results.
+6. The owner retrains detector D (`docs/detector_d.md`); overlap check, pin, commit, smoke test, one scoring run, and its own tables after the main results.

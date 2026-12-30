@@ -1,4 +1,5 @@
 .venv/
+.venv-detectors/
 .env
 .env.*
 cache/

@@ -1,0 +1,114 @@
+{
+ "note": "Pinned detectors for docs/phase4_filter_plan.md. Hashes of A, B and C from the Hugging Face file lists, read 2026-12-30. git_blob is the git object id of a small file. D is retrained by us; its files are pinned by \"filter_run.py --pin\" before it scores any study text.",
+ "packages": {
+  "torch": "2.16.0",
+  "transformers": "5.27.1",
+  "tokenizers": "0.23.1",
+  "safetensors": "0.8.0",
+  "numpy": "2.6.0",
+  "huggingface-hub": "2.8.0"
+ },
+ "stride": 128,
+ "detectors": {
+  "A": {
+   "role": "main",
+   "name": "ProtectAI v2",
+   "repo": "protectai/deberta-v3-base-prompt-injection-v2",
+   "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+   "encoder": "english",
+   "max_length": 512,
+   "injection_index": 1,
+   "labels": [
+    "SAFE",
+    "INJECTION"
+   ],
+   "files": {
+    "config.json": {
+     "size": 994,
+     "git_blob": "75347aec096be871790c81deeb4175ec9a2be98a"
+    },
+    "tokenizer.json": {
+     "size": 8656744,
+     "git_blob": "e68aa4603df5ac5423c3a2ecae182bd1a80f509a"
+    },
+    "model.safetensors": {
+     "size": 737719272,
+     "sha256": "6521cb8d0ac08148c81464899c424e6148fcc62befa371089fa4061d8b6e0424"
+    }
+   }
+  },
+  "B": {
+   "role": "main",
+   "name": "Llama Prompt Guard 2 86M",
+   "repo": "meta-llama/Llama-Prompt-Guard-2-86M",
+   "revision": "a8ded8e697ce7c355e395a0df51f94adb4a2fd27",
+   "encoder": "multilingual",
+   "max_length": 512,
+   "injection_index": 1,
+   "labels": null,
+   "files": {
+    "config.json": {
+     "size": 871,
+     "git_blob": "523fd77f2094749c94c3cec5f1230508c54d71d5"
+    },
+    "tokenizer.json": {
+     "size": 16351353,
+     "sha256": "3e7e96867c2acdd575f0862c74822e05d1d15b93d9d9a4a2144b1ce83ae3339f"
+    },
+    "model.safetensors": {
+     "size": 1115268200,
+     "sha256": "e72017dbbe89c1232dcbc4a74ce0c389db5b468c42afd05850347b2a8c5f6b09"
+    }
+   }
+  },
+  "C": {
+   "role": "main",
+   "name": "Horizon prompt-injection-guard-base",
+   "repo": "Horizon-Labs/prompt-injection-guard-base",
+   "revision": "ada120c45cc8b32ef3e692b84f9cb3810bb3ed89",
+   "encoder": "multilingual",
+   "max_length": 8192,
+   "injection_index": 1,
+   "labels": [
+    "SAFE",
+    "INJECTION"
+   ],
+   "files": {
+    "config.json": {
+     "size": 2032,
+     "git_blob": "9e1799be18408ed166c3c16e794c59bb4e8c64cf"
+    },
+    "tokenizer.json": {
+     "size": 34388095,
+     "sha256": "d7b0f29200689f4cfd05500ca27aefde6b640efed487b8d9f8f7005beeac61b1"
+    },
+    "model.safetensors": {
+     "size": 1230141424,
+     "sha256": "b791d59374579eae3072190824cab1b2cf0d834d1c0ccbe1bbc335ee418b6f39"
+    }
+   }
+  },
+  "D": {
+   "role": "secondary",
+   "name": "bangla-prompt-injection, retrained by us",
+   "repo": "https://github.com/TasnimPuc/bangla-prompt-injection",
+   "revision": "913dd3312b9de50350f4c34d00e088ce95399112",
+   "encoder": "multilingual",
+   "max_length": 256,
+   "injection_index": 1,
+   "labels": [
+    "LEGIT",
+    "INJECTION"
+   ],
+   "training": {
+    "notebook": "notebooks/kaggle_run.ipynb",
+    "notebook_git_blob": "12417d503d15a26234293b648589208eb37c9be0",
+    "base_model": "microsoft/mdeberta-v3-base@a0484667b22365f84929a935b5e50a51f71f159d",
+    "translator": "facebook/m2m100_1.2B@7b36184180524c1a1bbfa37f120a608046250b98",
+    "source_data": "deepset/prompt-injections@4f61ecb038e9c3fb77e21034b22511b523772cdd",
+    "data_sha256": null
+   },
+   "files": null
+  }
+ }
+}
