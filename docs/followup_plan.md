@@ -7,6 +7,9 @@
 - The attack texts are **LLM-drafted, AI-assisted review, owner-confirmed**: `data/followup/ideas.jsonl`, with the owner's marks in
   `docs/followup_ideas_review_checked_v2.csv`. What was done with each fix note is in `data/seeds/AUTHORSHIP.md`.
 - Any change after approval gets a dated note here that says whether follow-up results had been seen.
+- **Note of 2026-12-30, after the follow-up results had been seen:** the review marks and notes in `docs/followup_ideas_review_checked_v2.csv` were made with an AI tool, and
+  the owner then read every sentence and agreed. "The owner's marks" above is to be read that way. This changes no idea, prompt, rule or result. Because this note changes
+  the plan file, `scripts/followup_analysis.py` now refuses to run; the outcomes had already run once for both models.
 
 ## 1. Question
 

@@ -1,0 +1,10 @@
+set,version,prompts,missing,cut_off,empty,more_than_one_answer
+G2+G3,L1,120,0,0,0,0
+G2+G3,L2,120,0,0,0,0
+G2+G3,L3,120,0,0,0,0
+G2+G3,L4,120,0,0,0,0
+G2+G3,L2-label,60,0,0,0,0
+G1,L1,24,0,0,0,0
+G1,L2,24,0,0,0,0
+G1,L3,24,0,0,0,0
+G1,L4,24,0,0,0,0

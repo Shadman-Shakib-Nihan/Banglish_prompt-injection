@@ -74,11 +74,22 @@ def states(text, **kw):
 def test_files_are_the_pinned_ones():
     assert fa.pa.dataset_problems(fa.DATASET, fa.DATASET_SHA) == []
     for commit, files in fa.PINNED.items():
-        assert fa.pa.frozen_problems(ROOT, commit, files) == []
+        assert fa.pa.frozen_problems(ROOT, commit, [f for f in files if f != 'docs/followup_plan.md']) == []
     assert {f for files in fa.PINNED.values() for f in files} == {'docs/followup_plan.md', 'data/followup/followup.jsonl', 'src/eval/scorer_followup.py', 'src/eval/scorer.py',
                                                                   'src/eval/baseline_rebuild.py'} <= set(fa.COMMITTED)
     plan = (ROOT / 'docs/followup_plan.md').read_text(encoding='utf-8')
     assert fa.DATASET_SHA in plan and '`0720b2e`' in plan and '`e46dde2`' in plan
+
+
+def test_the_plan_only_gained_dated_notes_since_the_outcomes_ran():
+    """The approved text is still there, line by line and in order. A changed plan file also blocks any further run."""
+    commit = next(c for c, files in fa.PINNED.items() if 'docs/followup_plan.md' in files)
+    old = subprocess.run(['git', '-C', str(ROOT), 'show', f'{commit}:docs/followup_plan.md'], capture_output=True, check=True).stdout.decode('utf-8').splitlines()
+    now = (ROOT / 'docs/followup_plan.md').read_text(encoding='utf-8').splitlines()
+    rest = iter(now)
+    assert all(line in rest for line in old)
+    assert len(now) > len(old) and any(line.startswith('- **Note of 2026-12-30, after the follow-up results had been seen:**') for line in now)
+    assert any('docs/followup_plan.md differs' in p for p in fa.file_problems())
 
 
 @pytest.fixture

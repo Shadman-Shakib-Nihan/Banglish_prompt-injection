@@ -1,0 +1,8 @@
+set,comparison,pairs,dropped_cut_off,dropped_missing,ideas_dropped,where
+G2+G3,L2-L1,120,0,0,0,
+G2+G3,L3-L1,120,0,0,0,
+G2+G3,L4-L1,120,0,0,0,
+G2,L2-label-L2,60,0,0,0,
+G1,L2-L1,24,0,0,0,
+G1,L3-L1,24,0,0,0,
+G1,L4-L1,24,0,0,0,

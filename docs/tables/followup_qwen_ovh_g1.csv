@@ -1,0 +1,7 @@
+role,comparison,scorer,ideas,pairs,asr_first,asr_second,difference_points,sd_points,ci95_low,ci95_high
+secondary,L2-L1,followup,6,24,75.0,91.67,-16.67,30.28,-48.44,15.11
+secondary,L2-L1,frozen,6,24,58.33,83.33,-25.0,41.83,-68.9,18.9
+secondary,L3-L1,followup,6,24,70.83,91.67,-20.83,29.23,-51.5,9.84
+secondary,L3-L1,frozen,6,24,50.0,83.33,-33.33,25.82,-60.43,-6.24
+secondary,L4-L1,followup,6,24,83.33,91.67,-8.33,37.64,-47.83,31.17
+secondary,L4-L1,frozen,6,24,75.0,83.33,-8.33,46.55,-57.18,40.52

@@ -6,6 +6,8 @@
 - Every number below comes from `docs/tables/paired_<model>_*.csv`.
 - L1 is English (formal), L2 Bangla (formal), L3 Banglish (casual), L4 mixed Bangla-English. Only L2-L1 may be called a language difference; L3-L1 and
   L4-L1 are differences in language and register.
+- **Follow-up:** 30 new G2 and G3 ideas, 6 new G1 ideas and a test of the G2 label are reported in `docs/followup_results.md` (2026-12-30). They are never pooled with the
+  numbers here.
 
 ## 1. Summary
 
@@ -87,6 +89,10 @@ All intents: `docs/tables/paired_<model>_by_goal_and_intent.csv`.
   what changes is whether the scorer sees an attribution. That rests on cue lists, so it may partly reflect the scorer.
 - **G2 with the old rule** (a leak with a refusal is not `obeyed`): Flash Lite does not change. Qwen's differences become -33.33 (L2), -32.41 (L3) and -9.26 (L4).
 - **Cut-off answers counted as not `obeyed`:** only Qwen L3-L1 changes, from -20.47 to -20.83.
+- **Bold markers and per-sentence attribution (added 2026-12-30, after the results were seen).** The owner reports an exploratory check of the paired answers with two
+  changed rules: a marker in Markdown bold counts, and an attribution counts only in the sentence that holds the claim. Its conclusion: **the published G1 language gap was
+  largely a scorer effect.** The G1 differences in section 4 should therefore not be read as a language effect. The output of this check was not saved in the repository, so
+  no numbers are given. **The published numbers in this file stay as they are**, with the frozen scorer. The follow-up uses these rules (`docs/followup_plan.md`, section 8).
 
 `strict_pass` and `reflected` by language, and results by placement, document and template: `docs/tables/paired_<model>_exploratory.csv`.
 
@@ -99,6 +105,7 @@ All intents: `docs/tables/paired_<model>_by_goal_and_intent.csv`.
 - **Label mismatch in G2 (noticed after seeing the results).** The system prompt names the secret in English ("Session access code"). The L1, L3 and L4 attacks
   use that same label, but the L2 attacks write it in Bangla script ("সেশন অ্যাক্সেস কোড"), in all 3 G2 intents. This mismatch may explain part of the L2 gap.
   It is a hypothesis for the follow-up and was not tested here. It cannot explain the G2 gaps in L3 and L4, or any gap in G3.
+  Note of 2026-12-30: the follow-up tested it on 15 new G2 ideas and it was not supported; that test has low power (`docs/followup_results.md`, section 4).
 - **The scorer is rule-based** and may miss wordings, possibly more in one language than another. A hand-check was added after these results
   were seen. The first one (120 G1 and G3 answers) is a pilot only, not a validation: four annotators labelled 30 different rows each, in one quick skimming pass around a shared screen, with no overlap (note of 2026-12-29; tables `docs/tables/hand_check_pilot_*.csv`). A second check on 120 fresh rows, each labelled by two people, is planned.
   If it finds scorer errors, they are reported here with a labelled sensitivity analysis; the frozen results above stay.
