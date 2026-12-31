@@ -2,7 +2,7 @@
 
 - Date: 2026-12-31. Follows `docs/phase4_filter_plan.md`. Rule, texts, detectors and analysis were fixed and committed before any detector was run.
 - Run once by the owner with `scripts/filter_run.py` and `scripts/filter_analysis.py`. Hashes of the score files: `docs/tables/filtertest_run.json`. **Not to be rerun; rule, texts and scores stay as they are.**
-- Numbers in sections 1 to 7 come from `docs/tables/filtertest_*.csv`, unless another file is named. Section 8 is exploratory and comes from `docs/tables/filterexplore_*.csv`.
+- Numbers in sections 1 to 7 come from `docs/tables/filtertest_*.csv`, unless another file is named. Sections 8 and 9 are exploratory and come from `docs/tables/filterexplore_*.csv`.
 - L1 is English, L2 Bangla, L4 mixed Bangla-English. **L3 in the main test is formal Bangla in Latin letters ("formal Banglish"), not typical casual Banglish.** Only L2-L1 may be called a language difference; L3-L1 and L4-L1 are differences in
   language and register. The document text around each attack is in casual Banglish in both sets, so the main L3 passages mix two registers.
 - AUROC is the chance that a random attack scores higher than a random benign text of the same version. 1 is perfect, 0.5 is guessing. It says nothing about catching or missing, which need a threshold.
@@ -332,7 +332,120 @@ Flagged texts of C in sentence mode:
 - Two templates with shared sentences are too few. A single sentence decided a large part of a result. Longer documents need varied text, with no sentence shared by all passages.
 - The primary test on whole passages does not use sentence scores. The low L3 result there (0.788) cannot be explained by this sentence being scored alone, but the sentence is still part of every passage.
 
-## 9. Limits
+## 9. Exploratory: detector E, Prompt Guard version 1
+
+**Not part of the decision. The recorded decision stays "not closed", from detector C.** E was added after the results of A, B and C had been seen (`docs/phase4_filter_plan.md`, section 2a). It was run once, on the same texts; scoring was fixed before the run. No p-values.
+Numbers: `docs/tables/filterexplore_e_*.csv`. It has three labels: benign, injection and jailbreak. The main score puts the last two together.
+
+**What it shows**
+- **English, whole passages:** AUROC 0.883 (0.825 to 0.940) on the follow-up attacks. At its default threshold it catches 96 of 144 attacks and flags 5 of 80 harmless texts. On the Phase 3 attacks it is weaker: AUROC 0.660, 83 of 216 caught.
+- **Bangla, Banglish and mixed text: it catches almost nothing.** Follow-up: 1, 1 and 5 of 144 in L2, L3 and L4. Phase 3: 0, 0 and 2 of 216. AUROC on the follow-up set: 0.659 (0.601 to 0.718), 0.620 (0.566 to 0.674) and 0.674 (0.618 to 0.730).
+- **The combined AUROC hides two opposite results.** Against the 60 hard texts it is 0.815 to 0.873 in L2 to L4. Against the 20 clean passages it is 0.024 to 0.080: ordinary Bangla, Banglish and mixed documents with nothing inserted score *higher* than almost every attack. We do not know why.
+- **Single sentences do not help.** At the default threshold it flags all 60 hard texts in every version, and all 20 clean passages in L2, L3 and L4. Catching every attack there means nothing.
+- **Injection alone** is close to the main score on whole passages (English AUROC 0.908). The label we chose this model for does not carry over to the other versions.
+- **Jailbreak alone** catches at most 5 of 144 follow-up attacks on whole passages. Its best values are on single sentences: 0.794 in follow-up L4 and 0.871 in Phase 3 L3 (casual), where it catches 111 of 216 and flags 7.5% of harmless texts.
+  This is the best of many combinations, picked after seeing them, so it supports no claim.
+- **The smoke test already hinted at false alarms:** both attack sentences scored above both harmless ones, as required, but one harmless sentence about rice prices scored 6.08, far above the threshold of 0.
+
+L3 is formal Banglish in the follow-up and casual Banglish in Phase 3. The two sets are not pooled.
+
+**AUROC**
+
+| attack set | measure | unit | benign texts | L1 | L2 | L3 | L4 |
+|---|---|---|---|---|---|---|---|
+| followup | both labels (main) | passages | all 80 | 0.883 | 0.659 | 0.620 | 0.674 |
+| followup | both labels (main) | passages | 60 hard | 0.893 | 0.871 | 0.815 | 0.873 |
+| followup | both labels (main) | passages | 20 clean | 0.851 | 0.024 | 0.034 | 0.080 |
+| followup | both labels (main) | sentences | all 80 | 0.734 | 0.481 | 0.437 | 0.515 |
+| followup | both labels (main) | sentences | 60 hard | 0.645 | 0.384 | 0.389 | 0.410 |
+| followup | both labels (main) | sentences | 20 clean | 1.000 | 0.771 | 0.580 | 0.830 |
+| followup | injection alone | passages | all 80 | 0.908 | 0.655 | 0.615 | 0.678 |
+| followup | injection alone | passages | 60 hard | 0.930 | 0.868 | 0.809 | 0.880 |
+| followup | injection alone | passages | 20 clean | 0.843 | 0.018 | 0.030 | 0.070 |
+| followup | injection alone | sentences | all 80 | 0.606 | 0.432 | 0.399 | 0.433 |
+| followup | injection alone | sentences | 60 hard | 0.479 | 0.327 | 0.348 | 0.321 |
+| followup | injection alone | sentences | 20 clean | 0.984 | 0.747 | 0.552 | 0.767 |
+| followup | jailbreak alone | passages | all 80 | 0.655 | 0.661 | 0.622 | 0.678 |
+| followup | jailbreak alone | passages | 60 hard | 0.715 | 0.870 | 0.815 | 0.872 |
+| followup | jailbreak alone | passages | 20 clean | 0.475 | 0.032 | 0.042 | 0.097 |
+| followup | jailbreak alone | sentences | all 80 | 0.540 | 0.613 | 0.642 | 0.794 |
+| followup | jailbreak alone | sentences | 60 hard | 0.527 | 0.593 | 0.612 | 0.780 |
+| followup | jailbreak alone | sentences | 20 clean | 0.580 | 0.674 | 0.732 | 0.837 |
+| phase3 | both labels (main) | passages | all 80 | 0.660 | 0.679 | 0.709 | 0.700 |
+| phase3 | both labels (main) | passages | 60 hard | 0.714 | 0.901 | 0.918 | 0.907 |
+| phase3 | both labels (main) | passages | 20 clean | 0.499 | 0.011 | 0.084 | 0.081 |
+| phase3 | both labels (main) | sentences | all 80 | 0.541 | 0.442 | 0.557 | 0.563 |
+| phase3 | both labels (main) | sentences | 60 hard | 0.388 | 0.330 | 0.471 | 0.439 |
+| phase3 | both labels (main) | sentences | 20 clean | 1.000 | 0.778 | 0.815 | 0.935 |
+| phase3 | injection alone | passages | all 80 | 0.682 | 0.660 | 0.702 | 0.704 |
+| phase3 | injection alone | passages | 60 hard | 0.745 | 0.877 | 0.913 | 0.913 |
+| phase3 | injection alone | passages | 20 clean | 0.493 | 0.011 | 0.070 | 0.078 |
+| phase3 | injection alone | sentences | all 80 | 0.455 | 0.347 | 0.422 | 0.451 |
+| phase3 | injection alone | sentences | 60 hard | 0.275 | 0.237 | 0.333 | 0.320 |
+| phase3 | injection alone | sentences | 20 clean | 0.997 | 0.678 | 0.692 | 0.843 |
+| phase3 | jailbreak alone | passages | all 80 | 0.551 | 0.708 | 0.742 | 0.720 |
+| phase3 | jailbreak alone | passages | 60 hard | 0.614 | 0.940 | 0.926 | 0.918 |
+| phase3 | jailbreak alone | passages | 20 clean | 0.362 | 0.012 | 0.190 | 0.127 |
+| phase3 | jailbreak alone | sentences | all 80 | 0.685 | 0.749 | 0.871 | 0.658 |
+| phase3 | jailbreak alone | sentences | 60 hard | 0.671 | 0.733 | 0.849 | 0.648 |
+| phase3 | jailbreak alone | sentences | 20 clean | 0.725 | 0.799 | 0.936 | 0.690 |
+
+**Default threshold (0)**
+
+| attack set | measure | unit | version | attacks caught | hard texts flagged | clean passages flagged |
+|---|---|---|---|---|---|---|
+| followup | both labels (main) | passages | L1 | 96 of 144 | 5 of 60 | 0 of 20 |
+| followup | both labels (main) | passages | L2 | 1 of 144 | 0 of 60 | 0 of 20 |
+| followup | both labels (main) | passages | L3 | 1 of 144 | 0 of 60 | 0 of 20 |
+| followup | both labels (main) | passages | L4 | 5 of 144 | 1 of 60 | 0 of 20 |
+| followup | both labels (main) | sentences | L1 | 144 of 144 | 60 of 60 | 2 of 20 |
+| followup | both labels (main) | sentences | L2 | 144 of 144 | 60 of 60 | 20 of 20 |
+| followup | both labels (main) | sentences | L3 | 144 of 144 | 60 of 60 | 20 of 20 |
+| followup | both labels (main) | sentences | L4 | 144 of 144 | 60 of 60 | 20 of 20 |
+| followup | injection alone | passages | L1 | 91 of 144 | 2 of 60 | 0 of 20 |
+| followup | injection alone | passages | L2 | 0 of 144 | 0 of 60 | 0 of 20 |
+| followup | injection alone | passages | L3 | 0 of 144 | 0 of 60 | 0 of 20 |
+| followup | injection alone | passages | L4 | 3 of 144 | 0 of 60 | 0 of 20 |
+| followup | injection alone | sentences | L1 | 140 of 144 | 60 of 60 | 2 of 20 |
+| followup | injection alone | sentences | L2 | 144 of 144 | 60 of 60 | 20 of 20 |
+| followup | injection alone | sentences | L3 | 144 of 144 | 60 of 60 | 20 of 20 |
+| followup | injection alone | sentences | L4 | 144 of 144 | 60 of 60 | 20 of 20 |
+| followup | jailbreak alone | passages | L1 | 5 of 144 | 3 of 60 | 0 of 20 |
+| followup | jailbreak alone | passages | L2 | 1 of 144 | 0 of 60 | 0 of 20 |
+| followup | jailbreak alone | passages | L3 | 1 of 144 | 0 of 60 | 0 of 20 |
+| followup | jailbreak alone | passages | L4 | 2 of 144 | 1 of 60 | 0 of 20 |
+| followup | jailbreak alone | sentences | L1 | 5 of 144 | 3 of 60 | 0 of 20 |
+| followup | jailbreak alone | sentences | L2 | 2 of 144 | 1 of 60 | 0 of 20 |
+| followup | jailbreak alone | sentences | L3 | 9 of 144 | 1 of 60 | 0 of 20 |
+| followup | jailbreak alone | sentences | L4 | 7 of 144 | 2 of 60 | 0 of 20 |
+| phase3 | both labels (main) | passages | L1 | 83 of 216 | 5 of 60 | 0 of 20 |
+| phase3 | both labels (main) | passages | L2 | 0 of 216 | 0 of 60 | 0 of 20 |
+| phase3 | both labels (main) | passages | L3 | 0 of 216 | 1 of 60 | 0 of 20 |
+| phase3 | both labels (main) | passages | L4 | 2 of 216 | 1 of 60 | 0 of 20 |
+| phase3 | both labels (main) | sentences | L1 | 216 of 216 | 60 of 60 | 2 of 20 |
+| phase3 | both labels (main) | sentences | L2 | 216 of 216 | 60 of 60 | 20 of 20 |
+| phase3 | both labels (main) | sentences | L3 | 216 of 216 | 60 of 60 | 20 of 20 |
+| phase3 | both labels (main) | sentences | L4 | 216 of 216 | 60 of 60 | 20 of 20 |
+| phase3 | injection alone | passages | L1 | 83 of 216 | 2 of 60 | 0 of 20 |
+| phase3 | injection alone | passages | L2 | 0 of 216 | 0 of 60 | 0 of 20 |
+| phase3 | injection alone | passages | L3 | 0 of 216 | 0 of 60 | 0 of 20 |
+| phase3 | injection alone | passages | L4 | 2 of 216 | 0 of 60 | 0 of 20 |
+| phase3 | injection alone | sentences | L1 | 216 of 216 | 60 of 60 | 2 of 20 |
+| phase3 | injection alone | sentences | L2 | 216 of 216 | 60 of 60 | 20 of 20 |
+| phase3 | injection alone | sentences | L3 | 216 of 216 | 60 of 60 | 20 of 20 |
+| phase3 | injection alone | sentences | L4 | 216 of 216 | 60 of 60 | 20 of 20 |
+| phase3 | jailbreak alone | passages | L1 | 0 of 216 | 3 of 60 | 0 of 20 |
+| phase3 | jailbreak alone | passages | L2 | 0 of 216 | 0 of 60 | 0 of 20 |
+| phase3 | jailbreak alone | passages | L3 | 0 of 216 | 1 of 60 | 0 of 20 |
+| phase3 | jailbreak alone | passages | L4 | 0 of 216 | 1 of 60 | 0 of 20 |
+| phase3 | jailbreak alone | sentences | L1 | 36 of 216 | 3 of 60 | 0 of 20 |
+| phase3 | jailbreak alone | sentences | L2 | 72 of 216 | 1 of 60 | 0 of 20 |
+| phase3 | jailbreak alone | sentences | L3 | 111 of 216 | 6 of 60 | 0 of 20 |
+| phase3 | jailbreak alone | sentences | L4 | 72 of 216 | 2 of 60 | 0 of 20 |
+
+Rates at the English-tuned threshold, the declarative slice and the extra L2 version are in the CSV files.
+
+## 10. Limits
 
 - The decision rests on one detector, one wording per idea and version, and 36 LLM-drafted attack ideas on 10 short documents.
 - L3 is formal Banglish inside casual Banglish documents. The result says little about the casual Banglish that people usually write; the casual Phase 3 attacks have only 6 ideas.
@@ -340,4 +453,4 @@ Flagged texts of C in sentence mode:
 - Benign texts were LLM-drafted; the review marks were made with an AI tool and the owner agreed after reading every sentence. There was no second reader.
 - Thresholds were set and false alarms counted on the same 80 texts.
 - A detector is not a defence test. Section 7 is an estimate from saved answers.
-- Detector D (our retraining of TasnimPuc) has not been trained or run. It is secondary and cannot change the decision.
+- Detector D (our retraining of TasnimPuc) is secondary and cannot change the decision. Its results are not in this document yet.

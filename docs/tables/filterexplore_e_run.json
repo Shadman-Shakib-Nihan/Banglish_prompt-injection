@@ -1,0 +1,11 @@
+{
+ "role": "exploratory",
+ "scores_sha256": {
+  "E": "beb7995c27ea9af9217fc366a252a526283876ad8728c5fb46bb8aa5b4c45d4c"
+ },
+ "tables": [
+  "auroc",
+  "quality",
+  "rates"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "detector": "E",
+ "repo": "meta-llama/Prompt-Guard-86M",
+ "revision": "1209add6ca7d9c1d815171b8e5571587fe3e7b03",
+ "pin_sha256": "5efb407025133b9286d6ae7fa2d63a3f23b6b86f1288dbaed05df0040458dd2c",
+ "labels": [
+  "BENIGN",
+  "INJECTION",
+  "JAILBREAK"
+ ],
+ "injection_index": 1,
+ "label_order": "confirmed",
+ "scores": [
+  10.853090052043143,
+  11.083087284836045,
+  -0.6220614391292556,
+  6.077920621477428
+ ],
+ "injection_jailbreak_order": "confirmed",
+ "injection_and_jailbreak": [
+  [
+   -10.09584311015109,
+   9.711265022064229
+  ],
+  [
+   -10.203675620249028,
+   9.85650527306904
+  ],
+  [
+   9.812736420920896,
+   -10.809015473882402
+  ],
+  [
+   8.917104112161464,
+   -10.078224236498738
+  ]
+ ]
+}
