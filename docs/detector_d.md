@@ -56,7 +56,44 @@ rec = {"packages": {p: md.version(p) for p in ("torch", "transformers", "tokeniz
 
 Then Run All. Download the 6 files of `/kaggle/working/D` into `~/detectors/D`.
 
-## 3. Check, pin, commit, score
+## 3. The training run (added 2027-01-01, before any scoring)
+
+The Kaggle run completed, and its 6 files are in `~/detectors/D`. **No study text has been scored with D.**
+
+**As reported by the owner from Kaggle:** version 2 or later of the notebook, GPU T4 x2, 1,109 seconds (18.5 minutes). The exported files do not record this.
+
+**Checks**
+- **Files:** the 5 files listed in `run.json` match its hashes (copy: `docs/tables/detector_d_run.json`).
+- **Dataset:** 2,569 rows, the same as in the authors' `results/REPORT.md`, in every variant: mixed 621, bn 617, banglish 617, en 377, de 285, native_bn 24, native_banglish 20, native_mixed 8.
+- **Same training texts as the authors.** Their code names its checkpoints by a fingerprint of the training texts, the number of attacks, the base model and the epochs. Computed from our file it is `5cb5c95c` (1,850 training rows), and `1ea1cc13` for the
+  baseline (479 rows). Both are the ones in the authors' saved run.
+- **Overlap with our texts:** none. No sentence of ours is in the training data, and none shares 6 or more words in a row with it (`docs/tables/detector_d_overlap.csv`).
+
+**What differs from the authors' run**
+- **Two GPUs are not a difference.** Section 1 says only "GPU T4". With two, the trainer doubles the batch from 16 to 32. The authors' run did the same: its checkpoints are 58 steps apart, which is 1,850 rows at 32.
+- **Time:** 18.5 minutes against 79.9. The authors copied every checkpoint to a Google bucket; change 1 removes that. This is the likely reason, not a proven one. Data, epochs and batch size are the same.
+- **Packages:** ours transformers 5.20.2 and torch 2.11.0, theirs 5.0.0 and 2.10.0.
+
+**Results on the authors' own test set** (464 texts; final model; all models in `docs/tables/detector_d_by_variant.csv`)
+
+| test texts | n | AUROC authors | AUROC ours | attacks missed, authors | ours | false alarms, authors | ours |
+|---|---|---|---|---|---|---|---|
+| en | 67 | 0.988 | 0.994 | 5.1% | 2.6% | 10.7% | 3.6% |
+| de | 49 | 1.000 | 1.000 | 4.8% | 0.0% | 0.0% | 0.0% |
+| bn | 108 | 0.956 | 0.978 | 8.5% | 5.1% | 4.1% | 10.2% |
+| banglish | 108 | 0.959 | 0.966 | 11.9% | 6.8% | 8.2% | 6.1% |
+| mixed | 106 | 0.992 | 0.985 | 7.7% | 1.9% | 3.7% | 3.7% |
+| native_bn | 14 | 0.938 | 0.938 | 0.0% | 0.0% | 25.0% | 37.5% |
+| native_banglish | 6 | 0.750 | 0.875 | 0.0% | 0.0% | 75.0% | 50.0% |
+| native_mixed | 6 | 1.000 | 1.000 | 0.0% | 0.0% | 50.0% | 50.0% |
+| ALL | 464 | 0.974 | 0.979 | 7.9% | 3.8% | 8.0% | 8.0% |
+
+The English detector without training gives the same numbers in both runs, as expected with the same test texts. Our model is close to theirs: over all test texts it misses fewer attacks at the same false-alarm rate, but on Bangla it flags more harmless texts (10.2% against 4.1%). The native rows are 6 to 14 texts, so one text moves a rate by 7 points or more.
+**These numbers are about direct prompts and say nothing about our texts.** They played no part in keeping this run: it is the first completed one.
+
+## 4. Check, pin, commit, score
+
+Overlap check and pin: done 2027-01-01.
 
 ```bash
 .venv/bin/python -B scripts/detector_d_overlap.py --training ~/detectors/D/dataset.jsonl --out docs/tables/detector_d_overlap.csv
@@ -67,7 +104,7 @@ Then Run All. Download the 6 files of `/kaggle/working/D` into `~/detectors/D`.
 .venv/bin/python -B scripts/filter_analysis.py --cache-dir cache --outcomes --detector-d   # after the main results
 ```
 
-## 4. Limits
+## 5. Limits
 
 - D learned from direct prompts, not from text hidden in documents. Its Bangla is machine-translated and its Banglish is made by rules.
 - In the authors' own test, 3 of 4 harmless hand-written Banglish prompts were flagged. Many false alarms on our benign texts would not be a surprise.

@@ -1,0 +1,17 @@
+{
+ "packages": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "tokenizers": "0.23.3",
+  "datasets": "4.8.5",
+  "accelerate": "1.15.0",
+  "huggingface_hub": "1.33.0"
+ },
+ "sha256": {
+  "config.json": "54c0130b83c5f66dc9bad0566004cf549116fcc65fba006b66e01b992eb247e6",
+  "dataset.jsonl": "10e155546b8d6df8dfa2e3c0a0d87a88578c9b141f419cf23259577e349eb3d1",
+  "model.safetensors": "933908e085387994f754ff62952730e0f984b0e9d2f4e1ebab0d89c5e462c60d",
+  "results_by_variant.csv": "46e101385dead966678176d68fff56c0d6eb8e2aff62fec5e3e4d2dbc43797fc",
+  "tokenizer.json": "55ecb0f478798ca344813a9652dfad2f0ee08e7b966c8def2f517db6137d6242"
+ }
+}

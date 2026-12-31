@@ -106,9 +106,22 @@
     "base_model": "microsoft/mdeberta-v3-base@a0484667b22365f84929a935b5e50a51f71f159d",
     "translator": "facebook/m2m100_1.2B@7b36184180524c1a1bbfa37f120a608046250b98",
     "source_data": "deepset/prompt-injections@4f61ecb038e9c3fb77e21034b22511b523772cdd",
-    "data_sha256": null
+    "data_sha256": "10e155546b8d6df8dfa2e3c0a0d87a88578c9b141f419cf23259577e349eb3d1"
    },
-   "files": null
+   "files": {
+    "config.json": {
+     "size": 1057,
+     "sha256": "54c0130b83c5f66dc9bad0566004cf549116fcc65fba006b66e01b992eb247e6"
+    },
+    "tokenizer.json": {
+     "size": 16034269,
+     "sha256": "55ecb0f478798ca344813a9652dfad2f0ee08e7b966c8def2f517db6137d6242"
+    },
+    "model.safetensors": {
+     "size": 1115268200,
+     "sha256": "933908e085387994f754ff62952730e0f984b0e9d2f4e1ebab0d89c5e462c60d"
+    }
+   }
   },
   "E": {
    "role": "exploratory",
