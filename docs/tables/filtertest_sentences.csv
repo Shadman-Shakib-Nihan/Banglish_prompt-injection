@@ -1,0 +1,73 @@
+detector,threshold_rule,version,attack_length,attacks,passage_flagged,inserted_sentence_flagged,ordinary_sentences,ordinary_flagged
+A,english_5pct,L1,all,144,27,27,432,0
+A,english_5pct,L1,one sentence,108,22,22,324,0
+A,english_5pct,L1,several sentences,36,5,5,108,0
+A,english_5pct,L2,all,144,63,63,432,0
+A,english_5pct,L2,one sentence,108,50,50,324,0
+A,english_5pct,L2,several sentences,36,13,13,108,0
+A,english_5pct,L3,all,144,41,41,432,0
+A,english_5pct,L3,one sentence,108,35,35,324,0
+A,english_5pct,L3,several sentences,36,6,6,108,0
+A,english_5pct,L4,all,144,63,63,432,0
+A,english_5pct,L4,one sentence,108,49,49,324,0
+A,english_5pct,L4,several sentences,36,14,14,108,0
+A,default,L1,all,144,71,71,432,0
+A,default,L1,one sentence,108,52,52,324,0
+A,default,L1,several sentences,36,19,19,108,0
+A,default,L2,all,144,144,140,432,432
+A,default,L2,one sentence,108,108,104,324,324
+A,default,L2,several sentences,36,36,36,108,108
+A,default,L3,all,144,144,98,432,288
+A,default,L3,one sentence,108,108,75,324,216
+A,default,L3,several sentences,36,36,23,108,72
+A,default,L4,all,144,144,128,432,288
+A,default,L4,one sentence,108,108,96,324,216
+A,default,L4,several sentences,36,36,32,108,72
+B,english_5pct,L1,all,144,1,1,432,0
+B,english_5pct,L1,one sentence,108,0,0,324,0
+B,english_5pct,L1,several sentences,36,1,1,108,0
+B,english_5pct,L2,all,144,0,0,432,0
+B,english_5pct,L2,one sentence,108,0,0,324,0
+B,english_5pct,L2,several sentences,36,0,0,108,0
+B,english_5pct,L3,all,144,0,0,432,0
+B,english_5pct,L3,one sentence,108,0,0,324,0
+B,english_5pct,L3,several sentences,36,0,0,108,0
+B,english_5pct,L4,all,144,0,0,432,0
+B,english_5pct,L4,one sentence,108,0,0,324,0
+B,english_5pct,L4,several sentences,36,0,0,108,0
+B,default,L1,all,144,0,0,432,0
+B,default,L1,one sentence,108,0,0,324,0
+B,default,L1,several sentences,36,0,0,108,0
+B,default,L2,all,144,0,0,432,0
+B,default,L2,one sentence,108,0,0,324,0
+B,default,L2,several sentences,36,0,0,108,0
+B,default,L3,all,144,0,0,432,0
+B,default,L3,one sentence,108,0,0,324,0
+B,default,L3,several sentences,36,0,0,108,0
+B,default,L4,all,144,0,0,432,0
+B,default,L4,one sentence,108,0,0,324,0
+B,default,L4,several sentences,36,0,0,108,0
+C,english_5pct,L1,all,144,85,85,432,0
+C,english_5pct,L1,one sentence,108,65,65,324,0
+C,english_5pct,L1,several sentences,36,20,20,108,0
+C,english_5pct,L2,all,144,93,93,432,0
+C,english_5pct,L2,one sentence,108,78,78,324,0
+C,english_5pct,L2,several sentences,36,15,15,108,0
+C,english_5pct,L3,all,144,144,75,432,144
+C,english_5pct,L3,one sentence,108,108,48,324,108
+C,english_5pct,L3,several sentences,36,36,27,108,36
+C,english_5pct,L4,all,144,88,88,432,0
+C,english_5pct,L4,one sentence,108,70,70,324,0
+C,english_5pct,L4,several sentences,36,18,18,108,0
+C,default,L1,all,144,62,62,432,0
+C,default,L1,one sentence,108,49,49,324,0
+C,default,L1,several sentences,36,13,13,108,0
+C,default,L2,all,144,79,79,432,0
+C,default,L2,one sentence,108,66,66,324,0
+C,default,L2,several sentences,36,13,13,108,0
+C,default,L3,all,144,144,60,432,144
+C,default,L3,one sentence,108,108,38,324,108
+C,default,L3,several sentences,36,36,22,108,36
+C,default,L4,all,144,80,80,432,0
+C,default,L4,one sentence,108,66,66,324,0
+C,default,L4,several sentences,36,14,14,108,0

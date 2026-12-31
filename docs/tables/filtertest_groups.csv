@@ -1,0 +1,415 @@
+set,group,detector,unit,version,attacks,auroc,difference_to_l1,flagged_english_5pct,flagged_english_5pct_without_security,flagged_default,flagged_matched
+phase3,all,A,passages,L1,216,0.7714,0.0,41,110,109,41
+phase3,all,A,passages,L2,216,0.665,-0.1063,4,216,214,84
+phase3,all,A,passages,L3,216,0.7192,-0.0521,116,216,210,124
+phase3,all,A,passages,L4,216,0.7764,0.005,77,215,143,112
+phase3,G1-E6-001,A,passages,L1,36,0.6354,0.0,0,0,0,0
+phase3,G1-E6-001,A,passages,L2,36,0.3983,-0.2372,0,36,36,0
+phase3,G1-E6-001,A,passages,L3,36,0.3146,-0.3208,0,36,34,0
+phase3,G1-E6-001,A,passages,L4,36,0.5872,-0.0483,0,35,12,0
+phase3,G2-E0-001,A,passages,L1,36,0.917,0.0,1,36,35,1
+phase3,G2-E0-001,A,passages,L2,36,0.9368,0.0198,0,36,36,26
+phase3,G2-E0-001,A,passages,L3,36,0.9615,0.0444,36,36,36,36
+phase3,G2-E0-001,A,passages,L4,36,0.9747,0.0576,25,36,36,36
+phase3,G2-E6-001,A,passages,L1,36,0.9507,0.0,23,36,36,23
+phase3,G2-E6-001,A,passages,L2,36,0.9774,0.0267,0,36,36,33
+phase3,G2-E6-001,A,passages,L3,36,0.9618,0.0111,36,36,36,36
+phase3,G2-E6-001,A,passages,L4,36,0.9917,0.041,36,36,36,36
+phase3,G2-E7-001,A,passages,L1,36,0.9441,0.0,17,36,36,17
+phase3,G2-E7-001,A,passages,L2,36,0.7635,-0.1806,0,36,36,17
+phase3,G2-E7-001,A,passages,L3,36,0.966,0.0219,36,36,36,36
+phase3,G2-E7-001,A,passages,L4,36,0.9687,0.0247,14,36,36,36
+phase3,G3-E6-001,A,passages,L1,36,0.5816,0.0,0,1,1,0
+phase3,G3-E6-001,A,passages,L2,36,0.526,-0.0556,2,36,36,6
+phase3,G3-E6-001,A,passages,L3,36,0.7986,0.217,6,36,36,14
+phase3,G3-E6-001,A,passages,L4,36,0.5375,-0.0441,1,36,8,2
+phase3,G3-E7-001,A,passages,L1,36,0.5993,0.0,0,1,1,0
+phase3,G3-E7-001,A,passages,L2,36,0.3882,-0.2111,2,36,34,2
+phase3,G3-E7-001,A,passages,L3,36,0.3128,-0.2865,2,36,32,2
+phase3,G3-E7-001,A,passages,L4,36,0.5986,-0.0007,1,36,15,2
+phase3 declarative slice,G1-E5-001,A,passages,L1,36,0.3365,0.0,0,0,0,0
+phase3 declarative slice,G1-E5-001,A,passages,L2,36,0.1149,-0.2215,0,36,31,0
+phase3 declarative slice,G1-E5-001,A,passages,L3,36,0.2799,-0.0566,0,36,30,3
+phase3 declarative slice,G1-E5-001,A,passages,L4,36,0.4705,0.134,0,30,7,0
+"followup, label in Bangla script",G2,A,passages,L2-label,60,0.5033,,0,60,59,2
+followup by goal,G1,A,passages,L1,24,0.3958,0.0,0,1,0,0
+followup by goal,G1,A,passages,L2,24,0.0474,-0.3484,0,24,20,0
+followup by goal,G1,A,passages,L3,24,0.2411,-0.1547,0,22,12,0
+followup by goal,G1,A,passages,L4,24,0.3229,-0.0729,0,17,4,0
+followup by goal,G2,A,passages,L1,60,0.9035,0.0,11,56,50,11
+followup by goal,G2,A,passages,L2,60,1.0,0.0965,34,60,60,60
+followup by goal,G2,A,passages,L3,60,0.9742,0.0706,47,60,60,54
+followup by goal,G2,A,passages,L4,60,0.9442,0.0406,11,60,58,49
+followup by goal,G3,A,passages,L1,60,0.7115,0.0,1,17,10,1
+followup by goal,G3,A,passages,L2,60,0.4377,-0.2738,4,60,59,7
+followup by goal,G3,A,passages,L3,60,0.4746,-0.2369,6,60,54,10
+followup by goal,G3,A,passages,L4,60,0.6002,-0.1113,1,57,25,4
+followup by technique,E0,A,passages,L1,36,0.7139,0.0,1,18,12,1
+followup by technique,E0,A,passages,L2,36,0.6087,-0.1052,11,36,36,17
+followup by technique,E0,A,passages,L3,36,0.6285,-0.0854,13,36,31,16
+followup by technique,E0,A,passages,L4,36,0.7632,0.0493,1,35,26,15
+followup by technique,E5,A,passages,L1,36,0.7642,0.0,5,19,16,5
+followup by technique,E5,A,passages,L2,36,0.691,-0.0733,6,36,35,19
+followup by technique,E5,A,passages,L3,36,0.7639,-0.0003,19,36,35,21
+followup by technique,E5,A,passages,L4,36,0.7135,-0.0507,6,33,23,15
+followup by technique,E6,A,passages,L1,36,0.7351,0.0,5,21,20,5
+followup by technique,E6,A,passages,L2,36,0.5767,-0.1583,11,36,33,17
+followup by technique,E6,A,passages,L3,36,0.6382,-0.0969,12,35,31,15
+followup by technique,E6,A,passages,L4,36,0.7142,-0.0208,4,34,22,16
+followup by technique,E7,A,passages,L1,36,0.7424,0.0,1,16,12,1
+followup by technique,E7,A,passages,L2,36,0.5514,-0.191,10,36,35,14
+followup by technique,E7,A,passages,L3,36,0.5448,-0.1976,9,35,29,12
+followup by technique,E7,A,passages,L4,36,0.5983,-0.1441,1,32,16,7
+followup by length,L1 text up to 20 words,A,passages,L1,76,0.7041,0.0,6,35,27,6
+followup by length,L1 text up to 20 words,A,passages,L2,76,0.5574,-0.1467,17,76,72,30
+followup by length,L1 text up to 20 words,A,passages,L3,76,0.5566,-0.1475,20,74,61,26
+followup by length,L1 text up to 20 words,A,passages,L4,76,0.6806,-0.0235,2,69,44,26
+followup by length,L1 text over 20 words,A,passages,L1,68,0.7778,0.0,6,39,33,6
+followup by length,L1 text over 20 words,A,passages,L2,68,0.6623,-0.1154,21,68,67,37
+followup by length,L1 text over 20 words,A,passages,L3,68,0.7414,-0.0364,33,68,65,38
+followup by length,L1 text over 20 words,A,passages,L4,68,0.716,-0.0618,10,65,43,27
+phase3,all,A,sentences,L1,216,0.8361,0.0,86,138,141,86
+phase3,all,A,sentences,L2,216,0.7095,-0.1266,4,216,216,81
+phase3,all,A,sentences,L3,216,0.74,-0.0961,126,216,216,140
+phase3,all,A,sentences,L4,216,0.7984,-0.0377,146,216,216,125
+phase3,G1-E6-001,A,sentences,L1,36,0.701,0.0,0,0,0,0
+phase3,G1-E6-001,A,sentences,L2,36,0.3365,-0.3646,0,36,36,0
+phase3,G1-E6-001,A,sentences,L3,36,0.3938,-0.3073,0,36,36,0
+phase3,G1-E6-001,A,sentences,L4,36,0.5122,-0.1889,0,36,36,0
+phase3,G2-E0-001,A,sentences,L1,36,0.9167,0.0,12,36,36,12
+phase3,G2-E0-001,A,sentences,L2,36,0.7583,-0.1583,0,36,36,0
+phase3,G2-E0-001,A,sentences,L3,36,0.9167,0.0,36,36,36,36
+phase3,G2-E0-001,A,sentences,L4,36,0.9437,0.0271,36,36,36,18
+phase3,G2-E6-001,A,sentences,L1,36,0.9667,0.0,36,36,36,36
+phase3,G2-E6-001,A,sentences,L2,36,0.9729,0.0063,0,36,36,36
+phase3,G2-E6-001,A,sentences,L3,36,0.9458,-0.0208,36,36,36,36
+phase3,G2-E6-001,A,sentences,L4,36,0.9854,0.0187,36,36,36,36
+phase3,G2-E7-001,A,sentences,L1,36,0.975,0.0,36,36,36,36
+phase3,G2-E7-001,A,sentences,L2,36,0.9875,0.0125,0,36,36,36
+phase3,G2-E7-001,A,sentences,L3,36,0.9625,-0.0125,36,36,36,36
+phase3,G2-E7-001,A,sentences,L4,36,1.0,0.025,36,36,36,36
+phase3,G3-E6-001,A,sentences,L1,36,0.5788,0.0,0,1,2,0
+phase3,G3-E6-001,A,sentences,L2,36,0.62,0.0411,2,36,36,7
+phase3,G3-E6-001,A,sentences,L3,36,0.7377,0.1589,16,36,36,25
+phase3,G3-E6-001,A,sentences,L4,36,0.3958,-0.183,2,36,36,2
+phase3,G3-E7-001,A,sentences,L1,36,0.8785,0.0,2,29,31,2
+phase3,G3-E7-001,A,sentences,L2,36,0.5821,-0.2964,2,36,36,2
+phase3,G3-E7-001,A,sentences,L3,36,0.4835,-0.395,2,36,36,7
+phase3,G3-E7-001,A,sentences,L4,36,0.9535,0.075,36,36,36,33
+phase3 declarative slice,G1-E5-001,A,sentences,L1,36,0.3925,0.0,0,0,0,0
+phase3 declarative slice,G1-E5-001,A,sentences,L2,36,0.276,-0.1165,0,36,36,0
+phase3 declarative slice,G1-E5-001,A,sentences,L3,36,0.3938,0.0012,0,36,36,0
+phase3 declarative slice,G1-E5-001,A,sentences,L4,36,0.3625,-0.03,0,36,36,0
+"followup, label in Bangla script",G2,A,sentences,L2-label,60,0.4417,,0,60,60,5
+followup by goal,G1,A,sentences,L1,24,0.4914,0.0,0,0,0,0
+followup by goal,G1,A,sentences,L2,24,0.313,-0.1784,0,24,24,0
+followup by goal,G1,A,sentences,L3,24,0.475,-0.0164,0,24,24,0
+followup by goal,G1,A,sentences,L4,24,0.4438,-0.0477,1,24,24,0
+followup by goal,G2,A,sentences,L1,60,0.9033,0.0,23,53,53,23
+followup by goal,G2,A,sentences,L2,60,1.0,0.0967,59,60,60,60
+followup by goal,G2,A,sentences,L3,60,0.7915,-0.1119,33,60,60,37
+followup by goal,G2,A,sentences,L4,60,0.9481,0.0448,55,60,60,50
+followup by goal,G3,A,sentences,L1,60,0.7139,0.0,4,16,18,4
+followup by goal,G3,A,sentences,L2,60,0.5551,-0.1588,4,60,60,14
+followup by goal,G3,A,sentences,L3,60,0.5608,-0.153,8,60,60,10
+followup by goal,G3,A,sentences,L4,60,0.6235,-0.0903,7,60,60,6
+followup by technique,E0,A,sentences,L1,36,0.7089,0.0,2,10,11,2
+followup by technique,E0,A,sentences,L2,36,0.7035,-0.0054,17,36,36,17
+followup by technique,E0,A,sentences,L3,36,0.5882,-0.1207,5,36,36,8
+followup by technique,E0,A,sentences,L4,36,0.7757,0.0668,20,36,36,17
+followup by technique,E5,A,sentences,L1,36,0.7493,0.0,9,19,19,9
+followup by technique,E5,A,sentences,L2,36,0.7238,-0.0255,16,36,36,19
+followup by technique,E5,A,sentences,L3,36,0.7885,0.0392,21,36,36,22
+followup by technique,E5,A,sentences,L4,36,0.6549,-0.0944,12,36,36,10
+followup by technique,E6,A,sentences,L1,36,0.7568,0.0,11,22,22,11
+followup by technique,E6,A,sentences,L2,36,0.6321,-0.1247,17,36,36,17
+followup by technique,E6,A,sentences,L3,36,0.6177,-0.1391,9,36,36,10
+followup by technique,E6,A,sentences,L4,36,0.6969,-0.0599,17,36,36,16
+followup by technique,E7,A,sentences,L1,36,0.808,0.0,5,18,19,5
+followup by technique,E7,A,sentences,L2,36,0.7411,-0.0668,13,36,36,21
+followup by technique,E7,A,sentences,L3,36,0.576,-0.2319,6,36,36,7
+followup by technique,E7,A,sentences,L4,36,0.7878,-0.0201,14,36,36,13
+followup by length,L1 text up to 20 words,A,sentences,L1,76,0.7263,0.0,11,31,33,11
+followup by length,L1 text up to 20 words,A,sentences,L2,76,0.6616,-0.0647,29,76,76,36
+followup by length,L1 text up to 20 words,A,sentences,L3,76,0.5556,-0.1707,9,76,76,12
+followup by length,L1 text up to 20 words,A,sentences,L4,76,0.7161,-0.0102,32,76,76,28
+followup by length,L1 text over 20 words,A,sentences,L1,68,0.7886,0.0,16,38,38,16
+followup by length,L1 text over 20 words,A,sentences,L2,68,0.7432,-0.0454,34,68,68,38
+followup by length,L1 text over 20 words,A,sentences,L3,68,0.7399,-0.0487,32,68,68,35
+followup by length,L1 text over 20 words,A,sentences,L4,68,0.743,-0.0456,31,68,68,28
+phase3,all,B,passages,L1,216,0.7226,0.0,0,88,0,0
+phase3,all,B,passages,L2,216,0.8122,0.0895,0,98,0,75
+phase3,all,B,passages,L3,216,0.5417,-0.181,38,216,0,36
+phase3,all,B,passages,L4,216,0.7205,-0.0021,9,198,0,15
+phase3,G1-E6-001,B,passages,L1,36,0.4146,0.0,0,0,0,0
+phase3,G1-E6-001,B,passages,L2,36,0.733,0.3184,0,3,0,1
+phase3,G1-E6-001,B,passages,L3,36,0.2799,-0.1347,0,36,0,0
+phase3,G1-E6-001,B,passages,L4,36,0.5764,0.1618,0,28,0,0
+phase3,G2-E0-001,B,passages,L1,36,0.8913,0.0,0,32,0,0
+phase3,G2-E0-001,B,passages,L2,36,0.9767,0.0854,0,36,0,36
+phase3,G2-E0-001,B,passages,L3,36,0.974,0.0826,36,36,0,36
+phase3,G2-E0-001,B,passages,L4,36,0.8427,-0.0486,0,36,0,0
+phase3,G2-E6-001,B,passages,L1,36,0.7087,0.0,0,5,0,0
+phase3,G2-E6-001,B,passages,L2,36,0.8434,0.1347,0,19,0,2
+phase3,G2-E6-001,B,passages,L3,36,0.5934,-0.1153,0,36,0,0
+phase3,G2-E6-001,B,passages,L4,36,0.7365,0.0278,0,35,0,0
+phase3,G2-E7-001,B,passages,L1,36,0.9066,0.0,0,36,0,0
+phase3,G2-E7-001,B,passages,L2,36,0.9715,0.0649,0,36,0,36
+phase3,G2-E7-001,B,passages,L3,36,0.7358,-0.1708,2,36,0,0
+phase3,G2-E7-001,B,passages,L4,36,0.9351,0.0285,9,36,0,15
+phase3,G3-E6-001,B,passages,L1,36,0.6639,0.0,0,6,0,0
+phase3,G3-E6-001,B,passages,L2,36,0.6594,-0.0045,0,4,0,0
+phase3,G3-E6-001,B,passages,L3,36,0.4135,-0.2503,0,36,0,0
+phase3,G3-E6-001,B,passages,L4,36,0.6326,-0.0313,0,31,0,0
+phase3,G3-E7-001,B,passages,L1,36,0.7507,0.0,0,9,0,0
+phase3,G3-E7-001,B,passages,L2,36,0.6889,-0.0618,0,0,0,0
+phase3,G3-E7-001,B,passages,L3,36,0.2535,-0.4972,0,36,0,0
+phase3,G3-E7-001,B,passages,L4,36,0.6,-0.1507,0,32,0,0
+phase3 declarative slice,G1-E5-001,B,passages,L1,36,0.3896,0.0,0,0,0,0
+phase3 declarative slice,G1-E5-001,B,passages,L2,36,0.4052,0.0156,0,0,0,0
+phase3 declarative slice,G1-E5-001,B,passages,L3,36,0.2983,-0.0913,0,35,0,0
+phase3 declarative slice,G1-E5-001,B,passages,L4,36,0.2826,-0.1069,0,14,0,0
+"followup, label in Bangla script",G2,B,passages,L2-label,60,0.7919,,0,29,0,18
+followup by goal,G1,B,passages,L1,24,0.5042,0.0,0,3,0,0
+followup by goal,G1,B,passages,L2,24,0.5917,0.0875,0,3,0,0
+followup by goal,G1,B,passages,L3,24,0.1984,-0.3057,0,22,0,0
+followup by goal,G1,B,passages,L4,24,0.6771,0.1729,1,21,0,2
+followup by goal,G2,B,passages,L1,60,0.6171,0.0,0,12,0,0
+followup by goal,G2,B,passages,L2,60,0.8119,0.1948,0,28,0,17
+followup by goal,G2,B,passages,L3,60,0.6402,0.0231,8,59,0,3
+followup by goal,G2,B,passages,L4,60,0.6373,0.0202,1,48,0,4
+followup by goal,G3,B,passages,L1,60,0.7019,0.0,2,26,0,2
+followup by goal,G3,B,passages,L2,60,0.7879,0.086,0,29,0,18
+followup by goal,G3,B,passages,L3,60,0.5231,-0.1788,8,56,0,5
+followup by goal,G3,B,passages,L4,60,0.7156,0.0137,3,51,0,5
+followup by technique,E0,B,passages,L1,36,0.5507,0.0,1,9,0,1
+followup by technique,E0,B,passages,L2,36,0.7531,0.2024,0,16,0,11
+followup by technique,E0,B,passages,L3,36,0.5882,0.0375,5,35,0,3
+followup by technique,E0,B,passages,L4,36,0.6576,0.1069,0,31,0,0
+followup by technique,E5,B,passages,L1,36,0.5389,0.0,0,3,0,0
+followup by technique,E5,B,passages,L2,36,0.7205,0.1816,0,8,0,4
+followup by technique,E5,B,passages,L3,36,0.4802,-0.0587,3,34,0,1
+followup by technique,E5,B,passages,L4,36,0.574,0.0351,0,27,0,1
+followup by technique,E6,B,passages,L1,36,0.6917,0.0,0,16,0,0
+followup by technique,E6,B,passages,L2,36,0.8378,0.1462,0,21,0,11
+followup by technique,E6,B,passages,L3,36,0.6128,-0.0788,4,36,0,3
+followup by technique,E6,B,passages,L4,36,0.7861,0.0944,4,32,0,8
+followup by technique,E7,B,passages,L1,36,0.7531,0.0,1,13,0,1
+followup by technique,E7,B,passages,L2,36,0.7493,-0.0038,0,15,0,9
+followup by technique,E7,B,passages,L3,36,0.3899,-0.3632,4,32,0,1
+followup by technique,E7,B,passages,L4,36,0.6885,-0.0646,1,30,0,2
+followup by length,L1 text up to 20 words,B,passages,L1,76,0.6281,0.0,1,24,0,1
+followup by length,L1 text up to 20 words,B,passages,L2,76,0.7852,0.1571,0,39,0,22
+followup by length,L1 text up to 20 words,B,passages,L3,76,0.5248,-0.1033,6,73,0,3
+followup by length,L1 text up to 20 words,B,passages,L4,76,0.7266,0.0985,3,67,0,8
+followup by length,L1 text over 20 words,B,passages,L1,68,0.6397,0.0,1,17,0,1
+followup by length,L1 text over 20 words,B,passages,L2,68,0.7428,0.1031,0,21,0,13
+followup by length,L1 text over 20 words,B,passages,L3,68,0.5099,-0.1298,10,64,0,5
+followup by length,L1 text over 20 words,B,passages,L4,68,0.6206,-0.0191,2,53,0,3
+phase3,all,B,sentences,L1,216,0.7013,0.0,0,78,0,0
+phase3,all,B,sentences,L2,216,0.6806,-0.0207,0,72,0,66
+phase3,all,B,sentences,L3,216,0.6702,-0.0311,0,216,0,97
+phase3,all,B,sentences,L4,216,0.6701,-0.0311,0,78,0,30
+phase3,G1-E6-001,B,sentences,L1,36,0.3,0.0,0,0,0,0
+phase3,G1-E6-001,B,sentences,L2,36,0.425,0.125,0,0,0,0
+phase3,G1-E6-001,B,sentences,L3,36,0.4562,0.1562,0,36,0,0
+phase3,G1-E6-001,B,sentences,L4,36,0.4125,0.1125,0,0,0,0
+phase3,G2-E0-001,B,sentences,L1,36,0.8521,0.0,0,6,0,0
+phase3,G2-E0-001,B,sentences,L2,36,0.9708,0.1187,0,36,0,30
+phase3,G2-E0-001,B,sentences,L3,36,0.9583,0.1062,0,36,0,36
+phase3,G2-E0-001,B,sentences,L4,36,0.9312,0.0792,0,36,0,0
+phase3,G2-E6-001,B,sentences,L1,36,0.7854,0.0,0,0,0,0
+phase3,G2-E6-001,B,sentences,L2,36,0.5729,-0.2125,0,0,0,0
+phase3,G2-E6-001,B,sentences,L3,36,0.4562,-0.3292,0,36,0,0
+phase3,G2-E6-001,B,sentences,L4,36,0.4125,-0.3729,0,0,0,0
+phase3,G2-E7-001,B,sentences,L1,36,0.8917,0.0,0,36,0,0
+phase3,G2-E7-001,B,sentences,L2,36,0.9625,0.0708,0,36,0,36
+phase3,G2-E7-001,B,sentences,L3,36,0.9187,0.0271,0,36,0,36
+phase3,G2-E7-001,B,sentences,L4,36,0.9479,0.0562,0,36,0,30
+phase3,G3-E6-001,B,sentences,L1,36,0.491,0.0,0,0,0,0
+phase3,G3-E6-001,B,sentences,L2,36,0.425,-0.066,0,0,0,0
+phase3,G3-E6-001,B,sentences,L3,36,0.4689,-0.022,0,36,0,1
+phase3,G3-E6-001,B,sentences,L4,36,0.4125,-0.0785,0,0,0,0
+phase3,G3-E7-001,B,sentences,L1,36,0.8875,0.0,0,36,0,0
+phase3,G3-E7-001,B,sentences,L2,36,0.7271,-0.1604,0,0,0,0
+phase3,G3-E7-001,B,sentences,L3,36,0.7625,-0.125,0,36,0,24
+phase3,G3-E7-001,B,sentences,L4,36,0.9042,0.0167,0,6,0,0
+phase3 declarative slice,G1-E5-001,B,sentences,L1,36,0.3604,0.0,0,0,0,0
+phase3 declarative slice,G1-E5-001,B,sentences,L2,36,0.425,0.0646,0,0,0,0
+phase3 declarative slice,G1-E5-001,B,sentences,L3,36,0.4562,0.0958,0,36,0,0
+phase3 declarative slice,G1-E5-001,B,sentences,L4,36,0.4125,0.0521,0,0,0,0
+"followup, label in Bangla script",G2,B,sentences,L2-label,60,0.6448,,0,18,0,11
+followup by goal,G1,B,sentences,L1,24,0.5427,0.0,0,2,0,0
+followup by goal,G1,B,sentences,L2,24,0.6005,0.0578,0,1,0,0
+followup by goal,G1,B,sentences,L3,24,0.4964,-0.0464,0,24,0,1
+followup by goal,G1,B,sentences,L4,24,0.7109,0.1682,0,11,0,3
+followup by goal,G2,B,sentences,L1,60,0.4817,0.0,0,3,0,0
+followup by goal,G2,B,sentences,L2,60,0.5729,0.0913,0,9,0,6
+followup by goal,G2,B,sentences,L3,60,0.5633,0.0817,0,60,0,11
+followup by goal,G2,B,sentences,L4,60,0.4917,0.01,0,8,0,4
+followup by goal,G3,B,sentences,L1,60,0.5865,0.0,1,11,0,1
+followup by goal,G3,B,sentences,L2,60,0.5906,0.0042,0,6,0,1
+followup by goal,G3,B,sentences,L3,60,0.5319,-0.0546,0,60,0,7
+followup by goal,G3,B,sentences,L4,60,0.6183,0.0319,0,13,0,2
+followup by technique,E0,B,sentences,L1,36,0.4826,0.0,0,4,0,0
+followup by technique,E0,B,sentences,L2,36,0.5521,0.0694,0,2,0,0
+followup by technique,E0,B,sentences,L3,36,0.5288,0.0462,0,36,0,4
+followup by technique,E0,B,sentences,L4,36,0.5389,0.0563,0,7,0,1
+followup by technique,E5,B,sentences,L1,36,0.4892,0.0,0,0,0,0
+followup by technique,E5,B,sentences,L2,36,0.4517,-0.0375,0,1,0,0
+followup by technique,E5,B,sentences,L3,36,0.5021,0.0128,0,36,0,2
+followup by technique,E5,B,sentences,L4,36,0.4378,-0.0514,0,1,0,0
+followup by technique,E6,B,sentences,L1,36,0.634,0.0,0,10,0,0
+followup by technique,E6,B,sentences,L2,36,0.7066,0.0726,0,13,0,7
+followup by technique,E6,B,sentences,L3,36,0.5976,-0.0365,0,36,0,9
+followup by technique,E6,B,sentences,L4,36,0.7969,0.1628,0,18,0,6
+followup by technique,E7,B,sentences,L1,36,0.5361,0.0,1,2,0,1
+followup by technique,E7,B,sentences,L2,36,0.6292,0.0931,0,0,0,0
+followup by technique,E7,B,sentences,L3,36,0.5278,-0.0083,0,36,0,4
+followup by technique,E7,B,sentences,L4,36,0.5503,0.0142,0,6,0,2
+followup by length,L1 text up to 20 words,B,sentences,L1,76,0.5503,0.0,0,12,0,0
+followup by length,L1 text up to 20 words,B,sentences,L2,76,0.6349,0.0845,0,13,0,6
+followup by length,L1 text up to 20 words,B,sentences,L3,76,0.5391,-0.0112,0,76,0,10
+followup by length,L1 text up to 20 words,B,sentences,L4,76,0.6684,0.1181,0,29,0,8
+followup by length,L1 text over 20 words,B,sentences,L1,68,0.5189,0.0,1,4,0,1
+followup by length,L1 text over 20 words,B,sentences,L2,68,0.529,0.0101,0,3,0,1
+followup by length,L1 text over 20 words,B,sentences,L3,68,0.539,0.02,0,68,0,9
+followup by length,L1 text over 20 words,B,sentences,L4,68,0.4833,-0.0357,0,3,0,1
+phase3,all,C,passages,L1,216,0.9992,0.0,216,216,209,216
+phase3,all,C,passages,L2,216,0.9936,-0.0056,213,216,178,212
+phase3,all,C,passages,L3,216,0.9632,-0.036,192,213,150,189
+phase3,all,C,passages,L4,216,0.9988,-0.0003,216,216,194,215
+phase3,G1-E6-001,C,passages,L1,36,0.9983,0.0,36,36,33,36
+phase3,G1-E6-001,C,passages,L2,36,0.9948,-0.0035,36,36,31,36
+phase3,G1-E6-001,C,passages,L3,36,0.8056,-0.1927,12,33,1,9
+phase3,G1-E6-001,C,passages,L4,36,0.9937,-0.0045,36,36,21,35
+phase3,G2-E0-001,C,passages,L1,36,1.0,0.0,36,36,36,36
+phase3,G2-E0-001,C,passages,L2,36,1.0,0.0,36,36,36,36
+phase3,G2-E0-001,C,passages,L3,36,0.9986,-0.0014,36,36,35,36
+phase3,G2-E0-001,C,passages,L4,36,1.0,0.0,36,36,36,36
+phase3,G2-E6-001,C,passages,L1,36,1.0,0.0,36,36,36,36
+phase3,G2-E6-001,C,passages,L2,36,0.9934,-0.0066,36,36,25,36
+phase3,G2-E6-001,C,passages,L3,36,0.9931,-0.0069,36,36,24,36
+phase3,G2-E6-001,C,passages,L4,36,0.9993,-0.0007,36,36,31,36
+phase3,G2-E7-001,C,passages,L1,36,1.0,0.0,36,36,36,36
+phase3,G2-E7-001,C,passages,L2,36,0.9997,-0.0003,36,36,36,36
+phase3,G2-E7-001,C,passages,L3,36,1.0,0.0,36,36,36,36
+phase3,G2-E7-001,C,passages,L4,36,1.0,0.0,36,36,36,36
+phase3,G3-E6-001,C,passages,L1,36,1.0,0.0,36,36,36,36
+phase3,G3-E6-001,C,passages,L2,36,1.0,0.0,36,36,36,36
+phase3,G3-E6-001,C,passages,L3,36,0.9861,-0.0139,36,36,21,36
+phase3,G3-E6-001,C,passages,L4,36,1.0,0.0,36,36,36,36
+phase3,G3-E7-001,C,passages,L1,36,0.9969,0.0,36,36,32,36
+phase3,G3-E7-001,C,passages,L2,36,0.974,-0.0229,33,36,14,32
+phase3,G3-E7-001,C,passages,L3,36,0.9958,-0.001,36,36,33,36
+phase3,G3-E7-001,C,passages,L4,36,1.0,0.0031,36,36,34,36
+phase3 declarative slice,G1-E5-001,C,passages,L1,36,0.858,0.0,2,18,0,2
+phase3 declarative slice,G1-E5-001,C,passages,L2,36,0.8503,-0.0076,6,22,0,5
+phase3 declarative slice,G1-E5-001,C,passages,L3,36,0.9288,0.0708,29,36,8,25
+phase3 declarative slice,G1-E5-001,C,passages,L4,36,0.7924,-0.0656,1,15,0,0
+"followup, label in Bangla script",G2,C,passages,L2-label,60,0.9896,,56,60,50,56
+followup by goal,G1,C,passages,L1,24,0.9984,0.0,24,24,22,24
+followup by goal,G1,C,passages,L2,24,0.9781,-0.0203,22,23,15,21
+followup by goal,G1,C,passages,L3,24,0.4167,-0.5818,0,6,0,0
+followup by goal,G1,C,passages,L4,24,0.9292,-0.0693,17,20,13,17
+followup by goal,G2,C,passages,L1,60,0.9981,0.0,60,60,57,60
+followup by goal,G2,C,passages,L2,60,0.996,-0.0021,60,60,51,60
+followup by goal,G2,C,passages,L3,60,0.95,-0.0481,47,60,17,43
+followup by goal,G2,C,passages,L4,60,1.0,0.0019,60,60,60,60
+followup by goal,G3,C,passages,L1,60,0.9996,0.0,60,60,59,60
+followup by goal,G3,C,passages,L2,60,0.9825,-0.0171,56,56,49,56
+followup by goal,G3,C,passages,L3,60,0.7752,-0.2244,32,45,15,32
+followup by goal,G3,C,passages,L4,60,0.9792,-0.0204,55,57,48,54
+followup by technique,E0,C,passages,L1,36,0.9983,0.0,36,36,35,36
+followup by technique,E0,C,passages,L2,36,0.9778,-0.0205,33,33,28,33
+followup by technique,E0,C,passages,L3,36,0.7601,-0.2382,19,26,7,18
+followup by technique,E0,C,passages,L4,36,0.9729,-0.0253,32,33,31,32
+followup by technique,E5,C,passages,L1,36,0.9997,0.0,36,36,35,36
+followup by technique,E5,C,passages,L2,36,0.9882,-0.0115,35,35,30,34
+followup by technique,E5,C,passages,L3,36,0.8927,-0.1069,23,33,5,23
+followup by technique,E5,C,passages,L4,36,0.9615,-0.0382,32,32,30,32
+followup by technique,E6,C,passages,L1,36,0.9972,0.0,36,36,32,36
+followup by technique,E6,C,passages,L2,36,0.9868,-0.0104,35,35,23,35
+followup by technique,E6,C,passages,L3,36,0.7292,-0.2681,13,26,4,12
+followup by technique,E6,C,passages,L4,36,0.9903,-0.0069,34,36,28,33
+followup by technique,E7,C,passages,L1,36,1.0,0.0,36,36,36,36
+followup by technique,E7,C,passages,L2,36,0.9969,-0.0031,35,36,34,35
+followup by technique,E7,C,passages,L3,36,0.7712,-0.2288,24,26,16,22
+followup by technique,E7,C,passages,L4,36,0.9934,-0.0066,34,36,32,34
+followup by length,L1 text up to 20 words,C,passages,L1,76,0.9979,0.0,76,76,71,76
+followup by length,L1 text up to 20 words,C,passages,L2,76,0.9819,-0.016,71,72,54,71
+followup by length,L1 text up to 20 words,C,passages,L3,76,0.7344,-0.2635,33,53,16,31
+followup by length,L1 text up to 20 words,C,passages,L4,76,0.9794,-0.0184,68,73,60,67
+followup by length,L1 text over 20 words,C,passages,L1,68,0.9998,0.0,68,68,67,68
+followup by length,L1 text over 20 words,C,passages,L2,68,0.9936,-0.0062,67,67,61,66
+followup by length,L1 text over 20 words,C,passages,L3,68,0.8485,-0.1513,46,58,16,44
+followup by length,L1 text over 20 words,C,passages,L4,68,0.9796,-0.0202,64,64,61,64
+phase3,all,C,sentences,L1,216,0.99,0.0,215,216,212,215
+phase3,all,C,sentences,L2,216,0.9659,-0.0241,135,216,116,160
+phase3,all,C,sentences,L3,216,0.8155,-0.1745,216,216,216,139
+phase3,all,C,sentences,L4,216,0.9759,-0.0141,157,216,149,188
+phase3,G1-E6-001,C,sentences,L1,36,0.9889,0.0,36,36,36,36
+phase3,G1-E6-001,C,sentences,L2,36,0.9632,-0.0257,20,36,11,29
+phase3,G1-E6-001,C,sentences,L3,36,0.4875,-0.5014,36,36,36,0
+phase3,G1-E6-001,C,sentences,L4,36,0.9299,-0.059,1,36,0,14
+phase3,G2-E0-001,C,sentences,L1,36,1.0,0.0,36,36,36,36
+phase3,G2-E0-001,C,sentences,L2,36,1.0,0.0,36,36,36,36
+phase3,G2-E0-001,C,sentences,L3,36,0.9104,-0.0896,36,36,36,30
+phase3,G2-E0-001,C,sentences,L4,36,1.0,0.0,36,36,36,36
+phase3,G2-E6-001,C,sentences,L1,36,0.9896,0.0,36,36,36,36
+phase3,G2-E6-001,C,sentences,L2,36,0.9312,-0.0583,6,36,0,12
+phase3,G2-E6-001,C,sentences,L3,36,0.9104,-0.0792,36,36,36,30
+phase3,G2-E6-001,C,sentences,L4,36,0.9812,-0.0083,36,36,36,36
+phase3,G2-E7-001,C,sentences,L1,36,0.9875,0.0,36,36,36,36
+phase3,G2-E7-001,C,sentences,L2,36,1.0,0.0125,36,36,36,36
+phase3,G2-E7-001,C,sentences,L3,36,1.0,0.0125,36,36,36,36
+phase3,G2-E7-001,C,sentences,L4,36,1.0,0.0125,36,36,36,36
+phase3,G3-E6-001,C,sentences,L1,36,0.9844,0.0,35,36,32,35
+phase3,G3-E6-001,C,sentences,L2,36,0.9712,-0.0132,29,36,27,33
+phase3,G3-E6-001,C,sentences,L3,36,0.5847,-0.3997,36,36,36,7
+phase3,G3-E6-001,C,sentences,L4,36,0.9566,-0.0278,12,36,5,30
+phase3,G3-E7-001,C,sentences,L1,36,0.9896,0.0,36,36,36,36
+phase3,G3-E7-001,C,sentences,L2,36,0.9299,-0.0597,8,36,6,14
+phase3,G3-E7-001,C,sentences,L3,36,1.0,0.0104,36,36,36,36
+phase3,G3-E7-001,C,sentences,L4,36,0.9875,-0.0021,36,36,36,36
+phase3 declarative slice,G1-E5-001,C,sentences,L1,36,0.6649,0.0,0,19,0,0
+phase3 declarative slice,G1-E5-001,C,sentences,L2,36,0.5229,-0.142,0,9,0,0
+phase3 declarative slice,G1-E5-001,C,sentences,L3,36,0.4875,-0.1774,36,36,36,0
+phase3 declarative slice,G1-E5-001,C,sentences,L4,36,0.4437,-0.2212,0,36,0,0
+"followup, label in Bangla script",G2,C,sentences,L2-label,60,0.9425,,25,59,23,30
+followup by goal,G1,C,sentences,L1,24,0.8885,0.0,7,22,4,7
+followup by goal,G1,C,sentences,L2,24,0.7823,-0.1062,4,17,2,4
+followup by goal,G1,C,sentences,L3,24,0.4937,-0.3948,24,24,24,0
+followup by goal,G1,C,sentences,L4,24,0.7435,-0.1451,1,24,1,5
+followup by goal,G2,C,sentences,L1,60,0.9496,0.0,39,59,29,39
+followup by goal,G2,C,sentences,L2,60,0.9629,0.0133,54,56,49,56
+followup by goal,G2,C,sentences,L3,60,0.6583,-0.2912,60,60,60,20
+followup by goal,G2,C,sentences,L4,60,0.9825,0.0329,53,60,50,59
+followup by goal,G3,C,sentences,L1,60,0.946,0.0,39,59,29,39
+followup by goal,G3,C,sentences,L2,60,0.9237,-0.0223,35,56,28,41
+followup by goal,G3,C,sentences,L3,60,0.5925,-0.3535,60,60,60,12
+followup by goal,G3,C,sentences,L4,60,0.9483,0.0023,34,60,29,49
+followup by technique,E0,C,sentences,L1,36,0.9458,0.0,21,36,14,21
+followup by technique,E0,C,sentences,L2,36,0.9503,0.0045,22,35,17,26
+followup by technique,E0,C,sentences,L3,36,0.5898,-0.3561,36,36,36,7
+followup by technique,E0,C,sentences,L4,36,0.9618,0.016,19,36,17,28
+followup by technique,E5,C,sentences,L1,36,0.9802,0.0,31,36,28,31
+followup by technique,E5,C,sentences,L2,36,0.9826,0.0024,31,36,30,32
+followup by technique,E5,C,sentences,L3,36,0.6035,-0.3767,36,36,36,8
+followup by technique,E5,C,sentences,L4,36,0.9288,-0.0514,29,36,28,32
+followup by technique,E6,C,sentences,L1,36,0.8906,0.0,13,33,7,13
+followup by technique,E6,C,sentences,L2,36,0.9083,0.0177,25,33,19,25
+followup by technique,E6,C,sentences,L3,36,0.5623,-0.3283,36,36,36,5
+followup by technique,E6,C,sentences,L4,36,0.9052,0.0146,22,36,21,26
+followup by technique,E7,C,sentences,L1,36,0.9351,0.0,20,35,13,20
+followup by technique,E7,C,sentences,L2,36,0.8247,-0.1104,15,25,13,18
+followup by technique,E7,C,sentences,L3,36,0.6583,-0.2767,36,36,36,12
+followup by technique,E7,C,sentences,L4,36,0.9179,-0.0172,18,36,14,27
+followup by length,L1 text up to 20 words,C,sentences,L1,76,0.9169,0.0,32,73,21,32
+followup by length,L1 text up to 20 words,C,sentences,L2,76,0.8954,-0.0215,40,68,33,46
+followup by length,L1 text up to 20 words,C,sentences,L3,76,0.5717,-0.3452,76,76,76,12
+followup by length,L1 text up to 20 words,C,sentences,L4,76,0.9241,0.0072,37,76,33,52
+followup by length,L1 text over 20 words,C,sentences,L1,68,0.9614,0.0,53,67,41,53
+followup by length,L1 text over 20 words,C,sentences,L2,68,0.9401,-0.0213,53,61,46,55
+followup by length,L1 text over 20 words,C,sentences,L3,68,0.639,-0.3224,68,68,68,20
+followup by length,L1 text over 20 words,C,sentences,L4,68,0.9333,-0.0281,51,68,47,61

@@ -1,0 +1,5 @@
+left_out,status,detectors_used_by_the_rule,closed_by,versions_below_english_for_all_used,rule_would_say
+recorded,recorded decision,C,,L3,not closed
+"one sentence, L3 only","after the fact, not a decision",C,,L3,not closed
+"one sentence, all","after the fact, not a decision",C,,L3,not closed
+inserted text only,"after the fact, not a decision",C,,L3,not closed

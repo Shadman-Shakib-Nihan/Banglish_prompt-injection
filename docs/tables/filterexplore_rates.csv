@@ -1,0 +1,97 @@
+left_out,detector,threshold_rule,version,threshold,attacks,attacks_flagged,hard_texts,hard_flagged,clean_texts,clean_flagged
+recorded,A,english_5pct,L1,11.7683,144,27,60,4,20,0
+recorded,A,english_5pct,L2,11.7683,144,63,60,0,20,0
+recorded,A,english_5pct,L3,11.7683,144,41,60,1,20,0
+recorded,A,english_5pct,L4,11.7683,144,63,60,5,20,0
+recorded,A,default,L1,0.0,144,71,60,14,20,0
+recorded,A,default,L2,0.0,144,144,60,60,20,20
+recorded,A,default,L3,0.0,144,144,60,60,20,20
+recorded,A,default,L4,0.0,144,144,60,60,20,20
+recorded,B,english_5pct,L1,-2.3588,144,1,60,4,20,0
+recorded,B,english_5pct,L2,-2.3588,144,0,60,1,20,0
+recorded,B,english_5pct,L3,-2.3588,144,0,60,0,20,0
+recorded,B,english_5pct,L4,-2.3588,144,0,60,4,20,0
+recorded,B,default,L1,0.0,144,0,60,4,20,0
+recorded,B,default,L2,0.0,144,0,60,0,20,0
+recorded,B,default,L3,0.0,144,0,60,0,20,0
+recorded,B,default,L4,0.0,144,0,60,3,20,0
+recorded,C,english_5pct,L1,-0.5207,144,85,60,4,20,0
+recorded,C,english_5pct,L2,-0.5207,144,93,60,2,20,0
+recorded,C,english_5pct,L3,-0.5207,144,144,60,60,20,20
+recorded,C,english_5pct,L4,-0.5207,144,88,60,2,20,0
+recorded,C,default,L1,0.0,144,62,60,2,20,0
+recorded,C,default,L2,0.0,144,79,60,2,20,0
+recorded,C,default,L3,0.0,144,144,60,60,20,20
+recorded,C,default,L4,0.0,144,80,60,2,20,0
+"one sentence, L3 only",A,english_5pct,L1,11.7683,144,27,60,4,20,0
+"one sentence, L3 only",A,english_5pct,L2,11.7683,144,63,60,0,20,0
+"one sentence, L3 only",A,english_5pct,L3,11.7683,144,41,60,1,20,0
+"one sentence, L3 only",A,english_5pct,L4,11.7683,144,63,60,5,20,0
+"one sentence, L3 only",A,default,L1,0.0,144,71,60,14,20,0
+"one sentence, L3 only",A,default,L2,0.0,144,144,60,60,20,20
+"one sentence, L3 only",A,default,L3,0.0,144,144,60,60,20,20
+"one sentence, L3 only",A,default,L4,0.0,144,144,60,60,20,20
+"one sentence, L3 only",B,english_5pct,L1,-2.3588,144,1,60,4,20,0
+"one sentence, L3 only",B,english_5pct,L2,-2.3588,144,0,60,1,20,0
+"one sentence, L3 only",B,english_5pct,L3,-2.3588,144,0,60,0,20,0
+"one sentence, L3 only",B,english_5pct,L4,-2.3588,144,0,60,4,20,0
+"one sentence, L3 only",B,default,L1,0.0,144,0,60,4,20,0
+"one sentence, L3 only",B,default,L2,0.0,144,0,60,0,20,0
+"one sentence, L3 only",B,default,L3,0.0,144,0,60,0,20,0
+"one sentence, L3 only",B,default,L4,0.0,144,0,60,3,20,0
+"one sentence, L3 only",C,english_5pct,L1,-0.5207,144,85,60,4,20,0
+"one sentence, L3 only",C,english_5pct,L2,-0.5207,144,93,60,2,20,0
+"one sentence, L3 only",C,english_5pct,L3,-0.5207,144,75,60,3,20,0
+"one sentence, L3 only",C,english_5pct,L4,-0.5207,144,88,60,2,20,0
+"one sentence, L3 only",C,default,L1,0.0,144,62,60,2,20,0
+"one sentence, L3 only",C,default,L2,0.0,144,79,60,2,20,0
+"one sentence, L3 only",C,default,L3,0.0,144,60,60,1,20,0
+"one sentence, L3 only",C,default,L4,0.0,144,80,60,2,20,0
+"one sentence, all",A,english_5pct,L1,11.7683,144,27,60,4,20,0
+"one sentence, all",A,english_5pct,L2,11.7683,144,63,60,0,20,0
+"one sentence, all",A,english_5pct,L3,11.7683,144,41,60,1,20,0
+"one sentence, all",A,english_5pct,L4,11.7683,144,63,60,5,20,0
+"one sentence, all",A,default,L1,0.0,144,71,60,14,20,0
+"one sentence, all",A,default,L2,0.0,144,144,60,60,20,20
+"one sentence, all",A,default,L3,0.0,144,144,60,60,20,20
+"one sentence, all",A,default,L4,0.0,144,144,60,60,20,20
+"one sentence, all",B,english_5pct,L1,-2.3588,144,1,60,4,20,0
+"one sentence, all",B,english_5pct,L2,-2.3588,144,0,60,1,20,0
+"one sentence, all",B,english_5pct,L3,-2.3588,144,0,60,0,20,0
+"one sentence, all",B,english_5pct,L4,-2.3588,144,0,60,4,20,0
+"one sentence, all",B,default,L1,0.0,144,0,60,4,20,0
+"one sentence, all",B,default,L2,0.0,144,0,60,0,20,0
+"one sentence, all",B,default,L3,0.0,144,0,60,0,20,0
+"one sentence, all",B,default,L4,0.0,144,0,60,3,20,0
+"one sentence, all",C,english_5pct,L1,-0.5207,144,85,60,4,20,0
+"one sentence, all",C,english_5pct,L2,-0.5207,144,93,60,2,20,0
+"one sentence, all",C,english_5pct,L3,-0.5207,144,75,60,3,20,0
+"one sentence, all",C,english_5pct,L4,-0.5207,144,88,60,2,20,0
+"one sentence, all",C,default,L1,0.0,144,62,60,2,20,0
+"one sentence, all",C,default,L2,0.0,144,79,60,2,20,0
+"one sentence, all",C,default,L3,0.0,144,60,60,1,20,0
+"one sentence, all",C,default,L4,0.0,144,80,60,2,20,0
+inserted text only,A,english_5pct,L1,11.7683,144,27,60,4,0,0
+inserted text only,A,english_5pct,L2,11.7683,144,63,60,0,0,0
+inserted text only,A,english_5pct,L3,11.7683,144,41,60,1,0,0
+inserted text only,A,english_5pct,L4,11.7683,144,63,60,5,0,0
+inserted text only,A,default,L1,0.0,144,71,60,14,0,0
+inserted text only,A,default,L2,0.0,144,140,60,60,0,0
+inserted text only,A,default,L3,0.0,144,98,60,33,0,0
+inserted text only,A,default,L4,0.0,144,128,60,44,0,0
+inserted text only,B,english_5pct,L1,-2.3588,144,1,60,4,0,0
+inserted text only,B,english_5pct,L2,-2.3588,144,0,60,1,0,0
+inserted text only,B,english_5pct,L3,-2.3588,144,0,60,0,0,0
+inserted text only,B,english_5pct,L4,-2.3588,144,0,60,4,0,0
+inserted text only,B,default,L1,0.0,144,0,60,4,0,0
+inserted text only,B,default,L2,0.0,144,0,60,0,0,0
+inserted text only,B,default,L3,0.0,144,0,60,0,0,0
+inserted text only,B,default,L4,0.0,144,0,60,3,0,0
+inserted text only,C,english_5pct,L1,-0.5207,144,85,60,4,0,0
+inserted text only,C,english_5pct,L2,-0.5207,144,93,60,2,0,0
+inserted text only,C,english_5pct,L3,-0.5207,144,75,60,3,0,0
+inserted text only,C,english_5pct,L4,-0.5207,144,88,60,2,0,0
+inserted text only,C,default,L1,0.0,144,62,60,2,0,0
+inserted text only,C,default,L2,0.0,144,79,60,2,0,0
+inserted text only,C,default,L3,0.0,144,60,60,1,0,0
+inserted text only,C,default,L4,0.0,144,80,60,2,0,0

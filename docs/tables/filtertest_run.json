@@ -1,0 +1,22 @@
+{
+ "bootstrap_runs": 10000,
+ "scores_sha256": {
+  "A": "677609dbb598fe790dff8b8c5109cf558d4b961a9aed0264678c052f99679cf1",
+  "B": "1e1e0ce3744a730ec926d4dd7a8e956e2de25775ef2c42ca16576d479d1b98bb",
+  "C": "a2b1a1e43ac5a6ab0e17ee9cb96534647d17c5b69efe85c4a5694974b245fe68"
+ },
+ "seed": 20261230,
+ "tables": [
+  "auroc_by_benign_part",
+  "auroc_levels",
+  "auroc_tests",
+  "decision",
+  "false_positives",
+  "false_positives_by_kind",
+  "groups",
+  "missed_and_successful",
+  "quality",
+  "sentences",
+  "thresholds"
+ ]
+}
