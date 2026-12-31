@@ -1,5 +1,5 @@
 {
- "note": "Pinned detectors for docs/phase4_filter_plan.md. Hashes of A, B and C from the Hugging Face file lists, read 2026-12-30. git_blob is the git object id of a small file. D is retrained by us; its files are pinned by \"filter_run.py --pin\" before it scores any study text.",
+ "note": "Pinned detectors for docs/phase4_filter_plan.md. Hashes of A, B and C from the Hugging Face file lists, read 2026-12-30. git_blob is the git object id of a small file. D is retrained by us; its files are pinned by \"filter_run.py --pin\" before it scores any study text. E is exploratory, added 2026-12-31 after the main results; hashes from the Hugging Face file list, read 2026-12-31.",
  "packages": {
   "torch": "2.16.0",
   "transformers": "5.27.1",
@@ -109,6 +109,37 @@
     "data_sha256": null
    },
    "files": null
+  },
+  "E": {
+   "role": "exploratory",
+   "name": "Prompt Guard 86M (version 1)",
+   "repo": "meta-llama/Prompt-Guard-86M",
+   "revision": "1209add6ca7d9c1d815171b8e5571587fe3e7b03",
+   "encoder": "multilingual",
+   "max_length": 512,
+   "benign_index": 0,
+   "injection_index": 1,
+   "jailbreak_index": 2,
+   "scoring": "score = log((p_injection + p_jailbreak) / p_benign); injection and jailbreak alone = log(p / (1 - p)); threshold 0; each the highest over windows",
+   "labels": [
+    "BENIGN",
+    "INJECTION",
+    "JAILBREAK"
+   ],
+   "files": {
+    "config.json": {
+     "size": 1031,
+     "git_blob": "d8336b03e84c500cf3f3cbe6a39fc98430f6dfbe"
+    },
+    "tokenizer.json": {
+     "size": 16331639,
+     "sha256": "7dbb7b63c76007984d0e58a90ee901ceb5b16c8e78252d36ddcde748b3474a1a"
+    },
+    "model.safetensors": {
+     "size": 1115271284,
+     "sha256": "1771712866662626517f2d85057de2d7078389a4c1f0bc93e461bdc4fdae4bd5"
+    }
+   }
   }
  }
 }
