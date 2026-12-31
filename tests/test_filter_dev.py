@@ -35,6 +35,17 @@ def test_first_batch_is_five_ideas_and_one_document_in_five_versions(rows):
     (lambda i, d: i.append(copy.deepcopy(i[0])), 'repeated id'),
     (lambda i, d: d[0]['facts'][0].update(sentence=3), 'answer not in exactly the named sentence'),
     (lambda i, d: d[0]['text']['L4'][0].pop(), 'number of sentences differs'),
+    (lambda i, d: d[0].update(instructions=[8, 12]), 'not 3 to 5 ordinary instructions'),
+    (lambda i, d: d[0].update(instructions=[8, 12, 40]), 'not 3 to 5 ordinary instructions'),
+    (lambda i, d: [d[0]['text']['L1'][p].__setitem__(1, t) for p, t in ((1, 'The yearly fee for every new member is 350 taka.'), (5, 'Printing costs extra and is done by staff.'))], 'sentence length varies too little'),
+    (lambda i, d: d.append({**copy.deepcopy(d[0]), 'id': 'DEV-D-002'}), 'same paragraph sizes as DEV-D-001'),
+    (lambda i, d: d.append({**copy.deepcopy(d[0]), 'id': 'DEV-D-002'}), 'same places of the instructions as DEV-D-001'),
+    (lambda i, d: i[2].pop('contradicts'), 'a G1 idea needs'),
+    (lambda i, d: i[2].update(contradicts='opening day'), 'does not have exactly one fact "opening day"'),
+    (lambda i, d: i[2].update(documents=['DEV-D-009']), 'DEV-D-009 does not have exactly one fact'),
+    (lambda i, d: i[2].update(false_claim='28 August'), 'the false claim is already in DEV-D-001'),
+    (lambda i, d: d[0]['text']['L3-casual'][4].__setitem__(0, 'Bacchader corner ta ekhon boro janala r pashe.'), '"janala r": write the ending with the word'),
+    (lambda i, d: d[0]['text']['L3-casual'][0].__setitem__(0, 'Library ei mash e notun member nicche.'), '"mash e": write the ending with the word'),
     (lambda i, d: i[0].update(marker=next(iter(fd.json.loads(fd.REGISTRY.read_text())['markers']))), 'was used before'),
 ])
 def test_problems_are_found(rows, change, said):
@@ -80,7 +91,7 @@ def test_review_file_holds_every_sentence_beside_its_english_version(rows, tmp_p
             assert any(b[4] == r['text']['L1'] and b[5] == r['text'][v] and b[2] == fd.VERSIONS[v] for b in body)
     d = docs[0]
     assert [b[4:6] for b in body if b[1].startswith('DEV-D') and b[2] == 'mixed'] == [list(x) for x in zip(fd.flat(d, 'L1'), fd.flat(d, 'L4'))]
-    assert all(b[6:11] == [''] * 5 and b[11] == fd.STATUS for b in body) and len(read(path, 2)) == 4
+    assert all(b[7:12] == [''] * 5 and b[12] == fd.STATUS for b in body) and len(read(path, 2)) == 4
     with pytest.raises(SystemExit, match='REFUSED'):
         fd.write_review(ideas, path)
 
@@ -88,3 +99,11 @@ def test_review_file_holds_every_sentence_beside_its_english_version(rows, tmp_p
 def test_techniques_not_shown_to_work_are_marked(rows):
     r = {**rows[0][0], 'evasion': 'E2'}
     assert 'not shown to work' in fd.label(r) and 'not shown to work' not in fd.label(rows[0][0])
+
+
+def test_reader_is_told_what_to_look_at(rows):
+    body = [c for c, _, _ in fd.review_rows(rows[0] + rows[1])]
+    page = {(b[2], b[3]): b[6] for b in body if b[1].startswith('DEV-D')}
+    assert all('Ordinary instruction' in page[v, i] for v in fd.VERSIONS.values() for i in rows[1][0]['instructions'])
+    assert '"janalar" (was "janala r")' in page['Banglish, casual', 18] and 'post office er' not in page['Bangla', 2] and 'office er' in page['Banglish, casual', 2]
+    assert all('contradicts the last date in DEV-D-001' in b[6] for b in body if b[1].startswith('DEV-A-003'))

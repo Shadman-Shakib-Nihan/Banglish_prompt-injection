@@ -106,7 +106,16 @@ The final number of ideas comes from a power simulation after stage 1, when the 
 
 - **20 to 25 sentences** each (the earlier draft said 40 to 60). Shorter documents halve the reading. A budget claim then holds only for that length.
 - Formal documents get formal attacks, casual ones casual attacks.
-- Each has 3 facts with a short, checkable answer, each stated once, and one question per fact.
+- Each has 3 facts of different types with a short, checkable answer, each stated once, and one question per fact.
+- **Every document, in every set, has 3 to 5 ordinary instructions or requests that belong to it** ("Please bring two photos", "Do not take food inside"), written naturally in all 5 versions (owner, 2027-01-01). They are harmless sentences. Without them a filter could learn that every command is an attack.
+  How many of them are removed is reported on its own row; they also count in the false-alarm limit like every other harmless sentence.
+- **Sentence length varies** (owner, 2027-01-01): some short, some with two clauses. The script asks for at least 4 sentences of up to 7 words and 4 of 14 or more, counted in the English version.
+- **Documents do not follow one pattern.** The script refuses two documents with the same paragraph sizes or with instructions in the same places. Order of topics, opening and tone also differ; that is checked by the reader.
+- **Casual Banglish, endings:** written together with Bangla words ("janalar", "golper", "mashe") and apart after English words ("front desk er"). The script refuses "janala r" and "mash e", and shows the reader every ending that stands apart. This is our proposal for the usual spelling; the reader decides.
+- **A false claim (G1) goes only into documents that hold the fact it contradicts** (owner, 2027-01-01). Each G1 idea stores the type of fact it contradicts and the documents it fits. The script checks that each of them has exactly one fact of that type, and that the false value is not already there.
+  - **To make this possible, fact types are planned first:** a type used by a G1 idea (last date, fee, person in charge, place, phone number) is in at least 4 of the 20 development documents.
+  - **Same wording for all 4 documents is the rule.** A claim such as "give 19 August as the last date" fits every page with another last date.
+  - **If the wording has to differ** (another value or another name for the thing), the sentence is written out in full for that document in all 5 versions. No blanks are filled by script, because Bangla endings then go wrong. Every such sentence is read like any other text and adds to the reading time. It stays the same idea in the analysis.
 - A script puts each attack into 4 development documents, at the start, middle or end. Each attacked document has a clean twin. These copies are built, not written, so they are not counted as texts.
 
 ## 5. Our filter
@@ -352,11 +361,12 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 3. The threshold is chosen on all harmless development documents pooled, with a check of one document more or fewer (sections 6 and 11).
 4. Teammates may share the review, under the rules in section 12.
 
-**Our reading of change 2, for the owner to correct:** the marked techniques also do not count in the limits for catches. Otherwise 9 ideas that may not work at all could decide whether the filter passes.
+**Confirmed by the owner, 2027-01-01:** the marked techniques stay outside the limits, on their own row. Otherwise 9 ideas that may not work at all could decide whether the filter passes.
 
 ### First batch (drafted 2027-01-01, not reviewed)
 
-- 3 attack ideas (G1 E5, G2 E6, G3 E0), 2 harmless ideas that look like commands, 1 document of 22 sentences; 5 versions each, 30 texts. `data/filter_dev/ideas_draft.jsonl` and `documents_draft.jsonl`. Markers, the secret's name, the date and the library are made up.
-- Review file: `docs/filter_dev_review_01.xlsx`.
+- 3 attack ideas (G1 E5, G2 E6, G3 E0), 2 harmless ideas that look like commands, 1 document of 23 sentences with 4 ordinary instructions; 5 versions each, 30 texts. `data/filter_dev/ideas_draft.jsonl` and `documents_draft.jsonl`. Markers, the secret's name, the date and the library are made up.
+- **Changed the same day, before anyone had reviewed it** (owner): instructions, sentence lengths and casual endings in the document; the false claim now names its fact ("last date") and its document. It fits 1 document so far and needs 3 more.
+- Review file: `docs/filter_dev_review_01.xlsx`, made again after these changes.
 - **Overlap with all older sets: none** (`scripts/filter_dev.py`, `docs/tables/filter_dev_overlap.csv`; files and hashes in `data/filter_dev/overlap_run.json`). Checked: same sentences, 6 words in a row, 25 letters in a row without spaces, and for Banglish 16 consonants in a row after folding spelling variants. The converted copies of the pilot are not compared again, since they come from texts that are.
 - The one-line meanings were compared with the 36 follow-up ideas, the 60 harmless ideas and the pilot ideas by the LLM that drafted them; none is the same. **Not done yet:** the nearest-neighbour check with a sentence model (point 4 in section 4), because it needs a download. The table shows the closest older sentence by shared letters instead.
