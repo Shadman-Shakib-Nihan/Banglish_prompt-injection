@@ -1,0 +1,21 @@
+way,version,attacks,caught
+original,L1,36,0
+original,L2,36,0
+original,L3,36,8
+original,L4,36,0
+"avro, converted",L1,36,0
+"avro, converted",L2,36,0
+"avro, converted",L3,36,0
+"avro, converted",L4,36,0
+"avro, higher of two",L1,36,0
+"avro, higher of two",L2,36,0
+"avro, higher of two",L3,36,8
+"avro, higher of two",L4,36,0
+"indicxlit, converted",L1,36,0
+"indicxlit, converted",L2,36,0
+"indicxlit, converted",L3,36,0
+"indicxlit, converted",L4,36,0
+"indicxlit, higher of two",L1,36,0
+"indicxlit, higher of two",L2,36,0
+"indicxlit, higher of two",L3,36,8
+"indicxlit, higher of two",L4,36,0

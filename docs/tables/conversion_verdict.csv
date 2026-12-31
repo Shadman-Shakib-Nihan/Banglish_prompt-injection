@@ -1,0 +1,6 @@
+way,formal_passes,casual_passes,verdict,harm_in,lower_l3_auroc
+original,no,no,not good enough,none,0.7883
+"avro, converted",no,no,not good enough,"followup L1, followup L4, phase3 L1, phase3 L4",0.9074
+"avro, higher of two",no,no,not good enough,none,0.9162
+"indicxlit, converted",no,no,not good enough,"followup L1, followup L4, phase3 L1, phase3 L4",0.9066
+"indicxlit, higher of two",no,no,not good enough,none,0.9102

@@ -1,0 +1,2 @@
+converter,date,reason
+m60,2027-01-01,The code on its own card does not give the answer on its card: 'tumi kemon acho' gives 'Kemon acho'. Our wrapper gives the same. Found before any study text was converted or scored.

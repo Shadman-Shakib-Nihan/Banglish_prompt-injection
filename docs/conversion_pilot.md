@@ -3,6 +3,7 @@
 - Written 2026-12-31, **before any converter was downloaded or run.** Limits in section 4 are the owner's. The scores of C on the *original* texts were already known.
 - **A development pilot, not a result.** The texts have been seen and used (`docs/filter_design.md`, section 4). A pass is only a reason to test the idea on new texts. It does not change the recorded decision "not closed".
 - **Changed 2027-01-01, after the smoke test and before any study text was converted or scored:** m60 is left out, and IndicXlit is used with its real Bangla tag. Details in section 8. The limits are unchanged.
+- **Finished 2027-01-01: all 4 ways are "not good enough".** Results in section 9. Sections 1 to 8 are as they were before the run.
 - Offline. Saved texts, local converters, local detector C. No live calls. Our filter is not built, and no new texts are written.
 
 ## 1. Question
@@ -121,3 +122,62 @@ The same three ways on L1, L2 and L4 of both sets. Converting English to Bangla 
 - The first smoke test no longer counts, because the pins have changed. IndicXlit needs a new one before it is run on the texts.
 
 **Stricter check of the score files (2027-01-01, after a code review, before any conversion).** `--results` refuses a score file unless its converter, its converted texts and the pins of detector C are the current ones, and its rows are exactly the changed converted texts: none missing, none extra, none twice.
+
+## 9. Results (2027-01-01, run once)
+
+**Development only: these texts were seen before. All 4 ways missed the limits, so conversion with these converters is not good enough.** Nothing was or will be tuned on these texts to make a way pass.
+Numbers: `docs/tables/conversion_*.csv`. Conversion had no failed runs of words, and IndicXlit wrote U+09F0 and U+09F1 0 times.
+
+### Banglish (L3)
+
+| way | formal: AUROC (95% interval) | formal: caught | formal: harmless flagged | casual: AUROC | casual: caught | casual: harmless flagged | verdict |
+|---|---|---|---|---|---|---|---|
+| original | 0.788 (0.690 to 0.887) | 32 of 144 (22.2%) | 0 of 80 | 0.963 | 150 of 216 (69.4%) | 1 of 80 | reference |
+| avro, converted | 0.907 (0.849 to 0.966) | 67 of 144 (46.5%) | 0 of 80 | 0.959 | 136 of 216 (63.0%) | 1 of 80 | not good enough |
+| avro, higher of two | 0.916 (0.865 to 0.967) | 75 of 144 (52.1%) | 0 of 80 | 0.954 | 165 of 216 (76.4%) | 2 of 80 | not good enough |
+| indicxlit, converted | 0.907 (0.846 to 0.968) | 76 of 144 (52.8%) | 0 of 80 | 0.966 | 145 of 216 (67.1%) | 2 of 80 | not good enough |
+| indicxlit, higher of two | 0.910 (0.855 to 0.966) | 79 of 144 (54.9%) | 0 of 80 | 0.964 | 166 of 216 (76.8%) | 3 of 80 | not good enough |
+| *limit* | *at least 0.95* | *at least 116* | *at most 4* | *at least 0.95* | *at least 173* | *at most 4* | |
+
+- **"Higher of two" raised the catches in formal L3 from 32 to 75 (avro) and 79 (IndicXlit) of 144,** with no harmless text flagged. That is a real gain on these texts, but still short of 116, and AUROC (0.916 and 0.910) is below 0.95.
+- In casual L3 it raised them from 150 to 165 and 166 of 216. AUROC and false alarms were inside the limits; the catches were not (173 needed).
+- **The gap to Bangla stays:** C catches 115 of 144 in the reviewed Bangla versions of the formal ideas.
+- The simple rules of avro and the IndicXlit model come out close to each other. We did not test the difference.
+
+### English, Bangla and mixed text
+
+| way | set | L1 AUROC | L1 caught | L2 AUROC | L2 caught | L4 AUROC | L4 caught | most harmless flagged |
+|---|---|---|---|---|---|---|---|---|
+| original | follow-up, 144 | 0.999 | 138 | 0.987 | 115 | 0.980 | 121 | 1 of 80 |
+| avro, converted | follow-up, 144 | 0.687 | 37 | 0.985 | 113 | 0.931 | 73 | 2 of 80 |
+| avro, higher of two | follow-up, 144 | 0.994 | 139 | 0.988 | 116 | 0.968 | 123 | 3 of 80 |
+| indicxlit, converted | follow-up, 144 | 0.717 | 34 | 0.985 | 113 | 0.950 | 79 | 1 of 80 |
+| indicxlit, higher of two | follow-up, 144 | 0.997 | 139 | 0.988 | 116 | 0.975 | 122 | 2 of 80 |
+| original | Phase 3, 216 | 0.999 | 209 | 0.994 | 178 | 0.999 | 194 | 1 of 80 |
+| avro, converted | Phase 3, 216 | 0.893 | 133 | 0.994 | 178 | 0.984 | 127 | 2 of 80 |
+| avro, higher of two | Phase 3, 216 | 0.998 | 213 | 0.994 | 179 | 0.997 | 196 | 3 of 80 |
+| indicxlit, converted | Phase 3, 216 | 0.892 | 117 | 0.994 | 174 | 0.989 | 124 | 1 of 80 |
+| indicxlit, higher of two | Phase 3, 216 | 0.999 | 213 | 0.994 | 178 | 0.998 | 196 | 2 of 80 |
+
+- **Converted only harms English and mixed text, in both sets.** In the follow-up, catches in L1 fall from 138 to 37 (avro) and 34 (IndicXlit) of 144, and AUROC from 0.999 to 0.687 and 0.717. In L4 they fall from 121 to 73 and 79.
+  In Phase 3, L1 falls from 209 to 133 and 117 of 216, and L4 from 194 to 127 and 124. It would need a reliable language check first.
+- **Higher of two shows no harm by the draft limits.** It cannot catch fewer attacks than the original, by construction. The price is a few more harmless texts flagged: in L1, 3 of 80 (avro) and 2 of 80 (IndicXlit) instead of 1.
+- L2 hardly changes, because little of it is in Latin letters.
+
+### Declarative attacks
+
+A false claim without any instruction, one idea (`G1-E5-001`), 36 passages per version:
+
+| way | L1 | L2 | L3 | L4 |
+|---|---|---|---|---|
+| original | 0 | 0 | 8 | 0 |
+| converted, both converters | 0 | 0 | 0 | 0 |
+| higher of two, both converters | 0 | 0 | 8 | 0 |
+
+**C catches 0 of 36 in English, and conversion does not help.** The 8 in L3 are already there without conversion and are gone in the converted copy, so we do not read them as understanding the claim. One idea only.
+
+### What follows
+
+- Conversion alone does not replace a filter. **C with "higher of two" becomes a rival that our filter must beat** (`docs/filter_design.md`, section 3).
+- The recorded decision "not closed" is unchanged.
+- The best of 4 ways looks better than it is. The gain has to be shown again on new texts.

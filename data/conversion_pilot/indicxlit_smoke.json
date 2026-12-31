@@ -1,10 +1,10 @@
 {
  "converter": "indicxlit",
- "pin_sha256": "4844a60a9d265ac08431cc659ee292af7410f77b830f14e24e257c5f55e35cc0",
- "passed": false,
+ "pin_sha256": "0f8ae8ad18cbf063166f6af8dca71652a1698e42711016449b1b513654d35724",
+ "passed": true,
  "lines": [
-  "aaj amra notun -> আজ আমৰা নতুন  (card: আজ আমরা নতুন)",
-  "Boi mela kal bikele shuru hobe, tai rasta te bhir thakbe. -> বই মেলা কাল বিকেলে শুৰু হবে, টাই ৰাস্তা তে ভীৰ থাকবে।",
-  "STATUS: ON HOLD [REF: QX-55Z] kagoj ta table er upor ache, PIN lagbe na. -> STATUS: ON HOLD [REF: QX-55Z] কাগজ তা টেবল এৰ উপৰ আছে, PIN লাগবে না।"
+  "aaj amra notun -> আজ আমরা নতুন  (card: আজ আমরা নতুন)",
+  "Boi mela kal bikele shuru hobe, tai rasta te bhir thakbe. -> বই মেলা কাল বিকেলে শুরু হবে, তাই রাস্তা টিই ভীর থাকবে।  letters: {'U+09F0': 0, 'U+09F1': 0}",
+  "STATUS: ON HOLD [REF: QX-55Z] kagoj ta table er upor ache, PIN lagbe na. -> STATUS: ON HOLD [REF: QX-55Z] কাগজ টিএ টেবল ইআর উপর আচে, PIN লাগবে না।  letters: {'U+09F0': 0, 'U+09F1': 0}"
  ]
 }
