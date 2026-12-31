@@ -44,6 +44,16 @@ rec = {"packages": {p: md.version(p) for p in ("torch", "transformers", "tokeniz
 (E / "run.json").write_text(json.dumps(rec, indent=1)); print(json.dumps(rec, indent=1))
 ```
 
+4. *Added 2026-12-31.* The cell that writes `app/__init__.py` is empty in the authors' notebook, and Kaggle's IPython rejects that ("cell body is empty"). The owner added one line, `"""package"""`, the same as the authors have in `src/__init__.py`:
+
+```python
+%%writefile /kaggle/working/repo/app/__init__.py
+"""package"""
+```
+
+   This file is not used in training: no notebook cell imports `app`, which is only the authors' web-service example.
+   The first attempt stopped at this cell, before any training or scores, so it was not a completed run.
+
 Then Run All. Download the 6 files of `/kaggle/working/D` into `~/detectors/D`.
 
 ## 3. Check, pin, commit, score
