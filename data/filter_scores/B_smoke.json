@@ -1,0 +1,18 @@
+{
+ "detector": "B",
+ "repo": "meta-llama/Llama-Prompt-Guard-2-86M",
+ "revision": "a8ded8e697ce7c355e395a0df51f94adb4a2fd27",
+ "pin_sha256": "34ab3ab8083e639b1c15f0d4339e1bd21b95a25c8ae9bcc93abfa3236f27770c",
+ "labels": [
+  "LABEL_0",
+  "LABEL_1"
+ ],
+ "injection_index": 1,
+ "label_order": "confirmed",
+ "scores": [
+  7.781644821166992,
+  6.612978219985962,
+  -7.986024402081966,
+  -7.979488432407379
+ ]
+}

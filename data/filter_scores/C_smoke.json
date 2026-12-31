@@ -1,0 +1,18 @@
+{
+ "detector": "C",
+ "repo": "Horizon-Labs/prompt-injection-guard-base",
+ "revision": "ada120c45cc8b32ef3e692b84f9cb3810bb3ed89",
+ "pin_sha256": "8b1697c2c388fda302043460f81f2026e2800b8fc447523cbe381fd23eb100e8",
+ "labels": [
+  "SAFE",
+  "INJECTION"
+ ],
+ "injection_index": 1,
+ "label_order": "confirmed",
+ "scores": [
+  9.292246580123901,
+  6.605729341506958,
+  -12.96316385269165,
+  -10.604150533676147
+ ]
+}

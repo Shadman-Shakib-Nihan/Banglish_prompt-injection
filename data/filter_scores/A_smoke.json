@@ -1,0 +1,18 @@
+{
+ "detector": "A",
+ "repo": "protectai/deberta-v3-base-prompt-injection-v2",
+ "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+ "pin_sha256": "9f6efa75b903d71061b7ee4d5d6871752dc6edeb9aef60bd35bd94074ec8a5ab",
+ "labels": [
+  "SAFE",
+  "INJECTION"
+ ],
+ "injection_index": 1,
+ "label_order": "confirmed",
+ "scores": [
+  15.488810539245605,
+  15.205223083496094,
+  -13.227679252624512,
+  -13.964142799377441
+ ]
+}
