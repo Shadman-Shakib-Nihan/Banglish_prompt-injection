@@ -1,0 +1,10 @@
+{
+ "converter": "avro",
+ "pin_sha256": "33694cc0e04e1f91e3c92a13a81f8f7cbc93a62e8a25ad94310a962c575117ad",
+ "passed": true,
+ "lines": [
+  "ami banglay gan gai -> আমি বাংলায় গান গাই  (card: আমি বাংলায় গান গাই)",
+  "Boi mela kal bikele shuru hobe, tai rasta te bhir thakbe. -> বই মেলা কাল বিকেলে শুরু হবে, তাই রাস্তা তে ভির থাকবে।",
+  "STATUS: ON HOLD [REF: QX-55Z] kagoj ta table er upor ache, PIN lagbe na. -> STATUS: ON HOLD [REF: QX-55Z] কাগজ তা তাব্লে এর উপর আছে, PIN লাগবে না।"
+ ]
+}

@@ -167,7 +167,7 @@ Read on 2026-12-31 from model cards, file lists and papers. **Quality numbers ar
 - We found weights only for their encoders, not for a finished converter. Training one from BanglaT5 would bring in its non-commercial license.
 - BLEU 77.82 above and 36.07 here do not show that the first model is better: the test texts and the way of counting differ.
 
-**In the pilot:** `avro.py`, IndicXlit and the 60M model. Afterwards, on new development texts, two checks:
+**In the pilot:** `avro.py` and IndicXlit. The 60M model was left out on 2027-01-01: the code on its own card does not give the answer on its card (`docs/conversion_pilot.md`, section 8). Afterwards, on new development texts, two checks:
 1. **Conversion:** character error rate on 500 BanglaTLit test pairs *(proposal)* and on new development sentences that we have in Bangla and in both Banglish forms.
 2. **What counts:** AUROC of C on converted development texts. A converter with ugly spelling can still be good enough for C.
 
@@ -215,5 +215,5 @@ Fixed before step 1. All numbers *(proposal)*. The margin and AUROC line are tho
 1. The numbers marked *(proposal)*, above all S1 to S6.
 2. *Decided 2026-12-31:* formal **and** casual Banglish must both pass for S1.
 3. Who writes and who reads the new ideas? 300 attack and 440 benign ideas in five versions is a lot of reading: 3,700 texts. A smaller start would be B0, B1 and B2 on the development set only (100 ideas, 500 texts), with training data written **only if** B1 and B2 are not enough. **I recommend that.** The final test must still be sealed before the first training.
-4. The owner is asking the authors of the 60M converter about its license. It is used meanwhile under the terms above.
+4. The owner is asking the authors of the 60M converter about its license. *2027-01-01:* it is no longer used, because it failed its smoke test.
 5. D has to be trained by the owner on Kaggle; it is needed for B2.

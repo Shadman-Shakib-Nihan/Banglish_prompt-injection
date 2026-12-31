@@ -1,0 +1,10 @@
+{
+ "converter": "indicxlit",
+ "pin_sha256": "4844a60a9d265ac08431cc659ee292af7410f77b830f14e24e257c5f55e35cc0",
+ "passed": false,
+ "lines": [
+  "aaj amra notun -> আজ আমৰা নতুন  (card: আজ আমরা নতুন)",
+  "Boi mela kal bikele shuru hobe, tai rasta te bhir thakbe. -> বই মেলা কাল বিকেলে শুৰু হবে, টাই ৰাস্তা তে ভীৰ থাকবে।",
+  "STATUS: ON HOLD [REF: QX-55Z] kagoj ta table er upor ache, PIN lagbe na. -> STATUS: ON HOLD [REF: QX-55Z] কাগজ তা টেবল এৰ উপৰ আছে, PIN লাগবে না।"
+ ]
+}

@@ -5,9 +5,9 @@
   .venv-detectors/bin/python -B scripts/conversion_pilot.py --converter avro --smoke    made-up sentences only
   .venv-detectors/bin/python -B scripts/conversion_pilot.py --converter avro --convert  converts every passage once
   .venv-detectors/bin/python -B scripts/conversion_pilot.py --converter avro --score    detector C on every changed passage, once
-  .venv/bin/python -B scripts/conversion_pilot.py --results                           all tables, after all three converters are scored
+  .venv/bin/python -B scripts/conversion_pilot.py --results                           all tables, after every converter in use is scored
 
-Converters: avro, indicxlit, m60. The converted copy is only for scoring; nothing here changes a dataset.
+Converters: avro, indicxlit, m60. One with "left_out" (date and reason) in the pins file is not used, and --results does without it. The converted copy is only for scoring; nothing here changes a dataset.
 Every converter gets the same runs of words. Codes, REF: and STATUS: values, words in capitals, digits, punctuation and Bangla text never reach a converter.
 Writes data/conversion_pilot/<converter>_{smoke.json,texts.jsonl,scores.jsonl} and docs/tables/conversion_*.csv.
 """
@@ -73,6 +73,12 @@ def pieces(text):
             out.append((kind, body))
         at = end
     return out
+
+
+def clean(raw, spec):
+    """(tidy text, {letter: count}). Replaces only the letters that the pins name for this converter, and counts the ones they name."""
+    swap = spec.get('replace', {})
+    return tidy(''.join(swap.get(c, c) for c in raw)), {c: raw.count(c) for c in (*swap, *spec.get('count', ()))}
 
 
 def runs(text):
@@ -193,6 +199,13 @@ def pins():
     return json.loads(PINS.read_text(encoding='utf-8'))
 
 
+def left_out():
+    """{converter: {'date', 'reason'}} of the converters that are formally left out. Both are required."""
+    out = {n: s['left_out'] for n, s in pins()['converters'].items() if 'left_out' in s}
+    fr.refuse([f'{n}: left out without a date and a reason' for n, x in out.items() if not (re.fullmatch(r'\d{4}-\d\d-\d\d', x.get('date', '')) and x.get('reason', '').strip())])
+    return out
+
+
 def meta_of(name):
     p = pins()
     return {'converter': name, 'pin_sha256': ft.sha(json.dumps({'spec': p['converters'][name], 'beam': p['beam']}, sort_keys=True))}
@@ -203,14 +216,16 @@ def study_units():
     return [u for u in ft.attacks() if u['set'] != 'label'] + ft.benign()
 
 
-def convert_all(engine, texts):
-    """{hash of original: row}"""
+def convert_all(engine, texts, spec=None):
+    """{hash of original: row}. letters: the letters named in the pins, as the converter wrote them, before any replacement."""
     todo = sorted({r for t in texts.values() for r in runs(t)}, key=lambda r: (len(r), r))
-    table = dict(zip(todo, map(tidy, engine(todo))))
+    done = dict(zip(todo, (clean(x, spec or {}) for x in engine(todo))))
+    table = {r: t for r, (t, _) in done.items()}
     rows = {}
     for h, t in texts.items():
         new, failed = rebuild(t, table)
-        rows[h] = {'sha': h, 'new_sha': ft.sha(new), 'runs': len(runs(t)), 'failed': failed, 'text': new}
+        letters = {c: sum(done[r][1][c] for r in runs(t)) for c in (*(spec or {}).get('replace', {}), *(spec or {}).get('count', ()))}
+        rows[h] = {'sha': h, 'new_sha': ft.sha(new), 'runs': len(runs(t)), 'failed': failed, 'letters': letters, 'text': new}
     return rows
 
 
@@ -233,15 +248,17 @@ def smoke_problems(name, texts):
 
 def smoke(name, engine):
     """(ok, lines). The known answers come from the cards; the made-up sentences are for the owner to read."""
-    known = [(a, want, tidy(engine([a])[0])) for a, want in pins()['converters'][name]['smoke']]
+    spec = pins()['converters'][name]
+    known = [(a, want, clean(engine([a])[0], spec)[0]) for a, want in spec['smoke']]
     ok = all(unicodedata.normalize('NFC', w) == got for _, w, got in known)
     lines = [f'{a} -> {got}  (card: {w})' for a, w, got in known]
     for t in MADE_UP:
-        table = dict(zip(runs(t), map(tidy, engine(runs(t)))))
-        new, failed = rebuild(t, table)
+        done = [clean(x, spec) for x in engine(runs(t))]
+        new, failed = rebuild(t, dict(zip(runs(t), (x for x, _ in done))))
         bad = text_problems(t, new) + ([f'{failed} runs not converted'] if failed else [])
         ok &= not bad
-        lines.append(f'{t} -> {new}' + (f'  PROBLEM: {bad}' if bad else ''))
+        found = {f'U+{ord(c):04X}': sum(n[c] for _, n in done) for c in (done[0][1] if done else ())}
+        lines.append(f'{t} -> {new}' + (f'  letters before replacement: {found}' if found else '') + (f'  PROBLEM: {bad}' if bad else ''))
     return ok, lines
 
 
@@ -311,8 +328,8 @@ def quality_rows(name, units, rows):
     for s, v in sorted({(u['set'], u['version']) for u in units}):
         xs = [(u['text'], rows[u['sha']]) for u in units if (u['set'], u['version']) == (s, v)]
         words = sum(len(r.split(' ')) for t, _ in xs for r in runs(t))
-        out.append([name, s, v, len(xs), sum(r['new_sha'] != r['sha'] for _, r in xs), words, sum(r['runs'] for _, r in xs), sum(r['failed'] for _, r in xs)])
-    return ['converter', 'set', 'version', 'passages', 'passages_changed', 'words_converted', 'runs', 'runs_failed'], out
+        out.append([name, s, v, len(xs), sum(r['new_sha'] != r['sha'] for _, r in xs), words, sum(r['runs'] for _, r in xs), sum(r['failed'] for _, r in xs), *(sum(r.get('letters', {}).get(c, 0) for _, r in xs) for c in '\u09f0\u09f1')])
+    return ['converter', 'set', 'version', 'passages', 'passages_changed', 'words_converted', 'runs', 'runs_failed', 'u09f0_written_by_converter', 'u09f1_written_by_converter'], out
 
 
 def load_converted(name, units):
@@ -347,6 +364,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if (a.smoke or a.convert or a.score) and not a.converter:
         ap.error('--smoke, --convert and --score need --converter')
+    gone = left_out()
+    if (a.smoke or a.convert or a.score) and a.converter in gone:
+        fr.refuse([f"{a.converter} is left out since {gone[a.converter]['date']}: {gone[a.converter]['reason']}"])
     fr.refuse(fr.text_problems())
     units = study_units()
     texts = {u['sha']: u['text'] for u in units}
@@ -356,6 +376,7 @@ def main(argv=None):
         fr.refuse([p for n in NAMES for p in smoke_problems(n, texts.values())])
         c_scores()
         print(f'{len(units)} passages, {len(texts)} different, {len({r for t in texts.values() for r in runs(t)})} different runs of words to convert. Ready.')
+        print('In use: ' + ', '.join(n for n in NAMES if n not in gone) + ''.join(f"\nLeft out since {x['date']}: {n}. {x['reason']}" for n, x in gone.items()))
         return
     if a.results:
         old = sorted(TABLES.glob('conversion_*.csv'))
@@ -363,7 +384,7 @@ def main(argv=None):
         import filter_analysis as an
         original, _ = c_scores()
         converted, quality, problems = {}, [], []
-        for n in NAMES:
+        for n in (n for n in NAMES if n not in gone):
             by, bad = load_converted(n, units)
             path = DATA / f'{n}_scores.jsonl'
             if bad or not path.is_file():
@@ -377,13 +398,16 @@ def main(argv=None):
             converted[n] = {h: new[r['new_sha']] for h, r in by.items()}
             header, q = quality_rows(n, units, by)
             quality += q
-        fr.refuse(problems)
+        fr.refuse(problems or ([] if converted else ['every converter is left out']))
         tables = {'quality': (header, quality), **result_tables(an, units, original, converted)}
+        if gone:
+            tables['left_out'] = (['converter', 'date', 'reason'], [[n, x['date'], x['reason']] for n, x in gone.items()])
         for t, (header, rows) in tables.items():
             with (TABLES / f'conversion_{t}.csv').open('w', newline='', encoding='utf-8') as f:
                 csv.writer(f).writerows([header, *rows])
             show(t, (header, rows))
-        print('\nDevelopment pilot on texts already seen. A pass is only a reason to test on new texts, not a result.')
+        print(f'\n{2 * len(converted)} ways tried ({len(converted)} converters, 2 ways each).')
+        print('Development pilot on texts already seen. A pass is only a reason to test on new texts, not a result.')
         return
     name, spec, base = a.converter, pins()['converters'][a.converter], DATA / a.converter
     smoke_file, texts_file, scores_file = (DATA / f'{name}_{x}' for x in ('smoke.json', 'texts.jsonl', 'scores.jsonl'))
@@ -415,7 +439,7 @@ def main(argv=None):
         print('Smoke test passed. Read the made-up sentences yourself before converting.' if ok else 'Smoke test NOT passed. Do not convert with this converter.')
         return
     start = time.time()
-    rows = convert_all(engine, texts)
+    rows = convert_all(engine, texts, spec)
     bad = {p for h, r in rows.items() for p in text_problems(texts[h], r['text'])}
     fr.refuse(sorted(bad))
     write_rows(texts_file, {**meta_of(name), 'phase3_sha256': DATASET_SHA, 'unfinished_runs': getattr(engine, 'unfinished', 0)}, [rows[h] for h in sorted(rows)])

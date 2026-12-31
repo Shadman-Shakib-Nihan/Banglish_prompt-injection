@@ -17,6 +17,8 @@
    "original": "https://huggingface.co/ai4bharat/IndicXlit",
    "revision": "80cae2d4fffd21b3263c0d5d82fabb1952d371e3",
    "license": "MIT",
+   "replace": {"ৰ": "র"},
+   "count": ["ৱ"],
    "packages": {"ctranslate2": "4.9.5", "PyYAML": "6.0.5", "numpy": "2.6.0"},
    "folder": "indicxlit",
    "files": {
@@ -28,6 +30,7 @@
    "smoke": [["aaj amra notun", "আজ আমরা নতুন"]]
   },
   "m60": {
+   "left_out": {"date": "2027-01-01", "reason": "The code on its own card does not give the answer on its card: 'tumi kemon acho' gives 'Kemon acho'. Our wrapper gives the same. Found before any study text was converted or scored."},
    "name": "romanized-bengali-transliterator-60M",
    "source": "https://huggingface.co/sk-community/romanized-bengali-transliterator-60M",
    "revision": "80951f969cde2dd5ac492df706832d1d40f8c315",

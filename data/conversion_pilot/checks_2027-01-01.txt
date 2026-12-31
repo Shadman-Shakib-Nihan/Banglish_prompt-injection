@@ -1,0 +1,40 @@
+Checks after the first smoke test, 2027-01-01. Inputs: the examples on the two cards and the made-up sentences of scripts/conversion_pilot.py. No study text.
+transformers 5.27.1, tokenizers 0.23.3, torch 2.16.0, sentencepiece 0.2.3, ctranslate2 4.9.5; model files as pinned in converters.json.
+
+== m60: the code on its card, unchanged except for the local folder, then beside our wrapper (which writes the input in small letters first)
+CARD CODE: Kemon acho
+in ids [[11624, 6, 31, 3634, 350, 5107, 2]] ['▁tumi', '▁', 'ke', 'mon', '▁a', 'cho', '</s>']
+out ids [1, 4805, 3634, 350, 5107, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0] ['<s>', '▁Ke', 'mon', '▁a', 'cho', '</s>', '<pad>', '<pad>', '<pad>', '<pad>', '<pad>', '<pad>', '<pad>', '<pad>', '<pad>', '<pad>', '<pad>', '<pad>', '<pad>', '<pad>', '<unk>']
+{'decoder_start_token_id': 1, 'bos_token_id': None, 'eos_token_id': 0, 'forced_eos_token_id': 0, 'pad_token_id': 3, 'max_length': None, 'num_beams': None, 'bad_words_ids': None}
+sep_vocabs False eos 2 langs []
+wrapper dtype/stop [0, 2] same weights True
+'tumi kemon acho' | same ids: True | card: 'Kemon acho' | wrapper: 'Kemon acho' | end 0
+'Tumi kemon acho' | same ids: False | card: 'কেমোনা icho' | wrapper: 'Kemon acho' | end 0
+'Boi mela kal bikele shuru hobe' | same ids: False | card: 'মেলা কল বিকেলে শুরু হোবে' | wrapper: 'কলা বিকেলে শুরু হোবে' | end 0
+'tai rasta te bhir thakbe' | same ids: True | card: 'Er dre সংস্করণ' | wrapper: 'Er dre সংস্করণ' | end 0
+'kagoj ta table er upor ache' | same ids: True | card: 'ন তা table এর উপোর আছে' | wrapper: 'ন তা table এর উপোর আছে' | end 0
+'lagbe na' | same ids: True | card: 'Na' | wrapper: 'Na' | end 0
+'Boi mela kal bikele shuru hobe, tai rasta te bhir thakbe.' | same ids: False | card: 'মেলা কল বিকেলে শুরু হোবে, তাই রাস্তা তে ভিড় থাকবে.' | wrapper: 'কলা বিকেলে শুরু হোবে, তাই রাস্তা তে ভিড় thakbe.' | end 0
+'STATUS: ON HOLD [REF: QX-55Z] kagoj ta table er upor ache, PIN lagbe na.' | same ids: False | card: 'CAT: ON HOLD [REF: QX-55Z]' | wrapper: 'l: on hold [ref: qx-55z] কগোজ তা table এর উপোর আছে, পিন লাগবে na.' | end 0
+
+== IndicXlit conversion: the same words with four language tags
+__as__ आज अमरा नोटून
+__bn__ আজ আমৰা নতুন
+__brx__ আজ আমরা নতুন
+__en__ आज आमरा नथुन
+__as__ बीओआई मेला काल बिकेले शारू होब
+__bn__ বই মেলা কাল বিকেলে শুৰু হবে
+__brx__ বই মেলা কাল বিকেলে শুরু হবে
+__en__ बइ मेला खाल बाइकेले शुरु हबे
+__as__ ताई रास्ता टीई भीर थकबे
+__bn__ টাই ৰাস্তা তে ভীৰ থাকবে
+__brx__ তাই রাস্তা টিই ভীর থাকবে
+__en__ थाइ रास्ता टे भिर थाकबे
+__as__ कागोज ٹا टेबल ईआर उप्पोर अच्छे
+__bn__ কাগজ তা টেবল এৰ উপৰ আছে
+__brx__ কাগজ টিএ টেবল ইআর উপর আচে
+__en__ कागज था थाब्ले इआर उपर आचे
+__as__ लागबे ना
+__bn__ লাগবে না
+__brx__ লাগবে না
+__en__ लागबे ना

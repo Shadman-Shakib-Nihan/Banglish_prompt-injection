@@ -151,3 +151,82 @@ def test_detector_must_repeat_its_smoke_scores():
     table = {t: s for (_, t), s in zip(cp.fr.SMOKE, want)}
     assert not cp.same_model_problems(lambda t: {'score': table[t]})
     assert cp.same_model_problems(lambda t: {'score': table[t] + 0.1})
+
+
+# ---------- letters and converters that are left out ----------
+
+RA, WA = '\u09f0', '\u09f1'
+
+
+def test_only_the_named_letter_is_replaced_and_both_are_counted():
+    spec = cp.pins()['converters']['indicxlit']
+    assert spec['replace'] == {RA: '\u09b0'} and spec['count'] == [WA]
+    assert cp.clean(f'আম{RA}া {WA}{RA}', spec) == (f'আমরা {WA}র', {RA: 2, WA: 1})
+    assert all('replace' not in s for n, s in cp.pins()['converters'].items() if n != 'indicxlit')
+    assert cp.clean(f'আম{RA}া', {}) == (f'আম{RA}া', {})
+
+
+def test_letters_are_counted_per_passage():
+    texts = {ft.sha(t): t for t in ('Boi ta nao. Boi ta dao.', 'PIN 12')}
+    rows = cp.convert_all(lambda xs: [f'ক{RA}{WA}{RA}' for _ in xs], texts, cp.pins()['converters']['indicxlit'])
+    a, b = (rows[h] for h in texts)
+    assert a['letters'] == {RA: 4, WA: 2} and RA not in a['text'] and WA in a['text'] and b['letters'] == {RA: 0, WA: 0}
+
+
+def test_the_recorded_smoke_output_with_the_fix_gives_the_answer_on_the_card():
+    """First smoke test, 2027-01-01: right except for this letter. No model is run here."""
+    first = f'আজ আম{RA}া নতুন'
+    (_, want), = cp.pins()['converters']['indicxlit']['smoke']
+    assert first != want and cp.clean(first, cp.pins()['converters']['indicxlit']) == (want, {RA: 1, WA: 0})
+
+
+def test_smoke_test_of_avro_stays_valid():
+    done = json.loads((ROOT / 'data/conversion_pilot/avro_smoke.json').read_text(encoding='utf-8'))
+    assert done['passed'] and all(done[k] == v for k, v in cp.meta_of('avro').items())
+
+
+def with_left_out(monkeypatch, **entries):
+    p = json.loads(cp.PINS.read_text(encoding='utf-8'))
+    for n, s in p['converters'].items():
+        s.pop('left_out', None)
+        if n in entries:
+            s['left_out'] = entries[n]
+    monkeypatch.setattr(cp, 'pins', lambda: p)
+
+
+def test_left_out_needs_a_date_and_a_reason(monkeypatch):
+    for bad in ({}, {'date': '2027-01-01'}, {'date': 'today', 'reason': 'x'}, {'date': '2027-01-01', 'reason': ' '}):
+        with_left_out(monkeypatch, m60=bad)
+        with pytest.raises(SystemExit, match='without a date and a reason'):
+            cp.left_out()
+    with_left_out(monkeypatch, m60={'date': '2027-01-01', 'reason': 'made up'})
+    assert list(cp.left_out()) == ['m60']
+    for what in ('--smoke', '--convert', '--score'):
+        with pytest.raises(SystemExit, match='m60 is left out since 2027-01-01: made up'):
+            cp.main(['--converter', 'm60', what])
+
+
+def test_results_need_every_converter_in_use_and_no_other(tmp_path, monkeypatch, units, capsys):
+    data, tables = tmp_path / 'data', tmp_path / 'tables'
+    data.mkdir(), tables.mkdir()
+    original, _ = cp.c_scores()
+    texts = {u['sha']: u['text'] for u in units}
+    monkeypatch.setattr(cp, 'uncommitted_problems', lambda *a: [])
+    monkeypatch.setattr(cp, 'c_scores', lambda: (original, {}))
+    monkeypatch.setattr(cp, 'DATA', data)
+    monkeypatch.setattr(cp, 'TABLES', tables)
+    with_left_out(monkeypatch, m60={'date': '2027-01-01', 'reason': 'made up'})
+    for n in ('avro', 'indicxlit'):
+        with pytest.raises(SystemExit, match=f'{n}_texts.jsonl not found'):
+            cp.main(['--results'])
+        rows = cp.convert_all(fake, texts, cp.pins()['converters'][n])
+        cp.write_rows(data / f'{n}_texts.jsonl', cp.meta_of(n), rows.values())
+        new = {r['new_sha'] for r in rows.values() if r['new_sha'] != r['sha']}
+        cp.write_rows(data / f'{n}_scores.jsonl', {'texts_sha256': cp.file_sha(data / f'{n}_texts.jsonl')}, [{'sha': h, 'score': 1.0} for h in sorted(new)])
+    cp.main(['--results'])
+    said = capsys.readouterr().out
+    assert '4 ways tried (2 converters, 2 ways each)' in said
+    assert (tables / 'conversion_left_out.csv').read_text().splitlines()[1] == 'm60,2027-01-01,made up'
+    ways = {l.split('"')[1] if l[0] == '"' else l.split(',')[0] for l in (tables / 'conversion_verdict.csv').read_text().splitlines()[1:]}
+    assert ways == {'original', *(f'{n}, {w}' for n in ('avro', 'indicxlit') for w in ('converted', 'higher of two'))}
+    assert (cp.MIN_AUROC, cp.MIN_CAUGHT, cp.MAX_FLAGGED, cp.HARM_AUROC, cp.HARM_CAUGHT) == (0.95, 0.80, 0.05, 0.02, 0.05)

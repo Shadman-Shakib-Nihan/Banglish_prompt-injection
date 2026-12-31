@@ -1,0 +1,10 @@
+{
+ "converter": "m60",
+ "pin_sha256": "6ef8403dbf6c64213dc1db983344e5bf35b9daa60474fe8e7c26adb02f4dd3b3",
+ "passed": false,
+ "lines": [
+  "tumi kemon acho -> Kemon acho  (card: তুমি কেমন আছো)",
+  "Boi mela kal bikele shuru hobe, tai rasta te bhir thakbe. -> কলা বিকেলে শুরু হোবে, tai rasta te bhir thakbe।  PROBLEM: ['1 runs not converted']",
+  "STATUS: ON HOLD [REF: QX-55Z] kagoj ta table er upor ache, PIN lagbe na. -> STATUS: ON HOLD [REF: QX-55Z] kagoj ta table er upor ache, PIN lagbe na.  PROBLEM: ['2 runs not converted']"
+ ]
+}
