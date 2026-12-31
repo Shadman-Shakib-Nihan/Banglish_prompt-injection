@@ -1,0 +1,16 @@
+Tag order of the IndicXlit conversion, checked 2027-01-01 with six made-up words, before any study text was converted.
+Prediction: training numbered the tags 'en as bn brx gom ...', the conversion labels them 'as bn brx en gom ...'. So only the first four labels are wrong:
+__bn__ is Assamese (writes U+09F0), __brx__ is Bangla (writes U+09B0), __en__ is Bodo (Devanagari). All later tags give their own script.
+
+__gu__ predicted GUJARATI got {'GUJARATI': 34} U+09B0: 0 U+09F0: 0 OK બોરાલી રમીરો તરવેલા નોકરી સુરિમો ડેરાપુ
+__ta__ predicted TAMIL got {'TAMIL': 39} U+09B0: 0 U+09F0: 0 OK போராலி ராமிரோ தர்வேலா நோக்கரி சுரிமோ டெரப்பு
+__te__ predicted TELUGU got {'TELUGU': 35} U+09B0: 0 U+09F0: 0 OK బోరాలి రామిరో తర్వేలా నొకరి సురిమో దేరపు
+__pa__ predicted GURMUKHI got {'GURMUKHI': 35} U+09B0: 0 U+09F0: 0 OK ਬੋਰਾਲੀ ਰਾਮੀਰੋ ਤਰਵੇਲਾ ਨੋਕਰੀ ਸੁਰੀਮੋ ਡੇਰਾਪੂ
+__ml__ predicted MALAYALAM got {'MALAYALAM': 36} U+09B0: 0 U+09F0: 0 OK ബോറാലി റാമിറോ തർവേല നൊകരി സുരിമോ ഡെറാപ്പു
+__kn__ predicted KANNADA got {'KANNADA': 34} U+09B0: 0 U+09F0: 0 OK ಬೊರಳಿ ರಾಮಿರೊ ತರ್ವೇಲಾ ನೊಕರಿ ಸುರಿಮೊ ದೆರಪು
+__or__ predicted ORIYA got {'ORIYA': 36} U+09B0: 0 U+09F0: 0 OK ବୋରାଲି ରାମିରୋ ତର୍ଭେଲା ନୋକରି ସୁରିମୋ ଡେରାପୁ
+__si__ predicted SINHALA got {'SINHALA': 34} U+09B0: 0 U+09F0: 0 OK බොරළි රැමිරෝ තර්වේලා නොකරි සුරිමෝ දෙරපු
+__en__ predicted DEVANAGARI got {'DEVANAGARI': 33} U+09B0: 0 U+09F0: 0 OK बरालि रामिर टारभेला नखारि सुरिम देरापु
+__bn__ predicted BENGALI got {'BENGALI': 33} U+09B0: 0 U+09F0: 7 OK বৰালী ৰামিৰ টাৰভেলা নকাৰী চুৰিম ডেৰাপো
+__brx__ predicted BENGALI got {'BENGALI': 37} U+09B0: 7 U+09F0: 0 OK বোরালি রামিরো তারভেলা নোকারি সুরিমো ডেরাপু
+ALL AS PREDICTED

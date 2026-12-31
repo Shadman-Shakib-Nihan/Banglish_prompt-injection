@@ -17,8 +17,9 @@
    "original": "https://huggingface.co/ai4bharat/IndicXlit",
    "revision": "80cae2d4fffd21b3263c0d5d82fabb1952d371e3",
    "license": "MIT",
-   "replace": {"ৰ": "র"},
-   "count": ["ৱ"],
+   "tag": "__brx__",
+   "tag_note": "The Bangla tag of the model. This conversion has the first four tags one place too far, so its label __bn__ is Assamese (docs/conversion_pilot.md, section 8).",
+   "count": ["ৰ", "ৱ"],
    "packages": {"ctranslate2": "4.9.5", "PyYAML": "6.0.5", "numpy": "2.6.0"},
    "folder": "indicxlit",
    "files": {

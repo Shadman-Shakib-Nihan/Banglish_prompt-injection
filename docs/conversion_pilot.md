@@ -2,7 +2,7 @@
 
 - Written 2026-12-31, **before any converter was downloaded or run.** Limits in section 4 are the owner's. The scores of C on the *original* texts were already known.
 - **A development pilot, not a result.** The texts have been seen and used (`docs/filter_design.md`, section 4). A pass is only a reason to test the idea on new texts. It does not change the recorded decision "not closed".
-- **Changed 2027-01-01, after the smoke test and before any study text was converted or scored:** m60 is left out, and one letter in IndicXlit's output is replaced. Details in section 8. The limits are unchanged.
+- **Changed 2027-01-01, after the smoke test and before any study text was converted or scored:** m60 is left out, and IndicXlit is used with its real Bangla tag. Details in section 8. The limits are unchanged.
 - Offline. Saved texts, local converters, local detector C. No live calls. Our filter is not built, and no new texts are written.
 
 ## 1. Question
@@ -26,7 +26,7 @@ Whole passages, detector C as pinned in `data/filter_detectors.json`, score = in
 | name | what it is | how it is used |
 |---|---|---|
 | `avro` | [avro.py](https://pypi.org/project/avro.py/2026.12.24/) 2026.12.24; typing rules, no model; MIT or Apache-2.0 | word by word, default settings |
-| `indicxlit` | [IndicXlit](https://huggingface.co/ai4bharat/IndicXlit) by AI4Bharat, MIT, as a [CTranslate2 conversion](https://huggingface.co/manasdutta04/indicxlit-en-indic-ct2) by a third party | word by word, 4 beams, best answer |
+| `indicxlit` | [IndicXlit](https://huggingface.co/ai4bharat/IndicXlit) by AI4Bharat, MIT, as a [CTranslate2 conversion](https://huggingface.co/manasdutta04/indicxlit-en-indic-ct2) by a third party | word by word, 4 beams, best answer; tag `__brx__`, which is Bangla in this conversion (section 8) |
 | `m60` | [romanized-bengali-transliterator-60M](https://huggingface.co/sk-community/romanized-bengali-transliterator-60M), about 60M parameters | **left out since 2027-01-01** (section 8); was: several words at once, greedy, as on its card |
 
 - **IndicXlit, why a conversion:** the original needs `fairseq`, whose last release is from 2022 and has no ready build for our Python 3.12. The conversion is 8-bit, 13 MB, and not made by AI4Bharat; we have not compared it with the original.
@@ -111,10 +111,13 @@ The same three ways on L1, L2 and L4 of both sets. Converting English to Bangla 
 - Our wrapper gets the same token ids for the same input, has the same weights and gives the same answer. So the wrapper is not the cause.
 - Other made-up sentences came out partly right, partly wrong or cut short. We do not know why. We tested only our pinned package versions; the authors used an older transformers (4.51.3). Nothing was tuned, and no other model takes its place.
 
-**IndicXlit: Assamese letters**
-- It wrote the Assamese ৰ (U+09F0) where Bangla has র (U+09B0): "আজ আমৰা নতুন". The conversion's card says nothing about this and shows "আজ আমরা নতুন".
-- **Fix approved by the owner:** U+09F0 in its output is replaced by U+09B0 and counted. U+09F1 (ৱ) is counted and not changed. Both counts are in `conversion_quality.csv`.
-- **Likely cause, found afterwards: the conversion has its language tags in the wrong order.** AI4Bharat's language list starts `en as bn brx gom`, and fairseq numbers the tags in the order of that file. The conversion's card gives `as bn brx en gom`.
-  So four labels point one place too far: `__bn__` is the model's Assamese, and its Bangla is under `__brx__`. The outputs agree: `__brx__` gives the card's Bangla answer exactly, without any replacement, and `__en__` gives Devanagari, the script of Bodo.
-- **The replacement therefore hides the letter, not the cause.** With `__bn__` we would test Assamese spelling with one letter changed. **Open, for the owner:** use the correct position instead. IndicXlit is not run on the texts until this is decided.
-- The correct position is not better on every word: in our two made-up sentences it wrote "te", "ta" and "er" as টিই, টিএ and ইআর, where the other gave তে, তা and (with the letter replaced) এর. The reason to change is that it is the model's Bangla, not how these few words look.
+**IndicXlit: the wrong language tag, corrected**
+- With the label `__bn__` it wrote the Assamese ৰ (U+09F0) where Bangla has র (U+09B0): "আজ আমৰা নতুন". The conversion's card says nothing about this and shows "আজ আমরা নতুন".
+- **Cause: the conversion has its first four language tags in the wrong order.** AI4Bharat's language list starts `en as bn brx gom`, and fairseq numbers the tags in the order of that file. The conversion labels them `as bn brx en gom`. So `__bn__` is the model's Assamese, and its Bangla is under `__brx__`.
+- **Confirmed with six made-up words** (`tag_check_2027-01-01.txt`). The shift predicts which script each tag gives, and all 11 tags tested gave it: Gujarati, Tamil, Telugu, Punjabi, Malayalam, Kannada, Odia and Sinhala come after the shift and give their own script; `__en__` gives Devanagari (Bodo);
+  `__bn__` wrote only the Assamese letter and `__brx__` only the Bangla one.
+- **Decided by the owner, 2027-01-01, before any study text was converted: we use `__brx__`, because it is the correct language, not because of its output.** In our made-up sentences it is not better on every word: it writes "te", "ta" and "er" as টিই, টিএ and ইআর, where the Assamese tag gave তে, তা and এৰ.
+- A replacement of U+09F0 by U+09B0, approved earlier the same day, is no longer needed and was removed before any use on study texts. **U+09F0 and U+09F1 are still counted, as a check** (`conversion_quality.csv`); no letter is changed.
+- The first smoke test no longer counts, because the pins have changed. IndicXlit needs a new one before it is run on the texts.
+
+**Stricter check of the score files (2027-01-01, after a code review, before any conversion).** `--results` refuses a score file unless its converter, its converted texts and the pins of detector C are the current ones, and its rows are exactly the changed converted texts: none missing, none extra, none twice.

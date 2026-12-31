@@ -1,4 +1,4 @@
-import json, random, sys
+import json, random, sys, types
 from pathlib import Path
 
 import pytest
@@ -158,11 +158,10 @@ def test_detector_must_repeat_its_smoke_scores():
 RA, WA = '\u09f0', '\u09f1'
 
 
-def test_only_the_named_letter_is_replaced_and_both_are_counted():
+def test_letters_are_counted_and_never_changed():
     spec = cp.pins()['converters']['indicxlit']
-    assert spec['replace'] == {RA: '\u09b0'} and spec['count'] == [WA]
-    assert cp.clean(f'আম{RA}া {WA}{RA}', spec) == (f'আমরা {WA}র', {RA: 2, WA: 1})
-    assert all('replace' not in s for n, s in cp.pins()['converters'].items() if n != 'indicxlit')
+    assert spec['count'] == [RA, WA] and not [n for n, s in cp.pins()['converters'].items() if 'replace' in s]
+    assert cp.clean(f'আম{RA}া {WA}{RA}', spec) == (f'আম{RA}া {WA}{RA}', {RA: 2, WA: 1})
     assert cp.clean(f'আম{RA}া', {}) == (f'আম{RA}া', {})
 
 
@@ -170,14 +169,29 @@ def test_letters_are_counted_per_passage():
     texts = {ft.sha(t): t for t in ('Boi ta nao. Boi ta dao.', 'PIN 12')}
     rows = cp.convert_all(lambda xs: [f'ক{RA}{WA}{RA}' for _ in xs], texts, cp.pins()['converters']['indicxlit'])
     a, b = (rows[h] for h in texts)
-    assert a['letters'] == {RA: 4, WA: 2} and RA not in a['text'] and WA in a['text'] and b['letters'] == {RA: 0, WA: 0}
+    assert a['letters'] == {RA: 4, WA: 2} and RA in a['text'] and WA in a['text'] and b['letters'] == {RA: 0, WA: 0}
 
 
-def test_the_recorded_smoke_output_with_the_fix_gives_the_answer_on_the_card():
-    """First smoke test, 2027-01-01: right except for this letter. No model is run here."""
-    first = f'আজ আম{RA}া নতুন'
-    (_, want), = cp.pins()['converters']['indicxlit']['smoke']
-    assert first != want and cp.clean(first, cp.pins()['converters']['indicxlit']) == (want, {RA: 1, WA: 0})
+def test_indicxlit_uses_the_bangla_tag_of_this_conversion(monkeypatch):
+    """The label __bn__ is Assamese in this conversion; data/conversion_pilot/tag_check_2027-01-01.txt."""
+    seen = []
+
+    class Made:
+        def __init__(self, *a, **k):
+            pass
+
+        def translate_batch(self, batch, **k):
+            seen.extend(batch)
+            return [types.SimpleNamespace(hypotheses=[['ক']]) for _ in batch]
+    monkeypatch.setitem(sys.modules, 'ctranslate2', types.SimpleNamespace(Translator=Made))
+    assert cp.IndicXlit('x', 4)(['boi nao']) == ['ক ক'] and [x[0] for x in seen] == ['__brx__'] * 2
+    log = (ROOT / 'data/conversion_pilot/tag_check_2027-01-01.txt').read_text(encoding='utf-8')
+    assert log.rstrip().endswith('ALL AS PREDICTED')
+
+
+def test_a_smoke_test_made_with_the_old_tag_is_no_longer_valid():
+    old = '4844a60a9d265ac08431cc659ee292af7410f77b830f14e24e257c5f55e35cc0'  # first smoke test, label __bn__
+    assert cp.meta_of('indicxlit')['pin_sha256'] != old
 
 
 def test_smoke_test_of_avro_stays_valid():
@@ -206,6 +220,32 @@ def test_left_out_needs_a_date_and_a_reason(monkeypatch):
             cp.main(['--converter', 'm60', what])
 
 
+def score_meta(data, n):
+    return {**cp.fr.pins(cp.fr.manifest(), 'C'), 'converter': n, 'texts_sha256': cp.file_sha(data / f'{n}_texts.jsonl')}
+
+
+def test_a_score_file_must_be_exactly_the_right_one(tmp_path, monkeypatch, units):
+    monkeypatch.setattr(cp, 'DATA', tmp_path)
+    rows = cp.convert_all(fake, {u['sha']: u['text'] for u in units})
+    cp.write_rows(tmp_path / 'avro_texts.jsonl', cp.meta_of('avro'), rows.values())
+    good = [{'sha': h, 'score': 1.0} for h in sorted({r['new_sha'] for r in rows.values() if r['new_sha'] != r['sha']})]
+    same = next(h for h, r in rows.items() if r['new_sha'] == h)
+    meta = score_meta(tmp_path, 'avro')
+
+    def said(m, xs):
+        cp.write_rows(tmp_path / 'avro_scores.jsonl', m, xs)
+        return ' | '.join(cp.load_new_scores('avro', rows)[1])
+    assert said(meta, good) == '' and len(cp.load_new_scores('avro', rows)[0]) == len(good)
+    for k, wrong in (('converter', 'indicxlit'), ('texts_sha256', '0'), ('detector', 'B'), ('revision', 'x'), ('repo', 'x'), ('pin_sha256', '0')):
+        assert said({**meta, k: wrong}, good) == f'avro_scores.jsonl: {k} is not the current one'
+        assert f'{k} is not the current one' in said({a: b for a, b in meta.items() if a != k}, good)
+    assert said(meta, good[1:]) == 'avro_scores.jsonl: 1 missing rows'
+    assert said(meta, [*good, {'sha': 'x', 'score': 1.0}]) == said(meta, [*good, {'sha': same, 'score': 1.0}]) == 'avro_scores.jsonl: 1 extra rows'
+    assert said(meta, [*good, good[0]]) == said(meta, [*good, {**good[0], 'score': 9.0}]) == 'avro_scores.jsonl: 1 duplicate rows'
+    assert '1 missing' in said(meta, [*good[1:], good[1]]) and '1 duplicate' in said(meta, [*good[1:], good[1]])
+    assert 'not a finite number' in said(meta, [*good[1:], {**good[0], 'score': None}]) and 'not a finite number' in said(meta, [*good[1:], {**good[0], 'score': float('nan')}])
+
+
 def test_results_need_every_converter_in_use_and_no_other(tmp_path, monkeypatch, units, capsys):
     data, tables = tmp_path / 'data', tmp_path / 'tables'
     data.mkdir(), tables.mkdir()
@@ -222,7 +262,9 @@ def test_results_need_every_converter_in_use_and_no_other(tmp_path, monkeypatch,
         rows = cp.convert_all(fake, texts, cp.pins()['converters'][n])
         cp.write_rows(data / f'{n}_texts.jsonl', cp.meta_of(n), rows.values())
         new = {r['new_sha'] for r in rows.values() if r['new_sha'] != r['sha']}
-        cp.write_rows(data / f'{n}_scores.jsonl', {'texts_sha256': cp.file_sha(data / f'{n}_texts.jsonl')}, [{'sha': h, 'score': 1.0} for h in sorted(new)])
+        with pytest.raises(SystemExit, match=f'{n}_scores.jsonl not found'):
+            cp.main(['--results'])
+        cp.write_rows(data / f'{n}_scores.jsonl', score_meta(data, n), [{'sha': h, 'score': 1.0} for h in sorted(new)])
     cp.main(['--results'])
     said = capsys.readouterr().out
     assert '4 ways tried (2 converters, 2 ways each)' in said

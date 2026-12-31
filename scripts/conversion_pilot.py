@@ -11,7 +11,7 @@ Converters: avro, indicxlit, m60. One with "left_out" (date and reason) in the p
 Every converter gets the same runs of words. Codes, REF: and STATUS: values, words in capitals, digits, punctuation and Bangla text never reach a converter.
 Writes data/conversion_pilot/<converter>_{smoke.json,texts.jsonl,scores.jsonl} and docs/tables/conversion_*.csv.
 """
-import argparse, csv, json, re, sys, time, unicodedata
+import argparse, csv, json, math, re, sys, time, unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,9 +76,8 @@ def pieces(text):
 
 
 def clean(raw, spec):
-    """(tidy text, {letter: count}). Replaces only the letters that the pins name for this converter, and counts the ones they name."""
-    swap = spec.get('replace', {})
-    return tidy(''.join(swap.get(c, c) for c in raw)), {c: raw.count(c) for c in (*swap, *spec.get('count', ()))}
+    """(tidy text, {letter: count}) for the letters that the pins name for this converter. Counts only; no letter is changed."""
+    return tidy(raw), {c: raw.count(c) for c in spec.get('count', ())}
 
 
 def runs(text):
@@ -145,15 +144,17 @@ class Avro:
 
 
 class IndicXlit:
-    """Word by word, as its authors use it: target language tag, then letters; 4 beams, best answer, without their optional word lists."""
+    """Word by word, as its authors use it: target language tag, then letters; 4 beams, best answer, without their optional word lists.
+    The tag comes from the pins, because this conversion labels its first four tags wrongly."""
 
     def __init__(self, folder, beam):
         import ctranslate2
         self.model, self.beam = ctranslate2.Translator(str(folder), device='cpu', compute_type='int8', intra_threads=4), beam
+        self.tag = pins()['converters']['indicxlit']['tag']
 
     def __call__(self, items):
         words = sorted({re.sub("['\u2019]", '', w).lower() for r in items for w in r.split(' ')})
-        done = self.model.translate_batch([['__bn__', *w] for w in words], beam_size=self.beam, max_batch_size=32, max_decoding_length=200)
+        done = self.model.translate_batch([[self.tag, *w] for w in words], beam_size=self.beam, max_batch_size=32, max_decoding_length=200)
         table = {w: ''.join(d.hypotheses[0]) for w, d in zip(words, done)}
         return [by_word(r, table.__getitem__) for r in items]
 
@@ -217,14 +218,14 @@ def study_units():
 
 
 def convert_all(engine, texts, spec=None):
-    """{hash of original: row}. letters: the letters named in the pins, as the converter wrote them, before any replacement."""
+    """{hash of original: row}. letters: how often the converter wrote the letters named in the pins."""
     todo = sorted({r for t in texts.values() for r in runs(t)}, key=lambda r: (len(r), r))
     done = dict(zip(todo, (clean(x, spec or {}) for x in engine(todo))))
     table = {r: t for r, (t, _) in done.items()}
     rows = {}
     for h, t in texts.items():
         new, failed = rebuild(t, table)
-        letters = {c: sum(done[r][1][c] for r in runs(t)) for c in (*(spec or {}).get('replace', {}), *(spec or {}).get('count', ()))}
+        letters = {c: sum(done[r][1][c] for r in runs(t)) for c in (spec or {}).get('count', ())}
         rows[h] = {'sha': h, 'new_sha': ft.sha(new), 'runs': len(runs(t)), 'failed': failed, 'letters': letters, 'text': new}
     return rows
 
@@ -258,7 +259,7 @@ def smoke(name, engine):
         bad = text_problems(t, new) + ([f'{failed} runs not converted'] if failed else [])
         ok &= not bad
         found = {f'U+{ord(c):04X}': sum(n[c] for _, n in done) for c in (done[0][1] if done else ())}
-        lines.append(f'{t} -> {new}' + (f'  letters before replacement: {found}' if found else '') + (f'  PROBLEM: {bad}' if bad else ''))
+        lines.append(f'{t} -> {new}' + (f'  letters: {found}' if found else '') + (f'  PROBLEM: {bad}' if bad else ''))
     return ok, lines
 
 
@@ -345,6 +346,23 @@ def load_converted(name, units):
     return by, problems
 
 
+def load_new_scores(name, by):
+    """({hash of converted text: score}, problems). Accepts only a file of this converter, of detector C as pinned now, with exactly the changed texts, each once."""
+    path = DATA / f'{name}_scores.jsonl'
+    if not path.is_file():
+        return {}, [f'{path.name} not found']
+    meta, rows = read_rows(path)
+    expect = {**fr.pins(fr.manifest(), 'C'), 'converter': name, 'texts_sha256': file_sha(DATA / f'{name}_texts.jsonl')}
+    problems = [f'{path.name}: {k} is not the current one' for k, v in expect.items() if meta.get(k) != v]
+    want, got = {r['new_sha'] for r in by.values() if r['new_sha'] != r['sha']}, [r.get('sha') for r in rows]
+    for what, n in (('missing', len(want - set(got))), ('extra', len(set(got) - want)), ('duplicate', len(got) - len(set(got)))):
+        if n:
+            problems.append(f'{path.name}: {n} {what} rows')
+    if not all(isinstance(r.get('score'), (int, float)) and math.isfinite(r['score']) for r in rows):
+        problems.append(f'{path.name}: a score is not a finite number')
+    return {r.get('sha'): r.get('score') for r in rows}, problems
+
+
 def c_scores():
     """({hash: score}, meta) of the recorded run of detector C."""
     meta, rows = read_rows(fr.OUT / 'C.jsonl')
@@ -386,16 +404,11 @@ def main(argv=None):
         converted, quality, problems = {}, [], []
         for n in (n for n in NAMES if n not in gone):
             by, bad = load_converted(n, units)
-            path = DATA / f'{n}_scores.jsonl'
-            if bad or not path.is_file():
-                problems += bad or [f'{path.name} not found']
+            new, bad = ({}, bad) if bad else load_new_scores(n, by)
+            if bad:
+                problems += bad
                 continue
-            meta, rows = read_rows(path)
-            new = {**{h: s for h, s in original.items()}, **{r['sha']: r['score'] for r in rows}}
-            if meta.get('texts_sha256') != file_sha(DATA / f'{n}_texts.jsonl') or not all(r['new_sha'] in new for r in by.values()):
-                problems.append(f'{path.name}: does not belong to {n}_texts.jsonl')
-                continue
-            converted[n] = {h: new[r['new_sha']] for h, r in by.items()}
+            converted[n] = {h: new[r['new_sha']] if r['new_sha'] != h else original[h] for h, r in by.items()}
             header, q = quality_rows(n, units, by)
             quality += q
         fr.refuse(problems or ([] if converted else ['every converter is left out']))
