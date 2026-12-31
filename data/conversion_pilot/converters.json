@@ -1,0 +1,50 @@
+{
+ "note": "Pinned converters for docs/conversion_pilot.md. Sizes and hashes from PyPI and the Hugging Face file lists, read 2026-12-31. git_blob is the git object id of a small file. Models stay in ~/converters and are never put in this repository.",
+ "beam": 4,
+ "converters": {
+  "avro": {
+   "name": "avro.py",
+   "source": "https://pypi.org/project/avro.py/2026.12.24/",
+   "license": "MIT OR Apache-2.0",
+   "packages": {"avro-py": "2026.12.24"},
+   "folder": null,
+   "files": {},
+   "smoke": [["ami banglay gan gai", "আমি বাংলায় গান গাই"]]
+  },
+  "indicxlit": {
+   "name": "IndicXlit, roman to Bangla, community CTranslate2 conversion (int8)",
+   "source": "https://huggingface.co/manasdutta04/indicxlit-en-indic-ct2",
+   "original": "https://huggingface.co/ai4bharat/IndicXlit",
+   "revision": "80cae2d4fffd21b3263c0d5d82fabb1952d371e3",
+   "license": "MIT",
+   "packages": {"ctranslate2": "4.9.5", "PyYAML": "6.0.5", "numpy": "2.6.0"},
+   "folder": "indicxlit",
+   "files": {
+    "config.json": {"size": 222, "git_blob": "0537a6717377515c71fce1a92f9d72b99bdc0249"},
+    "source_vocabulary.json": {"size": 535, "git_blob": "b3ee6a69de8fe4db68b2a9e0e401891ccdc2fe33"},
+    "target_vocabulary.json": {"size": 9713, "git_blob": "7164b7f0fabefd26347591157408bae5510106f2"},
+    "model.bin": {"size": 12847421, "sha256": "8d80eaabee3bc4573a4fee01bd6beb9e16fe7f9df2caeb13981cdfc58b421640"}
+   },
+   "smoke": [["aaj amra notun", "আজ আমরা নতুন"]]
+  },
+  "m60": {
+   "name": "romanized-bengali-transliterator-60M",
+   "source": "https://huggingface.co/sk-community/romanized-bengali-transliterator-60M",
+   "revision": "80951f969cde2dd5ac492df706832d1d40f8c315",
+   "license": "MIT on its card; the card of a derived model (pritom-banik/banglish-to-bangla-finetuned) says CC-BY-NC 4.0. Used for non-commercial research with credit, not redistributed; dropped if the authors object.",
+   "credit": "Gharami et al. 2025, Modeling Romanized Hindi and Bengali: Dataset Creation and Multilingual LLM Integration, arXiv:2511.22769",
+   "packages": {"torch": "2.16.0", "transformers": "5.27.1", "safetensors": "0.8.0", "numpy": "2.6.0", "sentencepiece": "0.2.3"},
+   "folder": "m60",
+   "files": {
+    "config.json": {"size": 843, "git_blob": "6078f13eaa2fcb13ca12f84a8505cf07d324a292"},
+    "source.spm": {"size": 880105, "sha256": "3901d6d19ba62d01f810f4173ad2aa5bcab0039597986b0357e0f8c7ff511833"},
+    "target.spm": {"size": 880105, "sha256": "3901d6d19ba62d01f810f4173ad2aa5bcab0039597986b0357e0f8c7ff511833"},
+    "vocab.json": {"size": 1042676, "git_blob": "58f59be119503a9dddfde3d859f7d30f2a126142"},
+    "tokenizer_config.json": {"size": 1030, "git_blob": "b530d98a1589a78cbb765b1da99b19a64c6ecaa0"},
+    "special_tokens_map.json": {"size": 552, "git_blob": "a782b2f1cdab4d0bacb2dc0f85d02c4b1e31f0bd"},
+    "model.safetensors": {"size": 242247040, "sha256": "2d1ca62c0efdac3de6fee2c480f08118b73ed1bb89a2d6eb2b76f450cbe62812"}
+   },
+   "smoke": [["tumi kemon acho", "তুমি কেমন আছো"]]
+  }
+ }
+}

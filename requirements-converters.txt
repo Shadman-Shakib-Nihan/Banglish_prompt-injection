@@ -1,0 +1,5 @@
+# Added to .venv-detectors (Python 3.12, Apple silicon) for scripts/conversion_pilot.py. Same versions as data/conversion_pilot/converters.json.
+# Install with --no-deps --require-hashes, so that nothing the detectors use can change. PyYAML 6.0.5 and numpy are already there.
+avro-py==2026.12.24 --hash=sha256:67f3e58f92dad1578534dc5cee52797a654a1f833732cd5d202cfabd4b1688df
+ctranslate2==4.9.5 --hash=sha256:24541fb4782c0f3f4dea5fcdaa6cbcac07a8968143685fd92adbe62fd297ee64
+sentencepiece==0.2.3 --hash=sha256:9b39b16b889c9d3be4f00f1a0a4283ee81ad8af745d48023e5ab18c724019c08
