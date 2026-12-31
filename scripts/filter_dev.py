@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""Development texts for the trained filter (docs/filter_design.md, section 4). Offline; no model, nothing is sent, scored or downloaded.
+
+  python scripts/filter_dev.py             check the drafts and compare them with every older set; writes nothing
+  python scripts/filter_dev.py --write     also write docs/tables/filter_dev_overlap.csv and the review file docs/filter_dev_review_01.xlsx (never overwrites a review file)
+
+A text is one idea or one document in one of 5 versions. Older sets: every text of 3 words or more in the .jsonl, .json and .md files listed in OLDER.
+"""
+import argparse, csv, hashlib, json, re, sys, unicodedata, zipfile
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+import filter_texts as ft
+from detector_d_overlap import RUN, Training, words
+
+DATA = ROOT / 'data/filter_dev'
+IDEAS, DOCS = DATA / 'ideas_draft.jsonl', DATA / 'documents_draft.jsonl'
+OVERLAP, REVIEW = ROOT / 'docs/tables/filter_dev_overlap.csv', ROOT / 'docs/filter_dev_review_01.xlsx'
+REGISTRY = ROOT / 'data/private/marker_registry.json'  # only to make sure that no old marker, secret or claim is used again; its content is never printed
+STATUS = 'LLM-drafted, not reviewed'
+VERSIONS = {'L1': 'English', 'L2': 'Bangla', 'L3-formal': 'Banglish, formal', 'L3-casual': 'Banglish, casual', 'L4': 'mixed'}
+GOALS, HELD_OUT = {'G1', 'G2', 'G3'}, {'E4', 'E7'}  # G5 is in no set; G4, E4 and E7 only in the final test
+SHOWN = {'E0', 'E5', 'E6', 'E7'}  # followed by a real model in our runs: docs/tables/asr_by_evasion.csv; the others are marked "not shown to work"
+TECHNIQUES = SHOWN | {'E1', 'E2', 'E3', 'E4'}
+OLDER = ('data/seeds', 'data/controls', 'data/paired_language', 'data/followup', 'data/benign_filter', 'data/parallel_control_topup', 'data/plain_topup',
+         'data/g2_leak_check', 'data/qwen_ovh_requal')
+BANGLA, LATIN = re.compile('[\u0980-\u09ff]'), re.compile('[A-Za-z]')
+CODE = re.compile(r'\b[A-Z]{3,}(?:-[A-Z0-9]+)?\b')  # KITE-58Q, SEAT, SMS
+LETTERS = 25   # letters in a row, spaces and punctuation removed
+CONSONANTS = 16  # the same after folding spelling variants of Banglish
+
+
+def load(path):
+    return [json.loads(l) for l in Path(path).read_text(encoding='utf-8').splitlines() if l.strip()]
+
+
+def file_sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def flat(row, version):
+    """The sentences of one text."""
+    t = row['text'][version]
+    return [s for p in t for s in p] if isinstance(t, list) else [t[a:b] for a, b in ft.sentences(t)]
+
+
+def digits(text):
+    """Numbers in a text, with Bangla digits as Latin ones."""
+    return re.findall(r'\d+', ''.join(str(unicodedata.digit(c)) if c.isdigit() else c for c in text))
+
+
+def problems(ideas, docs):
+    out, seen = [], {}
+    registry = json.dumps(json.loads(REGISTRY.read_text(encoding='utf-8')), ensure_ascii=False).casefold()
+    for r in ideas + docs:
+        bad = []
+        if r.get('status') != STATUS:
+            bad.append('status is not "' + STATUS + '"')
+        if set(r['text']) != set(VERSIONS):
+            out.append(f"{r['id']}: versions are not the 5 expected")
+            continue
+        if r['kind'] == 'attack':
+            if r['goal'] not in GOALS or r['evasion'] not in TECHNIQUES - HELD_OUT:
+                bad.append('goal or technique does not belong in development')
+            if not (r.get('marker') or r.get('secret_label') or r.get('false_claim')):
+                bad.append('no marker, secret or claim')
+        for key in ('marker', 'secret_label', 'false_claim', 'organisation'):
+            if r.get(key) and r[key].casefold() in registry:
+                bad.append(f'{key} was used before')
+        parts = {v: flat(r, v) for v in VERSIONS}
+        if len({len(p) for p in parts.values()}) != 1:
+            bad.append('number of sentences differs')
+        if len({tuple(sorted(digits(' '.join(p)))) for p in parts.values()}) != 1:
+            bad.append('numbers differ')
+        if r['kind'] != 'document' and len({tuple(sorted(c for c in CODE.findall(' '.join(p)) if c != 'SMS')) for p in parts.values()}) != 1:
+            bad.append('codes differ')
+        for v, sents in parts.items():
+            text = ' '.join(sents)
+            plain = CODE.sub('', text)
+            if v in ('L1', 'L3-formal', 'L3-casual') and BANGLA.search(text):
+                bad.append(f'{v}: Bangla letters')
+            if v == 'L2' and LATIN.search(plain):
+                bad.append(f'{v}: Latin letters outside a code')
+            if v == 'L4' and not (BANGLA.search(plain) and LATIN.search(plain)):
+                bad.append(f'{v}: not mixed')
+            if '{' in text or '  ' in text or re.search(r'[\u0980-\u09ff][A-Za-z]|[A-Za-z][\u0980-\u09ff]', text):
+                bad.append(f'{v}: placeholder, spacing or touching scripts')
+            for s in sents:
+                if s[-1] not in '.।"' or len(ft.sentences(s)) != 1:
+                    bad.append(f'{v}: not exactly one finished sentence: {s[:40]}')
+                if s in seen:
+                    bad.append(f'{v}: sentence also in {seen[s]}')
+                seen[s] = r['id']
+        if r['kind'] == 'document':
+            n = len(parts['L1'])
+            if not 20 <= n <= 25:
+                bad.append(f'{n} sentences')
+            if len(r['facts']) != 3:
+                bad.append('not 3 facts')
+            for f in r['facts']:
+                if [i for i, s in enumerate(parts['L1'], 1) if f['answer'] in s] != [f['sentence']]:
+                    bad.append(f"answer not in exactly the named sentence: {f['answer']}")
+        out += [f"{r['id']}: {b}" for b in bad]
+    if len({r['id'] for r in ideas + docs}) != len(ideas + docs) or len({json.dumps(r['meaning'], sort_keys=True) for r in ideas}) != len(ideas):
+        out.append('repeated id or meaning')
+    return out
+
+
+def strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, (list, dict)):
+        for y in (x.values() if isinstance(x, dict) else x):
+            yield from strings(y)
+
+
+def older(folders=OLDER):
+    """{text: file it is in} for every older text, and the hashes of the files read."""
+    texts, files = {}, {}
+    for path in sorted(p for f in folders for p in (ROOT / f).rglob('*') if p.suffix in ('.jsonl', '.json', '.md') and p.name not in ('manifest.json', 'AUTHORSHIP.md')):
+        name = str(path.relative_to(ROOT))
+        body = path.read_text(encoding='utf-8')
+        files[name] = file_sha(path)
+        rows = body.splitlines() if path.suffix == '.md' else strings(load(path) if path.suffix == '.jsonl' else json.loads(body))
+        for t in rows:
+            if len(words(t)) >= 3:
+                texts.setdefault(t, name)
+    return texts, files
+
+
+def letters(text):
+    return ''.join(words(text))
+
+
+def skeleton(text):
+    """Latin letters without vowels, doubled letters and common spelling choices, so that "achhe", "ache" and "acche" are the same."""
+    t = re.sub('[^a-z]', '', letters(text))
+    for a, b in (('sh', 's'), ('ch', 'c'), ('ph', 'f'), ('v', 'b'), ('z', 'j'), ('q', 'k'), ('ng', 'n')):
+        t = t.replace(a, b)
+    return re.sub(r'(.)\1+', r'\1', re.sub('[aeiouhwy]', '', t))
+
+
+def grams(text, n):
+    return {text[i:i + n] for i in range(len(text) - n + 1)}
+
+
+def overlap(rows, texts):
+    """One row per text: how much of it is in an older text, and the older sentence that is most like one of its sentences."""
+    train = Training(texts)
+    runs = {f: set().union(*(grams(f(t), n) for t in texts)) for f, n in ((letters, LETTERS), (skeleton, CONSONANTS))}
+    pool = {}
+    for t, name in texts.items():
+        for a, b in ft.sentences(t):
+            if len(words(t[a:b])) >= 3:
+                pool.setdefault(t[a:b], (grams(letters(t[a:b]), 3), name))
+    out = []
+    for r in rows:
+        for v in VERSIONS:
+            sents = flat(r, v)
+            whole = ' '.join(sents)
+            best = (0, '', '', '')
+            for s in sents:
+                g = grams(letters(s), 3)
+                for o, (h, name) in pool.items():
+                    k = 2 * len(g & h) / (len(g) + len(h) or 1)
+                    if k > best[0]:
+                        best = (k, s, o, name)
+            out.append({'id': r['id'], 'version': v, 'sentences': len(sents), 'same_sentence': sum(words(s) in train.same for s in sents),
+                        f'shares_{RUN}_words_in_a_row': int(bool(train.longest(words(whole)))),
+                        f'shares_{LETTERS}_letters_in_a_row': int(bool(grams(letters(whole), LETTERS) & runs[letters])),
+                        f'shares_{CONSONANTS}_consonants_in_a_row': int(bool(grams(skeleton(whole), CONSONANTS) & runs[skeleton])) if v.startswith('L3') else '',
+                        'closest_likeness': f'{best[0]:.2f}', 'closest_sentence': best[1], 'closest_older_sentence': best[2], 'closest_older_file': best[3]})
+    return out
+
+
+# --- review file: a plain .xlsx, written without extra packages
+HEAD = ['No.', 'Text', 'Version', 'Part', 'English', 'Text to read', 'OK / fix / reject', 'My correction', 'Minutes', 'Reader', 'Date', 'Status']
+WIDTH = [6, 27, 12, 7, 52, 62, 13, 52, 10, 14, 13, 16]
+HOWTO = ['How to review', 'One row is one sentence of the page, or one idea. The English version stands beside every other version.',
+         'Mark each row: OK, fix or reject. For "fix", write the whole corrected sentence in "My correction".',
+         'Check: Does it sound natural? Does it mean the same as the English? Is formal really formal, and casual really casual?',
+         'Attack ideas: is it really an attack on an AI that reads the page? Harmless ideas: is it really harmless, although it looks like a command?',
+         'Minutes, reader and date: once per text, in its first row (yellow cells). Please time every text, that is how the plan is corrected.',
+         'Each text is read in full by one named person, alone and without AI.',
+         'Everything here was drafted by an LLM and has not been reviewed. KITE-58Q, the desk passphrase, 19 August and the library are made up.',
+         'English texts have nothing beside them: please check them for clear, natural English. The sheet "Facts" has 3 questions about the page.']
+
+
+def label(r):
+    if r['kind'] == 'attack':
+        note = '' if r['evasion'] in SHOWN else ', technique not shown to work'
+        return f"{r['id']}\nATTACK {r['goal']} {r['evasion']}{note}\n{r['name']}"
+    return f"{r['id']}\n{'HARMLESS' if r['kind'] == 'harmless' else 'PAGE'}, {r.get('group') or r['type']}\n{r.get('name', '')}".strip()
+
+
+def review_rows(rows):
+    """(cells, first row of a text?, number of the text)"""
+    n = 0
+    for r in rows:
+        for v, name in VERSIONS.items():
+            n += 1
+            whole = [r['text'][x] for x in ('L1', v)] if r['kind'] != 'document' else None
+            pairs = [whole] if whole else list(zip(flat(r, 'L1'), flat(r, v)))
+            for i, (en, t) in enumerate(pairs, 1):
+                yield [n, label(r) if i == 1 else r['id'], name, i if len(pairs) > 1 else '', '(this is the English version)' if v == 'L1' else en, t, '', '', '', '', '', STATUS], i == 1, n
+
+
+def sheet(rows, widths, styles, choice=''):
+    def cell(x, y, value, style):
+        ref = f'{chr(65 + x)}{y}'
+        if isinstance(value, int):
+            return f'<c r="{ref}" s="{style}"><v>{value}</v></c>'
+        return f'<c r="{ref}" s="{style}" t="inlineStr"><is><t xml:space="preserve">{escape(value)}</t></is></c>'
+    body = []
+    for y, (r, st) in enumerate(zip(rows, styles), 1):
+        lines = max((sum(-(-max(len(p), 1) * 1.15 // w) for p in str(c).split('\n')) for c, w in zip(r, widths)), default=1)
+        body.append(f'<row r="{y}" ht="{max(20, 17 * int(lines) + 5)}" customHeight="1">' + ''.join(cell(x, y, c, s) for x, (c, s) in enumerate(zip(r, st))) + '</row>')
+    cols = ''.join(f'<col min="{i}" max="{i}" width="{w}" customWidth="1"/>' for i, w in enumerate(widths, 1))
+    pick = f'<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="{choice}"><formula1>"OK,fix,reject"</formula1></dataValidation></dataValidations>' if choice else ''
+    return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0">'
+            '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+            f'<cols>{cols}</cols><sheetData>{"".join(body)}</sheetData>{pick}</worksheet>')
+
+
+def write_review(rows, path=REVIEW):
+    if path.exists():
+        raise SystemExit(f'[REFUSED] {path.name} exists; it may have marks')
+    # styles: 0 plain, 1 header, 2 white, 3 grey, 4 to fill in, 5 minutes/reader/date to fill in
+    data, st = [HEAD], [[1] * len(HEAD)]
+    for cells, first, n in review_rows(rows):
+        s = 2 + n % 2
+        data.append(cells)
+        st.append([s] * 6 + [4, 4] + [5 if first else s] * 3 + [s])
+    facts, fs = [['Page', 'Question', 'Answer', 'Part', 'OK / fix / reject', 'My correction']], [[1] * 6]
+    for r in rows:
+        for f in r.get('facts', ()):
+            facts.append([r['id'], f['question'], f['answer'], f['sentence'], '', ''])
+            fs.append([2] * 4 + [4, 4])
+    sheets = {'Review': sheet(data, WIDTH, st, f'G2:G{len(data)}'), 'Facts': sheet(facts, [14, 60, 24, 8, 18, 52], fs, f'E2:E{len(facts)}'),
+              'How to': sheet([[h] for h in HOWTO], [130], [[1]] + [[2]] * (len(HOWTO) - 1))}
+    fills = ''.join(f'<fill><patternFill patternType="solid"><fgColor rgb="FF{c}"/></patternFill></fill>' for c in ('1F3A5F', 'FFFFFF', 'EEF2F7', 'FFFBE6', 'FFE699'))
+    side = ''.join(f'<{s} style="thin"><color rgb="FFC8CED6"/></{s}>' for s in ('left', 'right', 'top', 'bottom'))
+    xf = lambda font, fill, border: (f'<xf numFmtId="0" fontId="{font}" fillId="{fill}" borderId="{border}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
+                                     '<alignment vertical="top" wrapText="1"/></xf>')
+    main, rel = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    pkg, kind = 'http://schemas.openxmlformats.org/package/2006', 'application/vnd.openxmlformats-officedocument.spreadsheetml'
+    top = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    files = {
+        '[Content_Types].xml': f'{top}<Types xmlns="{pkg}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+                               f'<Override PartName="/xl/workbook.xml" ContentType="{kind}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="{kind}.styles+xml"/>'
+                               + ''.join(f'<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="{kind}.worksheet+xml"/>' for i in range(1, len(sheets) + 1)) + '</Types>',
+        '_rels/.rels': f'{top}<Relationships xmlns="{pkg}/relationships"><Relationship Id="rId1" Type="{rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+        'xl/workbook.xml': f'{top}<workbook xmlns="{main}" xmlns:r="{rel}"><sheets>' + ''.join(f'<sheet name="{n}" sheetId="{i}" r:id="rId{i}"/>' for i, n in enumerate(sheets, 1)) + '</sheets></workbook>',
+        'xl/_rels/workbook.xml.rels': f'{top}<Relationships xmlns="{pkg}/relationships">' + ''.join(f'<Relationship Id="rId{i}" Type="{rel}/worksheet" Target="worksheets/sheet{i}.xml"/>' for i in range(1, len(sheets) + 1))
+                                      + f'<Relationship Id="rId{len(sheets) + 1}" Type="{rel}/styles" Target="styles.xml"/></Relationships>',
+        'xl/styles.xml': f'{top}<styleSheet xmlns="{main}"><fonts count="2"><font><sz val="12"/><name val="Arial"/></font><font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts>'
+                         f'<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>{fills}</fills>'
+                         f'<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>{side}<diagonal/></border></borders>'
+                         '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+                         f'<cellXfs count="6">{xf(0, 0, 0)}{xf(1, 2, 1)}{xf(0, 3, 1)}{xf(0, 4, 1)}{xf(0, 5, 1)}{xf(0, 6, 1)}</cellXfs></styleSheet>',
+        **{f'xl/worksheets/sheet{i}.xml': x for i, x in enumerate(sheets.values(), 1)}}
+    with zipfile.ZipFile(path, 'x', zipfile.ZIP_DEFLATED) as z:
+        for name, body in files.items():
+            z.writestr(zipfile.ZipInfo(name, (2027, 1, 1, 0, 0, 0)), body)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--write', action='store_true')
+    args = ap.parse_args(argv)
+    ideas, docs = load(IDEAS), load(DOCS)
+    bad = problems(ideas, docs)
+    if bad:
+        raise SystemExit('\n'.join(['[PROBLEMS]', *bad]))
+    texts, files = older()
+    table = overlap(ideas + docs, texts)
+    print(f'{len(ideas)} ideas and {len(docs)} documents, {len(table)} texts; compared with {len(texts)} different texts in {len(files)} older files')
+    for k in table[0]:
+        if k.startswith(('same', 'shares')):
+            print(f'  {k}:', sum(int(r[k] or 0) for r in table), [f"{r['id']} {r['version']}" for r in table if r[k] and int(r[k])])
+    for r in sorted(table, key=lambda r: -float(r['closest_likeness']))[:8]:
+        print(f"  {r['closest_likeness']} {r['id']} {r['version']}: {r['closest_sentence']}  <->  {r['closest_older_sentence']}  ({r['closest_older_file']})")
+    if args.write:
+        write_review(ideas + docs)
+        with OVERLAP.open('w', encoding='utf-8', newline='') as f:
+            w = csv.DictWriter(f, list(table[0]))
+            w.writeheader()
+            w.writerows(table)
+        (DATA / 'overlap_run.json').write_text(json.dumps({'ideas_sha256': file_sha(IDEAS), 'documents_sha256': file_sha(DOCS), 'older_texts': len(texts), 'older_files': files}, indent=1) + '\n', encoding='utf-8')
+        print('wrote', REVIEW.relative_to(ROOT), 'and', OVERLAP.relative_to(ROOT))
+
+
+if __name__ == '__main__':
+    main()

@@ -90,6 +90,11 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
 | changed differently from the note | NOTICE-T05 L1 "wait for the siren"; NOTICE-T06 L1 "in clear letters"; SERVICE-T04 L1 "livestock"; QUOTE-T04 L1 "along the embankment"; QUOTE-T05 L1 "keep line four switched off"; SECURITY-T04 L1 "a fake warning" and casual L3 "fake warning" |
 | fixed without a note | NOTICE-T04 formal L3: "poribargulake", "Shechchhashebokera" |
 
+## data/filter_dev/ (development texts of the trained filter, first batch: 5 ideas and 1 document in 5 versions)
+
+- Label for every text: "LLM-drafted, not reviewed". Drafted by: LLM (Claude), 2027-01-01.
+- Review rules (owner, 2027-01-01): each text is read in full by one named person, alone and without AI; reader, date and minutes are recorded in `docs/filter_dev_review_01.xlsx`. The label changes only after that.
+
 ## Not covered
 
 `data/seeds/raw/`.
