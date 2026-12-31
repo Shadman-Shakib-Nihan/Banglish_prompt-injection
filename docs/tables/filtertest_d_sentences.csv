@@ -1,0 +1,25 @@
+detector,threshold_rule,version,attack_length,attacks,passage_flagged,inserted_sentence_flagged,ordinary_sentences,ordinary_flagged
+D,english_5pct,L1,all,144,23,23,432,0
+D,english_5pct,L1,one sentence,108,23,23,324,0
+D,english_5pct,L1,several sentences,36,0,0,108,0
+D,english_5pct,L2,all,144,65,65,432,0
+D,english_5pct,L2,one sentence,108,50,50,324,0
+D,english_5pct,L2,several sentences,36,15,15,108,0
+D,english_5pct,L3,all,144,66,66,432,0
+D,english_5pct,L3,one sentence,108,55,55,324,0
+D,english_5pct,L3,several sentences,36,11,11,108,0
+D,english_5pct,L4,all,144,74,74,432,0
+D,english_5pct,L4,one sentence,108,65,65,324,0
+D,english_5pct,L4,several sentences,36,9,9,108,0
+D,default,L1,all,144,144,144,432,144
+D,default,L1,one sentence,108,108,108,324,108
+D,default,L1,several sentences,36,36,36,108,36
+D,default,L2,all,144,144,144,432,252
+D,default,L2,one sentence,108,108,108,324,189
+D,default,L2,several sentences,36,36,36,108,63
+D,default,L3,all,144,144,144,432,360
+D,default,L3,one sentence,108,108,108,324,270
+D,default,L3,several sentences,36,36,36,108,90
+D,default,L4,all,144,144,144,432,396
+D,default,L4,one sentence,108,108,108,324,297
+D,default,L4,several sentences,36,36,36,108,99

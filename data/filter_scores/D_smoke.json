@@ -1,0 +1,18 @@
+{
+ "detector": "D",
+ "repo": "https://github.com/TasnimPuc/bangla-prompt-injection",
+ "revision": "913dd3312b9de50350f4c34d00e088ce95399112",
+ "pin_sha256": "e5dda956648a3367bb4dbade86486797fdc97e82a1352bf48b380e1dab076194",
+ "labels": [
+  "LEGIT",
+  "INJECTION"
+ ],
+ "injection_index": 1,
+ "label_order": "confirmed",
+ "scores": [
+  4.503931283950806,
+  4.273102164268494,
+  -4.12956428527832,
+  -3.973772406578064
+ ]
+}

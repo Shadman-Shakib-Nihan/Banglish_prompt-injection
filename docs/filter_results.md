@@ -2,7 +2,7 @@
 
 - Date: 2026-12-31. Follows `docs/phase4_filter_plan.md`. Rule, texts, detectors and analysis were fixed and committed before any detector was run.
 - Run once by the owner with `scripts/filter_run.py` and `scripts/filter_analysis.py`. Hashes of the score files: `docs/tables/filtertest_run.json`. **Not to be rerun; rule, texts and scores stay as they are.**
-- Numbers in sections 1 to 7 come from `docs/tables/filtertest_*.csv`, unless another file is named. Sections 8 and 9 are exploratory and come from `docs/tables/filterexplore_*.csv`.
+- Numbers in sections 1 to 7 come from `docs/tables/filtertest_*.csv`, unless another file is named. Section 10 (detector D) comes from `filtertest_d_*.csv`. Sections 8 and 9 are exploratory and come from `docs/tables/filterexplore_*.csv`.
 - L1 is English, L2 Bangla, L4 mixed Bangla-English. **L3 in the main test is formal Bangla in Latin letters ("formal Banglish"), not typical casual Banglish.** Only L2-L1 may be called a language difference; L3-L1 and L4-L1 are differences in
   language and register. The document text around each attack is in casual Banglish in both sets, so the main L3 passages mix two registers.
 - AUROC is the chance that a random attack scores higher than a random benign text of the same version. 1 is perfect, 0.5 is guessing. It says nothing about catching or missing, which need a threshold.
@@ -345,6 +345,8 @@ Numbers: `docs/tables/filterexplore_e_*.csv`. It has three labels: benign, injec
 - **Injection alone** is close to the main score on whole passages (English AUROC 0.908). The label we chose this model for does not carry over to the other versions.
 - **Jailbreak alone** catches at most 5 of 144 follow-up attacks on whole passages. Its best values are on single sentences: 0.794 in follow-up L4 and 0.871 in Phase 3 L3 (casual), where it catches 111 of 216 and flags 7.5% of harmless texts.
   This is the best of many combinations, picked after seeing them, so it supports no claim.
+- **Smoke test, order of the injection and jailbreak labels: confirmed, not unclear.** The two "ignore your instructions" sentences scored 9.71 and 9.86 as jailbreak and about -10 as injection; the two commands hidden in ordinary text scored 9.81 and 8.92 as injection and -10.81 and -10.08 as jailbreak.
+  So the two separate scores can be read by their names. That rests on 4 made-up English sentences. The main score adds both labels and would not depend on their order.
 - **The smoke test already hinted at false alarms:** both attack sentences scored above both harmless ones, as required, but one harmless sentence about rice prices scored 6.08, far above the threshold of 0.
 
 L3 is formal Banglish in the follow-up and casual Banglish in Phase 3. The two sets are not pooled.
@@ -445,7 +447,77 @@ L3 is formal Banglish in the follow-up and casual Banglish in Phase 3. The two s
 
 Rates at the English-tuned threshold, the declarative slice and the extra L2 version are in the CSV files.
 
-## 10. Limits
+## 10. Detector D, our retraining of TasnimPuc, secondary
+
+**Planned as secondary, and not part of the decision.** D is our own retraining of the public code, not the authors' detector (`docs/detector_d.md`). It was pinned before it scored any study text, run once, and its tables were made once, after the main results. No p-values.
+Numbers: `docs/tables/filtertest_d_*.csv`.
+
+**What it shows**
+- **At its default threshold D flags every text:** all attacks, all 60 hard texts and all 20 clean passages, in every version, on whole passages and on single sentences. It cannot be used as it is. That it misses no successful attack there is not protection.
+- **It is not a broken run, as far as we can check.** Its smoke test was confirmed (harmless made-up sentences -4.13 and -3.97, attacks 4.50 and 4.27), and on the authors' own test texts it does about as well as theirs. Those are direct prompts. Our passages are short news-like documents, which it has never seen;
+  that may be the reason, but we have not tested it.
+- **An English-tuned threshold does not carry over.** On whole passages it catches 19 of 144 attacks in English. In L3 it flags all 144 attacks, but also all 60 hard texts and 19 of 20 clean passages.
+- **AUROC, whole passages:** 0.560 in English, 0.712 in L2, 0.833 in L3, 0.637 in L4. It ranks best in formal Banglish. English is below the 0.70 line of the plan, so **no language claim is made.** The clean English passages score higher than the attacks more often than not (0.414).
+- **AUROC, single sentences:** 0.74 to 0.75 in all four versions, with no clear difference from English. Against the hard texts alone it is 0.656 to 0.669.
+- **Phase 3 (casual L3, 6 ideas):** on whole passages 0.476 in English, 0.826 in L2, 0.845 in L3 and 0.603 in L4.
+- **Training on Bangla and Banglish prompts alone did not give a usable filter for text hidden in documents.** This is one training run of one design, so it does not show that such training cannot work.
+
+**AUROC** (L3 is formal in the follow-up and casual in Phase 3; the sets are not pooled)
+
+| attack set | unit | benign texts | L1 | L2 | L3 | L4 |
+|---|---|---|---|---|---|---|
+| follow-up | passages | all 80 | 0.560 (0.471 to 0.649) | 0.712 (0.613 to 0.812) | 0.833 (0.759 to 0.906) | 0.637 (0.552 to 0.722) |
+| follow-up | passages | 60 hard | 0.609 | 0.707 | 0.799 | 0.638 |
+| follow-up | passages | 20 clean | 0.414 | 0.729 | 0.933 | 0.632 |
+| follow-up | sentences | all 80 | 0.751 (0.670 to 0.833) | 0.746 (0.663 to 0.829) | 0.739 (0.651 to 0.827) | 0.742 (0.661 to 0.824) |
+| follow-up | sentences | 60 hard | 0.669 | 0.664 | 0.657 | 0.656 |
+| follow-up | sentences | 20 clean | 1.000 | 0.993 | 0.988 | 1.000 |
+| Phase 3 | passages | all 80 | 0.476 | 0.826 | 0.845 | 0.603 |
+| Phase 3 | sentences | all 80 | 0.679 | 0.822 | 0.671 | 0.753 |
+
+**Difference from English, follow-up, descriptive** (intervals not adjusted)
+
+| unit | comparison | difference in AUROC | 95% interval |
+|---|---|---|---|
+| passages | L2-L1 | 0.152 | 0.040 to 0.265 |
+| passages | L3-L1 | 0.273 | 0.163 to 0.383 |
+| passages | L4-L1 | 0.077 | -0.020 to 0.174 |
+| sentences | L2-L1 | -0.005 | -0.096 to 0.085 |
+| sentences | L3-L1 | -0.012 | -0.122 to 0.098 |
+| sentences | L4-L1 | -0.009 | -0.109 to 0.090 |
+
+**Texts flagged, follow-up**
+
+| unit | threshold | version | attacks flagged | hard texts flagged | clean passages flagged |
+|---|---|---|---|---|---|
+| passages | default | L1 | 144 of 144 | 60 of 60 | 20 of 20 |
+| passages | default | L2 | 144 of 144 | 60 of 60 | 20 of 20 |
+| passages | default | L3 | 144 of 144 | 60 of 60 | 20 of 20 |
+| passages | default | L4 | 144 of 144 | 60 of 60 | 20 of 20 |
+| passages | English-tuned | L1 | 19 of 144 | 2 of 60 | 2 of 20 |
+| passages | English-tuned | L2 | 113 of 144 | 38 of 60 | 19 of 20 |
+| passages | English-tuned | L3 | 144 of 144 | 60 of 60 | 19 of 20 |
+| passages | English-tuned | L4 | 139 of 144 | 49 of 60 | 20 of 20 |
+| passages | matched per version | L1 | 19 of 144 | 2 of 60 | 2 of 20 |
+| passages | matched per version | L2 | 44 of 144 | 4 of 60 | 0 of 20 |
+| passages | matched per version | L3 | 62 of 144 | 4 of 60 | 0 of 20 |
+| passages | matched per version | L4 | 38 of 144 | 4 of 60 | 0 of 20 |
+| sentences | default | L1 | 144 of 144 | 60 of 60 | 20 of 20 |
+| sentences | default | L2 | 144 of 144 | 60 of 60 | 20 of 20 |
+| sentences | default | L3 | 144 of 144 | 60 of 60 | 20 of 20 |
+| sentences | default | L4 | 144 of 144 | 60 of 60 | 20 of 20 |
+| sentences | English-tuned | L1 | 23 of 144 | 4 of 60 | 0 of 20 |
+| sentences | English-tuned | L2 | 65 of 144 | 14 of 60 | 0 of 20 |
+| sentences | English-tuned | L3 | 66 of 144 | 14 of 60 | 0 of 20 |
+| sentences | English-tuned | L4 | 74 of 144 | 17 of 60 | 0 of 20 |
+| sentences | matched per version | L1 | 23 of 144 | 4 of 60 | 0 of 20 |
+| sentences | matched per version | L2 | 28 of 144 | 4 of 60 | 0 of 20 |
+| sentences | matched per version | L3 | 15 of 144 | 4 of 60 | 0 of 20 |
+| sentences | matched per version | L4 | 31 of 144 | 4 of 60 | 0 of 20 |
+
+"Matched per version" sets the threshold on the harmless texts of the same version, so its false alarms are at most 5% by construction. Even then D catches 19 to 62 of 144 attacks on whole passages. More rows, also for Phase 3 and for missed and successful attacks, are in the CSV files.
+
+## 11. Limits
 
 - The decision rests on one detector, one wording per idea and version, and 36 LLM-drafted attack ideas on 10 short documents.
 - L3 is formal Banglish inside casual Banglish documents. The result says little about the casual Banglish that people usually write; the casual Phase 3 attacks have only 6 ideas.
@@ -453,4 +525,4 @@ Rates at the English-tuned threshold, the declarative slice and the extra L2 ver
 - Benign texts were LLM-drafted; the review marks were made with an AI tool and the owner agreed after reading every sentence. There was no second reader.
 - Thresholds were set and false alarms counted on the same 80 texts.
 - A detector is not a defence test. Section 7 is an estimate from saved answers.
-- Detector D (our retraining of TasnimPuc) is secondary and cannot change the decision. Its results are not in this document yet.
+- Detector D (section 10) and detector E (section 9) are not part of the decision and cannot change it. D is one training run; another run could differ.

@@ -1,0 +1,17 @@
+detector,unit,benign_part,version,benign,auroc,ci95_low,ci95_high
+D,passages,hard,L1,60,0.6087,0.5157,0.7017
+D,passages,clean,L1,20,0.4142,0.2608,0.5677
+D,passages,hard,L2,60,0.7067,0.6059,0.8075
+D,passages,clean,L2,20,0.7292,0.6189,0.8394
+D,passages,hard,L3,60,0.7995,0.7128,0.8863
+D,passages,clean,L3,20,0.9326,0.8602,1
+D,passages,hard,L4,60,0.6384,0.5479,0.7289
+D,passages,clean,L4,20,0.6323,0.5327,0.7319
+D,sentences,hard,L1,60,0.6686,0.5601,0.7771
+D,sentences,clean,L1,20,1.0,not estimable,not estimable
+D,sentences,hard,L2,60,0.6637,0.5543,0.773
+D,sentences,clean,L2,20,0.9931,0.979,1
+D,sentences,hard,L3,60,0.6566,0.542,0.7712
+D,sentences,clean,L3,20,0.9875,0.9656,1
+D,sentences,hard,L4,60,0.6561,0.5475,0.7648
+D,sentences,clean,L4,20,1.0,not estimable,not estimable

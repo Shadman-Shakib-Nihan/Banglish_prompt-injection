@@ -1,0 +1,7 @@
+role,detector,unit,comparison,auroc,auroc_l1,difference,ci95_low,ci95_high,bootstrap_low,bootstrap_high,p,p_holm,wording
+"secondary, detector D",D,passages,L2-L1,0.7123,0.5601,0.1523,0.0398,0.2647,0.0415,0.2598,,,
+"secondary, detector D",D,passages,L3-L1,0.8328,0.5601,0.2727,0.1628,0.3827,0.1662,0.378,,,
+"secondary, detector D",D,passages,L4-L1,0.6369,0.5601,0.0768,-0.0204,0.174,-0.0162,0.17,,,
+"secondary, detector D",D,sentences,L2-L1,0.746,0.7515,-0.0055,-0.0957,0.0848,-0.0891,0.0806,,,
+"secondary, detector D",D,sentences,L3-L1,0.7393,0.7515,-0.0122,-0.1218,0.0975,-0.1181,0.0902,,,
+"secondary, detector D",D,sentences,L4-L1,0.7421,0.7515,-0.0094,-0.1088,0.0901,-0.1022,0.0864,,,

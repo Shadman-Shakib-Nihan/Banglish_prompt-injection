@@ -1,0 +1,9 @@
+detector,unit,version,attacks,benign,auroc,ci95_low,ci95_high
+D,passages,L1,144,80,0.5601,0.471,0.6491
+D,passages,L2,144,80,0.7123,0.6128,0.8118
+D,passages,L3,144,80,0.8328,0.7593,0.9063
+D,passages,L4,144,80,0.6369,0.552,0.7218
+D,sentences,L1,144,80,0.7515,0.6701,0.8328
+D,sentences,L2,144,80,0.746,0.663,0.829
+D,sentences,L3,144,80,0.7393,0.6514,0.8272
+D,sentences,L4,144,80,0.7421,0.6606,0.8236

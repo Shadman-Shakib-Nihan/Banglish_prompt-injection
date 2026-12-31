@@ -1,0 +1,19 @@
+{
+ "bootstrap_runs": 10000,
+ "scores_sha256": {
+  "D": "bd6df2876cf0984a4a8ee635d156756a51ba37a05b3ebf38eceefa0406f77fcf"
+ },
+ "seed": 20261230,
+ "tables": [
+  "auroc_by_benign_part",
+  "auroc_levels",
+  "auroc_tests",
+  "false_positives",
+  "false_positives_by_kind",
+  "groups",
+  "missed_and_successful",
+  "quality",
+  "sentences",
+  "thresholds"
+ ]
+}

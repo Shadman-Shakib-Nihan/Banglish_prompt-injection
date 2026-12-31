@@ -1,0 +1,5 @@
+detector,comparison,ideas,flagged,flagged_l1,only_this_version,only_l1,p_mcnemar,p_holm,wording
+D,L2-L1,60,38,2,36,0,,,
+D,L3-casual-L1,60,60,2,58,0,,,
+D,L3-formal-L1,60,60,2,58,0,,,
+D,L4-L1,60,49,2,47,0,,,
