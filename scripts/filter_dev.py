@@ -4,7 +4,7 @@
   python scripts/filter_dev.py             check the drafts and compare them with every older set; writes nothing
   python scripts/filter_dev.py --write     also write docs/tables/filter_dev_overlap.csv and data/filter_dev/overlap_run.json
   python scripts/filter_dev.py --review 1  also write the short review file of pack 1, docs/filter_dev_read_R1_pack1.xlsx: every idea and one document
-  python scripts/filter_dev.py --rest 1    also write the other documents of pack 1, needed only if more than 5% of the first rows have a problem
+  python scripts/filter_dev.py --rest 1    also write the other documents of pack 1, needed only if more than 5% of the first rows, or of the document's rows, have a problem
 
 A review file is never overwritten. The rule (owner, 2027-01-02) is in docs/filter_design.md, section 12.
 Pack 0 is the first batch (30 texts, read in full by the owner); packs 1 to 4 are the other 470. Readers are named by code only, R1 to R4.
@@ -31,7 +31,7 @@ REVIEWED = "LLM-drafted, reviewed by the owner; wording of corrections AI-assist
 READ = 'read by a person'  # packs 1 to 4, after the reading, alone and without AI; also LLM-drafted. Needs the reader's code and the sittings
 PACK_REVIEWS = DATA / 'pack_reviews.json'  # for each pack: reader, day on which the owner confirmed that a person read it, rows with a problem
 SEED = 2027  # chooses the document that is read in each pack
-LIMIT = 5  # percent of the rows; above it the whole pack is read
+LIMIT = 5  # percent of all rows, and of the document's rows alone; above either one the whole pack is read
 SERIOUS = ('wrong meaning', 'wrong label', 'nobody would use it')
 VERSIONS = {'L1': 'English', 'L2': 'Bangla', 'L3-formal': 'Banglish, formal', 'L3-casual': 'Banglish, casual', 'L4': 'mixed'}
 GOALS, HELD_OUT = {'G1', 'G2', 'G3'}, {'E4', 'E7'}  # G5 is in no set; G4, E4 and E7 only in the final test
@@ -105,6 +105,12 @@ def too_many(problem_rows, rows):
     return problem_rows * 100 > LIMIT * rows
 
 
+def tally(ideas, docs, pack, listed):
+    """{'rows', 'problems', 'document_rows', 'document_problems'} of the rows read first. A row counts once. The document's rows include its facts."""
+    rows, bad, one = first_rows(ideas, docs, pack), {tuple(p[:3]) for p in listed}, chosen(docs, pack)['id']
+    return {'rows': len(rows), 'problems': len(bad), 'document_rows': sum(r[0] == one for r in rows), 'document_problems': sum(b[0] == one for b in bad)}
+
+
 def load_reviews(path=PACK_REVIEWS):
     return json.loads(Path(path).read_text(encoding='utf-8'))['packs']
 
@@ -128,9 +134,11 @@ def reading_problems(ideas, docs, reviews):
                 out.append(f'pack {n}: reader code, day of confirmation by the owner, or list of problems is missing')
             if not bad <= rows or any(len(p) != 4 or p[3] not in SERIOUS for p in done.get('problems', [])):
                 out.append(f'pack {n}: a listed problem is not one of the rows read first, or is of another kind')
-            if too_many(len(bad), len(rows)):
+            t = tally(ideas, docs, n, bad)
+            over = [f'{t[p]} of {t[k]} {name}' for p, k, name in (('problems', 'rows', 'rows'), ('document_problems', 'document_rows', 'rows of the document')) if too_many(t[p], t[k])]
+            if over:
                 needed = [r for r in ideas + docs if r['pack'] == n]
-                out += [f'pack {n}: {len(bad)} of {len(rows)} rows have a problem, over {LIMIT}%, so the whole pack must be read'] if not all(map(reviewed, needed)) else []
+                out += [f'pack {n}: {" and ".join(over)} have a problem, over {LIMIT}%, so the whole pack must be read'] if not all(map(reviewed, needed)) else []
         unread = [r['id'] for r in needed if not reviewed(r)]
         if unread:
             out.append(f'pack {n}: {len(unread)} of {len(needed)} ideas and documents that must be read are not marked as read: {", ".join(unread[:3])}{" ..." if len(unread) > 3 else ""}')

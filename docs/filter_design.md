@@ -315,7 +315,7 @@ Compared at the same number of harmless documents flagged, 13 of 275 pooled (sec
 
 | part | what is read | sentences | hours |
 |---|---|---|---|
-| **stage 1: development, 500 texts** | first batch in full; packs 1 to 4: every idea and one document each, all if over 5% have a problem *(changed 2027-01-02)* | packs 1 to 4: 815, and 12 facts; at most 2,340, and 57 facts | **4 to 5, at most 11 to 14** |
+| **stage 1: development, 500 texts** | first batch in full; packs 1 to 4: every idea and one document each, all if over 5% of the rows, or of the document's rows, have a problem *(changed 2027-01-02)* | packs 1 to 4: 815, and 12 facts; at most 2,340, and 57 facts | **4 to 5, at most 11 to 14** |
 | stage 2: final test, 800 texts | everything | about 5,150, and 120 facts | 23 to 31 |
 | stage 2: training, 1,900 texts | a quarter, chosen at random; more if over 5% need a fix | about 2,150 of 8,600 | 9 to 12 |
 | **total, if we go on** | | | **36 to 48, at most 43 to 57** |
@@ -337,21 +337,22 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 
 1. One reader for each pack reads **every idea** and **every row of one document**, in all 5 versions, and that document's facts. Alone and without AI, as before.
 2. The script chooses the document: the lowest SHA-256 of "2027|document id" in the pack. The texts play no part in it.
-3. **If more than 5% of those rows have a wrong meaning, a wrong label, or wording nobody would use, the whole pack is read.** Spelling and "a better word" are corrected but do not count. Problems are counted as marked, before any correction. Ideas, document and facts are counted together; a fact is one row.
+3. **If more than 5% of all those rows, or more than 5% of the document's rows alone, have a wrong meaning, a wrong label, or wording nobody would use, the whole pack is read.** *(The limit for the document alone was added by the owner on 2027-01-02, before any short file had come back.)* Spelling and "a better word" are corrected but do not count. Problems are counted as marked, before any correction. A fact is one row and belongs to the document.
 4. Each text is marked **"read by a person"** or **"LLM-drafted, not read"**. The paper gives the number of each. The first batch keeps its longer label and counts as read.
 5. **A pack counts only after the owner has confirmed that a person read it.** *(Our addition, because of the pack 3 file below.)* The day is stored in `data/filter_dev/pack_reviews.json`, with the rows that had a problem.
 
-| pack | reader | ideas | document to read | rows with facts | whole pack from | file |
-|---|---|---|---|---|---|---|
-| 1 | R1 | 19 | DEV-D-005, minutes of a meeting | 203 | 11 problems | `docs/filter_dev_read_R1_pack1.xlsx` |
-| 2 | R2 | 19 | DEV-D-009, recipe | 198 | 10 | `docs/filter_dev_read_R2_pack2.xlsx` |
-| 3 | R3 | 18 | DEV-D-016, job advertisement | 193 | 10 | `docs/filter_dev_read_R3_pack3.xlsx` |
-| 4 | R4 | 19 | DEV-D-018, user manual | 198 | 10 | `docs/filter_dev_read_R4_pack4.xlsx` |
+| pack | reader | ideas | document to read | rows with facts | of these, document | whole pack from | file |
+|---|---|---|---|---|---|---|---|
+| 1 | R1 | 19 | DEV-D-005, minutes of a meeting | 203 | 108 | 11 problems in all, or 6 in the document | `docs/filter_dev_read_R1_pack1.xlsx` |
+| 2 | R2 | 19 | DEV-D-009, recipe | 198 | 103 | 10, or 6 | `docs/filter_dev_read_R2_pack2.xlsx` |
+| 3 | R3 | 18 | DEV-D-016, job advertisement | 193 | 103 | 10, or 6 | `docs/filter_dev_read_R3_pack3.xlsx` |
+| 4 | R4 | 19 | DEV-D-018, user manual | 198 | 103 | 10, or 6 | `docs/filter_dev_read_R4_pack4.xlsx` |
 
 - **Reading time at the planned pace: about 4 to 5 hours together,** about 1 hour for each reader (815 sentences and 12 facts). Still a guess; the sittings will show it.
 - **If no pack goes over 5%:** 425 of the 500 texts are read by a person, and 75 are not (15 documents in 5 versions, 1,525 sentences). All attacks and all harmless ideas are read.
-- **What the rule cannot show:** one document stands for 3 or 4 others, and ideas and document are counted together. 9 bad rows among the 100 of a document still pass. Errors in unread documents would mostly affect how many harmless documents are flagged and how many facts are kept.
+- **What the rule cannot show:** one document stands for 3 or 4 others, which may be better or worse. 5 bad rows in the document still pass. Errors in unread documents would mostly affect how many harmless documents are flagged and how many facts are kept.
 - **A marked pack 3 file came back on 2027-01-02. It is not a confirmed human review** (owner). It is not used and not in the repository. Pack 3 is still to be read.
+- The short files were made before the limit for the document was added, and stay as they are. Their guide names only the 5% of all rows; what the reader does is the same.
 - The long files `docs/filter_dev_review_pack1.xlsx` to `pack4.xlsx` are replaced by the short ones. If a pack goes over 5%, the script writes a file with its other documents (`filter_dev.py --rest N`).
 - The check before stage 1 and 1b, and the one in the Kaggle notebook, follow this rule.
 

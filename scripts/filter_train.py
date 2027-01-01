@@ -34,13 +34,13 @@ def load_package(path):
     for n in PACKS:
         x = reading.get(n, {})
         one = by.get(x.get('document'), {})
-        if not x.get('confirmed_by_owner') or not x.get('rows') or 'problems' not in x or one.get('kind') != 'document' or str(one.get('pack')) != n:
+        if not x.get('confirmed_by_owner') or not x.get('rows') or not x.get('document_rows') or 'problems' not in x or 'document_problems' not in x or one.get('kind') != 'document' or str(one.get('pack')) != n:
             bad.append(f'pack {n}: no confirmed reading is recorded')
             reading = {**reading, n: {}}
 
     def may_be_unread(r):
         x = reading.get(str(r.get('pack')), {})
-        return bool(x) and r.get('kind') == 'document' and r.get('status') == NOT_READ and r.get('id') != x['document'] and x['problems'] * 100 <= LIMIT * x['rows']
+        return bool(x) and r.get('kind') == 'document' and r.get('status') == NOT_READ and r.get('id') != x['document'] and all(x[p] * 100 <= LIMIT * x[k] for p, k in (('problems', 'rows'), ('document_problems', 'document_rows')))
     no = [r.get('id') for r in records if not ok(r) and not may_be_unread(r)]
     if no:
         bad.append(f'{len(no)} ideas or documents that must be read are not marked as read: {no[:3]}')
@@ -226,9 +226,9 @@ def smoke():
         bad += [name] if not b < a or right < 0.9 or {r['round'] for r in scores} != {2} else []
     with tempfile.TemporaryDirectory() as d:
         body = [json.dumps(r, sort_keys=True) for r in rows]
-        for idea, problems, want in ((REVIEWED[1], 10, True), (REVIEWED[1], 11, False), (NOT_READ, 0, False)):  # ids 0 to 7 are documents, two in each pack; the second one is not read
+        for idea, problems, in_document, want in ((REVIEWED[1], 10, 5, True), (REVIEWED[1], 11, 0, False), (REVIEWED[1], 6, 6, False), (NOT_READ, 0, 0, False)):  # ids 0 to 7 are documents, two in each pack; the second one is not read
             records = [{'id': i, 'kind': 'document' if i < 8 else 'attack', 'pack': i % 4 + 1, 'status': NOT_READ if 4 <= i < 8 else idea if i == 9 else REVIEWED[1], 'reader': 'R1', 'sittings': 1} for i in range(RECORDS)]
-            reading = {n: {'document': int(n) - 1, 'rows': 200, 'problems': problems, 'confirmed_by_owner': '2027-01-09'} for n in PACKS}
+            reading = {n: {'document': int(n) - 1, 'rows': 200, 'problems': problems, 'document_rows': 100, 'document_problems': in_document, 'confirmed_by_owner': '2027-01-09'} for n in PACKS}
             p = Path(d) / 'p.jsonl'
             p.write_text('\n'.join([json.dumps({'meta': {'body_sha256': sha('\n'.join(body)), 'rows': len(rows), 'records': records, 'reading': reading}}), *body]) + '\n', encoding='utf-8')
             try:

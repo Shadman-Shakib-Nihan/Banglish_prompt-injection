@@ -125,8 +125,9 @@ def test_a_pack_counts_only_after_the_owner_has_confirmed_a_human_reading(world)
 
 def test_over_5_percent_the_whole_pack_must_be_read(world):
     ideas, docs = world[:2]
-    rows = sorted(fd.first_rows(ideas, docs, 2))
-    most = len(rows) * 5 // 100
+    rows = sorted(x for x in fd.first_rows(ideas, docs, 2) if x[0].startswith('DEV-A') or x[0].startswith('DEV-H'))  # problems in ideas only
+    total = len(fd.first_rows(ideas, docs, 2))
+    most = total * 5 // 100
     serious = lambda n: [[*x, 'wrong meaning'] for x in rows[:n]]
     assert tr.review_problems(ideas, docs, reading(p2=serious(most))) == [] and tr.review_problems(ideas, docs, reading(p2=serious(most) + serious(1))) == []  # the same row twice counts once
     said = tr.review_problems(ideas, docs, reading(p2=serious(most + 1)))
@@ -137,6 +138,34 @@ def test_over_5_percent_the_whole_pack_must_be_read(world):
             d.update(status=fd.READ, review=copy.deepcopy(MARK))
     assert tr.review_problems(ideas, some, reading(p2=serious(most + 1))) == []
     assert not fd.too_many(10, 200) and fd.too_many(11, 200) and fd.too_many(10, 199)
+
+
+def test_over_5_percent_of_the_document_alone_the_whole_pack_must_be_read(world):
+    ideas, docs = world[:2]
+    one = fd.chosen(docs, 2)['id']
+    rows = sorted(x for x in fd.first_rows(ideas, docs, 2) if x[0] == one)
+    most = len(rows) * 5 // 100
+    assert len(rows) == 5 * 9 + 6 and any(x[1] == 'fact' for x in rows)
+    serious = lambda n: [[*x, 'nobody would use it'] for x in rows[:n]]
+    assert tr.review_problems(ideas, docs, reading(p2=serious(most))) == []
+    t = fd.tally(ideas, docs, 2, serious(most + 1))
+    assert not fd.too_many(t['problems'], t['rows']) and fd.too_many(t['document_problems'], t['document_rows'])  # fine over all rows, not in the document
+    said = tr.review_problems(ideas, docs, reading(p2=serious(most + 1)))
+    assert f'{most + 1} of 51 rows of the document have a problem' in said[0] and 'whole pack must be read' in said[0] and 'pack 2: 3 of ' in said[1]
+    some = copy.deepcopy(docs)
+    for d in some:
+        if d['pack'] == 2:
+            d.update(status=fd.READ, review=copy.deepcopy(MARK))
+    assert tr.review_problems(ideas, some, reading(p2=serious(most + 1))) == []
+
+
+def test_document_limit_of_the_real_packs():
+    """Counts rows only."""
+    ideas, docs = fd.load(fd.IDEAS), fd.load(fd.DOCS)
+    got = {n: fd.tally(ideas, docs, n, []) for n in (1, 2, 3, 4)}
+    assert [(t['rows'], t['document_rows']) for t in got.values()] == [(203, 108), (198, 103), (193, 103), (198, 103)]
+    first = lambda rows: next(k for k in range(rows) if fd.too_many(k, rows))
+    assert [(first(t['rows']), first(t['document_rows'])) for t in got.values()] == [(11, 6), (10, 6), (10, 6), (10, 6)]
 
 
 @pytest.mark.parametrize('main, steps', [(tr.main, ('--check', '--rivals', '--words', '--export', '--decide')), (fv.main, ('--check', '--score'))])
@@ -413,7 +442,8 @@ def test_package_is_refused_if_unreviewed_or_changed(world, tmp_path):
     load(lines[0], lines[1:])
     for change, said in ((lambda m: m['records'][5].update(status=fd.STATUS), 'not marked as read'), (lambda m: m['records'][5].update(reader=''), 'not marked as read'),
                          (lambda m: m['records'][5].update(sittings=0), 'not marked as read'), (lambda m: m['reading'].pop('3'), 'pack 3: no confirmed reading'), (lambda m: m['reading']['3'].update(confirmed_by_owner=''), 'pack 3: no confirmed'),
-                         (lambda m: m['reading']['2'].update(problems=m['reading']['2']['rows'] * 5 // 100 + 1), '3 ideas or documents that must be read'), (lambda m: m['reading']['2'].update(document=ideas[0]['id']), 'pack 2: no confirmed'), (lambda m: m['records'].pop(), 'expected 100')):
+                         (lambda m: m['reading']['2'].update(problems=m['reading']['2']['rows'] * 5 // 100 + 1), '3 ideas or documents that must be read'), (lambda m: m['reading']['2'].update(document_problems=m['reading']['2']['document_rows'] * 5 // 100 + 1), '3 ideas or documents that must be read'),
+                         (lambda m: m['reading']['2'].pop('document_problems'), 'pack 2: no confirmed'), (lambda m: m['reading']['2'].update(document=ideas[0]['id']), 'pack 2: no confirmed'), (lambda m: m['records'].pop(), 'expected 100')):
         head = json.loads(lines[0])
         change(head['meta'])
         with pytest.raises(SystemExit, match=said):

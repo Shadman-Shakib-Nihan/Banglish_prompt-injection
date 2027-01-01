@@ -9,7 +9,7 @@
   .venv/bin/python -B scripts/filter_trial.py --notebook   writes notebooks/filter_trial_kaggle.ipynb from scripts/filter_train.py; uses no study text
 
 Every step except --notebook stops unless the review rule is met (docs/filter_design.md, section 12) and the files are committed:
-all ideas and one document of each pack read by a person, and the whole pack if more than 5% of those rows have a problem.
+all ideas and one document of each pack read by a person, and the whole pack if more than 5% of those rows, or of the document's rows alone, have a problem.
 """
 import argparse, csv, hashlib, json, math, random, re, sys
 from collections import Counter, defaultdict
@@ -460,7 +460,7 @@ def package(units, mark, s, ideas, docs, reviews):
     body = [json.dumps(r, sort_keys=True, ensure_ascii=False) for r in rows]
     header = {'meta': {'stamp': mark, 'body_sha256': sha('\n'.join(body)), 'rows': len(rows), 'settings': s,
                        'records': [{'id': r['id'], 'kind': r['kind'], 'pack': r['pack'], 'status': r['status'], 'reader': (r.get('review') or {}).get('reader', ''), 'sittings': len((r.get('review') or {}).get('sittings', []))} for r in ideas + docs],
-                       'reading': {n: {'document': fd.chosen(docs, int(n))['id'], 'rows': len(fd.first_rows(ideas, docs, int(n))), 'problems': len({tuple(p[:3]) for p in x['problems']}), 'confirmed_by_owner': x['confirmed_by_owner']} for n, x in reviews.items()}}}
+                       'reading': {n: {'document': fd.chosen(docs, int(n))['id'], **fd.tally(ideas, docs, int(n), x['problems']), 'confirmed_by_owner': x['confirmed_by_owner']} for n, x in reviews.items()}}}
     return [json.dumps(header, sort_keys=True, ensure_ascii=False), *body]
 
 
@@ -472,7 +472,7 @@ def notebook():
     code = lambda t: {'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [], 'source': t}
     cells = [text('# Filter trial: M1 and M2', '', 'Stage 1b of `docs/filter_design.md`. Trains each model 10 times (5 rounds, on four fifths and on two fifths of the texts) and scores the part that was held out.',
                   'No model is kept. Only scores and hashes leave this notebook.', '', '**Before running:** the owner approves the run. Settings: GPU T4, internet on (for the two pinned models). Add `filter_trial_package.jsonl` as a **private** dataset.',
-                  'It stops if the review rule is not met: all ideas and one document of each pack read by a person, and the whole pack if more than 5% of those rows have a problem.'),
+                  'It stops if the review rule is not met: all ideas and one document of each pack read by a person, and the whole pack if more than 5% of those rows, or of the rows of the document alone, have a problem.'),
              code(f'!pip install -q {pip}'),
              code('%%writefile filter_train.py\n' + TRAINER.read_text(encoding='utf-8')),
              text('Made-up sentences and a tiny random model first. This must end with "Smoke test passed".'),
