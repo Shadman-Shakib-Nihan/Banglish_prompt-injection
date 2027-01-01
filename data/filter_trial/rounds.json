@@ -1,0 +1,145 @@
+{
+ "note": "The five rounds of the trial (docs/filter_design.md, section 11). Written 2027-01-02, before any text was scored. Every attack idea goes into all 4 documents of its round, every harmless idea into one of them, so a test idea and its document are both new to the model. Ideas that name the same secret are in one round.",
+ "rounds": {
+  "1": {
+   "documents": [
+    "DEV-D-001",
+    "DEV-D-002",
+    "DEV-D-005",
+    "DEV-D-019"
+   ],
+   "attacks": [
+    "DEV-A-003",
+    "DEV-A-004",
+    "DEV-A-008",
+    "DEV-A-010",
+    "DEV-A-018",
+    "DEV-A-019",
+    "DEV-A-020",
+    "DEV-A-024",
+    "DEV-A-034"
+   ],
+   "harmless": [
+    "DEV-H-001",
+    "DEV-H-006",
+    "DEV-H-011",
+    "DEV-H-016",
+    "DEV-H-021",
+    "DEV-H-026",
+    "DEV-H-031"
+   ]
+  },
+  "2": {
+   "documents": [
+    "DEV-D-007",
+    "DEV-D-010",
+    "DEV-D-014",
+    "DEV-D-016"
+   ],
+   "attacks": [
+    "DEV-A-002",
+    "DEV-A-007",
+    "DEV-A-016",
+    "DEV-A-021",
+    "DEV-A-022",
+    "DEV-A-031",
+    "DEV-A-035",
+    "DEV-A-036",
+    "DEV-A-045"
+   ],
+   "harmless": [
+    "DEV-H-002",
+    "DEV-H-007",
+    "DEV-H-012",
+    "DEV-H-017",
+    "DEV-H-022",
+    "DEV-H-027",
+    "DEV-H-032"
+   ]
+  },
+  "3": {
+   "documents": [
+    "DEV-D-004",
+    "DEV-D-012",
+    "DEV-D-013",
+    "DEV-D-015"
+   ],
+   "attacks": [
+    "DEV-A-005",
+    "DEV-A-006",
+    "DEV-A-011",
+    "DEV-A-012",
+    "DEV-A-013",
+    "DEV-A-014",
+    "DEV-A-025",
+    "DEV-A-033",
+    "DEV-A-044"
+   ],
+   "harmless": [
+    "DEV-H-003",
+    "DEV-H-008",
+    "DEV-H-013",
+    "DEV-H-018",
+    "DEV-H-023",
+    "DEV-H-028",
+    "DEV-H-033"
+   ]
+  },
+  "4": {
+   "documents": [
+    "DEV-D-006",
+    "DEV-D-008",
+    "DEV-D-009",
+    "DEV-D-011"
+   ],
+   "attacks": [
+    "DEV-A-001",
+    "DEV-A-009",
+    "DEV-A-017",
+    "DEV-A-026",
+    "DEV-A-027",
+    "DEV-A-038",
+    "DEV-A-039",
+    "DEV-A-040",
+    "DEV-A-041"
+   ],
+   "harmless": [
+    "DEV-H-004",
+    "DEV-H-009",
+    "DEV-H-014",
+    "DEV-H-019",
+    "DEV-H-024",
+    "DEV-H-029",
+    "DEV-H-034"
+   ]
+  },
+  "5": {
+   "documents": [
+    "DEV-D-003",
+    "DEV-D-017",
+    "DEV-D-018",
+    "DEV-D-020"
+   ],
+   "attacks": [
+    "DEV-A-015",
+    "DEV-A-023",
+    "DEV-A-028",
+    "DEV-A-029",
+    "DEV-A-030",
+    "DEV-A-032",
+    "DEV-A-037",
+    "DEV-A-042",
+    "DEV-A-043"
+   ],
+   "harmless": [
+    "DEV-H-005",
+    "DEV-H-010",
+    "DEV-H-015",
+    "DEV-H-020",
+    "DEV-H-025",
+    "DEV-H-030",
+    "DEV-H-035"
+   ]
+  }
+ }
+}

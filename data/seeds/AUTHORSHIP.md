@@ -95,7 +95,7 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
 - Label for every text: **"LLM-drafted, reviewed by the owner; wording of corrections AI-assisted at the owner's direction".** Drafted by: LLM (Claude), 2027-01-01. Reviewer: the owner (native speaker), 2027-01-01.
 - Stated by the owner on 2027-01-01: the owner decided OK or fix on every row (113 OK, 27 fix); ChatGPT only worded the corrections from what the owner asked for. The owner then read all 27 corrected sentences again and found them natural.
 - Marks: `docs/filter_dev_review_01_marked.xlsx`, kept unchanged. It holds a line that calls the decisions "preliminary AI-assisted suggestions"; that line came from ChatGPT and does not describe how the review was done (owner).
-- Do not call this batch AI-free. It is an exception to the no-AI rule, and the paper will say so. There was no second reader. The review time is not recorded yet.
+- Do not call this batch AI-free. It is an exception to the no-AI rule, and the paper will say so. There was no second reader. Minutes: not recorded.
 - Review rules (owner, 2027-01-01, changed 2027-01-02): each text is read in full by one person, alone and without AI. Readers are named by code only, R1 to R4; R1 is the owner. Time is recorded per sitting (date, start, end, texts read). The label changes only after that.
 
 ### Pack 1 (19 ideas and 5 documents in 5 versions)

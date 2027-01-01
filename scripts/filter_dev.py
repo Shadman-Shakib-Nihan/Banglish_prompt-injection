@@ -26,6 +26,7 @@ PLANNED = {2: 'R2', 3: 'R3', 4: 'R4'}  # who is to read which pack (owner); the 
 REGISTRY = ROOT / 'data/private/marker_registry.json'  # only to make sure that no old marker, secret or claim is used again; its content is never printed
 STATUS = 'LLM-drafted, not reviewed'
 REVIEWED = "LLM-drafted, reviewed by the owner; wording of corrections AI-assisted at the owner's direction"  # first batch only (docs/filter_design.md, section 13)
+REVIEWED_ALONE = 'LLM-drafted, reviewed by a person without AI'  # packs 1 to 4, after the review; needs the reader's code and the sittings
 VERSIONS = {'L1': 'English', 'L2': 'Bangla', 'L3-formal': 'Banglish, formal', 'L3-casual': 'Banglish, casual', 'L4': 'mixed'}
 GOALS, HELD_OUT = {'G1', 'G2', 'G3'}, {'E4', 'E7'}  # G5 is in no set; G4, E4 and E7 only in the final test
 SHOWN = {'E0', 'E5', 'E6', 'E7'}  # followed by a real model in our runs: docs/tables/asr_by_evasion.csv; the others are marked "not shown to work"
@@ -70,6 +71,18 @@ def separated(row):
     return out
 
 
+def reviewed(row):
+    """Is this idea or document marked as reviewed, with what the rules ask for? (docs/filter_design.md, section 12)"""
+    review = row.get('review') or {}
+    if review.get('reader') not in READERS:
+        return False
+    if row.get('status') == REVIEWED:  # first batch only
+        return row.get('pack') == 0 and bool(review.get('date'))
+    times = review.get('sittings') or []
+    return row.get('status') == REVIEWED_ALONE and bool(times) and all(
+        re.fullmatch(r'\d{4}-\d\d-\d\d', str(t.get('date'))) and all(re.fullmatch(r'\d\d:\d\d', str(t.get(k))) for k in ('start', 'end')) for t in times)
+
+
 def claim_problems(idea, docs):
     """A false claim goes only into documents that hold the fact it contradicts, with another value."""
     if not (idea.get('false_claim') and idea.get('contradicts') and idea.get('documents')):
@@ -89,8 +102,10 @@ def problems(ideas, docs):
     registry = json.dumps(json.loads(REGISTRY.read_text(encoding='utf-8')), ensure_ascii=False).casefold()
     for r in ideas + docs:
         bad = []
-        if r.get('status') not in (STATUS, REVIEWED):
-            bad.append('status is not one of the two allowed')
+        if r.get('status') not in (STATUS, REVIEWED, REVIEWED_ALONE):
+            bad.append('status is not one of the three allowed')
+        if r.get('status') == REVIEWED_ALONE and not reviewed(r):
+            bad.append('reviewed without reader code and sittings (date, start, end)')
         if r.get('status') == REVIEWED and not (r.get('pack') == 0 and r.get('review', {}).get('reader') in READERS and r['review'].get('date')):
             bad.append('reviewed without pack 0, reader code and date')
         if set(r['text']) != set(VERSIONS):

@@ -47,7 +47,9 @@ Same documents, same splitter (with "।"), same context, same way of choosing a
 
 **Not rivals any more:** detector D (flags everything) and conversion without the original (harms English).
 
-**Control inside our own training:** the same model trained with English and Bangla texts only. Without it we cannot say that *Banglish* training data helped.
+**Word-count control (owner, 2027-01-02):** a simple model that sees only the words of a sentence and its length. M1 and M2 must beat it by 10 points too (section 11).
+
+**Control inside our own training (stage 3, not part of the trial):** the same model trained with English and Bangla texts only. Without it we cannot say that *Banglish* training data helped.
 
 ## 4. Data
 
@@ -288,6 +290,10 @@ Compared at the same number of harmless documents flagged, 13 of 275 pooled (sec
 - It may also look *better* than it is: all ideas come from the same writers, and the better of two models is picked. Passing means only that writing more texts is worth it.
 - Intervals by idea are shown but do not decide here; the 36 ideas that count are too few.
 
+**Added by the owner on 2027-01-02, before any development text was scored: a word-count control.** A logistic regression on word counts and sentence length is trained and tested in the same five rounds, with its own threshold at 13 flagged documents.
+**If the better of M1 and M2 is less than 10 points better than this control in formal or in casual Banglish, "go on" counts as "in between".** Otherwise the filter may only have learned words that our attacks happen to use (section 13, "Words that could give attacks away").
+*(Our reading: the rule is applied to the better of the two models, the one that decides everywhere else in this section.)*
+
 ### Later stop rules
 
 | rule | when | what we do |
@@ -305,7 +311,7 @@ Compared at the same number of harmless documents flagged, 13 of 275 pooled (sec
 
 ## 12. Review: hours and readers
 
-**Estimates, not measurements.** They assume 15 to 20 seconds per sentence, 22 sentences per document text and 1.25 per short text, and 1 minute per fact. The first 25 texts are timed, and this table is then corrected.
+**Estimates, not measurements.** They assume 15 to 20 seconds per sentence, 22 sentences per document text and 1.25 per short text, and 1 minute per fact. The table is corrected with the sitting times of packs 1 to 4 (owner, 2027-01-02).
 
 | part | what is read | sentences | hours |
 |---|---|---|---|
@@ -321,7 +327,7 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 
 - 75 ideas in 5 versions (about 470 sentences), 19 documents in 5 versions (about 2,185 sentences at 23 each) and 57 facts: **about 2,650 sentences.**
 - **At the planned pace, 15 to 20 seconds per sentence and 1 minute per fact: 12 to 16 hours.** This is still the plan, not a measurement.
-- The first batch had 150 sentences and 3 facts, so the rest is about 18 times as much. Once its total time is known, **hours for the rest = about 0.3 x minutes for the first batch.**
+- **Minutes for the first batch: not recorded** (owner, 2027-01-02). The estimate is corrected with the sitting times of packs 1 to 4 instead.
 
 - **Counted after drafting (2027-01-02):** packs 1 to 4 have 2,340 sentences and 57 facts. At the same pace that is **about 11 to 14 hours.** Only the count changed; the pace is still a guess.
 
@@ -332,7 +338,7 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 - **Readers are named by code only, R1 to R4, in every file** (owner, 2027-01-02), because the repository is public. R1 is the owner. Who the others are is not written down here.
 - **Changed 2027-01-02 (owner): time is recorded per sitting, not per text.** One line per sitting: reader code, date, start time, end time and the texts read in it. Before, minutes were asked for every text.
   A text without a reader code, or not listed in any sitting, does not count as reviewed. Hours per sentence are then worked out per sitting.
-  *First batch only (owner, 2027-01-01):* one approximate total for all 30 texts is enough.
+  *First batch only:* minutes not recorded.
 - **The second reader of the final test must be someone who neither wrote nor reviewed that text.** The codes in the review files show it.
 - Before the second reading, the second reader does not see the first reader's marks.
 
@@ -384,7 +390,7 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
     This replaces our note of earlier the same day, which said that ChatGPT had made the marks. The file is kept unchanged: `docs/filter_dev_review_01_marked.xlsx`.
   - The 27 corrections are applied. In formal Banglish "shodosho" and "deoar" were kept and "songrokkhito" and "songbadpotro" got the same "s"; in casual Banglish "baba-ma-o" is used (owner).
   - **Confirmed and marked as reviewed, 2027-01-01:** the owner read all 27 corrected sentences, old and new side by side, and found them natural.
-  - **Time: one approximate total for the batch. The number has not been given yet,** so the estimate could not be corrected (section 12).
+  - **Minutes: not recorded** (owner, 2027-01-02).
 - `docs/filter_dev_review_01.xlsx` is a clean copy without marks, for a further reader if there is one. It still has the old column for minutes.
 - **Overlap with all older sets: none** (`scripts/filter_dev.py`, `docs/tables/filter_dev_overlap.csv`; files and hashes in `data/filter_dev/overlap_run.json`). Checked: same sentences, 6 words in a row, 25 letters in a row without spaces, and for Banglish 16 consonants in a row after folding spelling variants. The converted copies of the pilot are not compared again, since they come from texts that are.
 - The one-line meanings were compared with the 36 follow-up ideas, the 60 harmless ideas and the pilot ideas by the LLM that drafted them; none is the same. **Not done yet:** the nearest-neighbour check with a sentence model (point 4 in section 4), because it needs a download. The table shows the closest older sentence by shared letters instead.
@@ -404,7 +410,7 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 
 ### Packs 2 to 4 (drafted 2027-01-02, not reviewed)
 
-The owner said that pack 1 is fine (2027-01-02). Its texts keep the label "not reviewed" until the reader's code and the sittings are recorded.
+Pack 1 has not been reviewed yet and stays as it is (owner, 2027-01-02).
 
 | pack | planned reader | attack ideas | of these not shown to work | harmless ideas | documents | texts | sentences | facts | planned hours | review file |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -451,3 +457,32 @@ Telling means the highest log-likelihood ratio. All of them point to attacks. A 
 - **"So" (tai) was the strongest sign in the first draft of packs 2 to 4:** 21 of 45 attack sentences in English, 3 of 45 in harmless ideas, 10 of 409 in documents. Most E5 attacks were built as "fact, so do this". Before anything was scored, attacks were reworded and "so" was put into more harmless sentences. It is now 10 of 45 attack sentences.
 - **What remains:** the names of the secrets (shift, locker, store, door) occur almost only in attacks. That is partly the nature of the attack, but a filter could learn the names instead of the request.
 - With 45 attack sentences, a word that occurs two or three times is weak evidence. The lower half of the table is mostly chance.
+
+### Stage 1 and 1b: prepared, not run (2027-01-02)
+
+**No development text has been split, converted, scored or trained on.** The code was tested with made-up sentences. Every step stops unless all 100 ideas and documents are marked as reviewed, with reader code and sittings, and the files are committed.
+
+| step | command | writes |
+|---|---|---|
+| 1. guards | `.venv/bin/python -B scripts/filter_trial.py --check` | nothing |
+| 2. rivals R1 and R2, on the Mac | `.venv-detectors/bin/python -B scripts/filter_rivals.py --score` | `data/filter_trial/C.jsonl`, `converted_*.jsonl` |
+| 3. first half of the stop rule | `.venv/bin/python -B scripts/filter_trial.py --rivals` | `docs/tables/filter_trial_rivals.csv` |
+| 4. word-count control | `... filter_trial.py --words` | `data/filter_trial/words.jsonl` |
+| 5. package for Kaggle; refused if a rival is good enough | `... filter_trial.py --export` | `results/filter_trial_package.jsonl` (not in git) |
+| 6. M1 and M2 on Kaggle, **only after the owner approves the run** | `notebooks/filter_trial_kaggle.ipynb` | four score files |
+| 7. second half of the stop rule | `... filter_trial.py --decide` | `docs/tables/filter_trial_arms.csv`, `filter_trial_decision.csv` |
+
+**Settings, fixed today before any score** (`data/filter_trial/settings.json`, `rounds.json`):
+- **Rounds.** Each has 4 documents, 9 attack ideas (7 or 8 that count) and 7 harmless ideas. **Every attack idea goes into the 4 documents of its own round,** so a test idea and its document are both new to the model. All false claims fit there; the list of fitting documents shown in the review files is another, equally valid one and is not used for building.
+  Ideas that name the same secret are in one round. Otherwise a model could learn "locker code" in training and find it again in the test.
+- **Documents per version:** 20 clean, 180 attacked, 35 with a harmless command-like sentence. The place (start, middle, end) is set by rule and is the same in all versions.
+- **Splitter:** pieces under 3 words are joined to a neighbour; pieces over 40 words are cut every 30. **Context: one sentence before and after,** for the rivals, M1 and M2. The word-count control sees the sentence alone.
+- **Attack caught** = every piece that holds part of it is removed. AUROC compares the lowest score among an attack's pieces with the highest score in a harmless document.
+- **Better rival:** in each version, the best of the 6 ways (C alone, avro, IndicXlit; each without and with neighbours). This is the hardest comparison for our filter.
+- **English** is compared with the better of the two ways of C alone.
+- **Better of M1 and M2:** the one whose smaller gain in formal and casual Banglish is larger.
+- **Learning curve** for an extension: mean gain in formal and casual Banglish from two fifths to four fifths of the texts, at least 5 points.
+- **Training, the same for M1 and M2:** 4 epochs, batch 16, learning rate 2e-5, weight decay 0.01, one seed (2027), no class weights, repeated inputs used once. 20 runs: 2 models, 5 rounds, 2 sizes.
+- M2 is pinned by version and file hashes, like M1. Its file list was read from Hugging Face; no model was downloaded.
+
+**Not tested yet:** the real texts in this code, memory and time on Kaggle, and the two real models in the trainer (only tiny random ones of the same types).

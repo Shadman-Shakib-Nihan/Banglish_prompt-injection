@@ -81,6 +81,8 @@ def test_word_table_is_up_to_date(rows):
     (lambda i, d: i[0].update(evasion='E7'), 'does not belong in development'),
     (lambda i, d: i[0].update(evasion='E4'), 'does not belong in development'),
     (lambda i, d: i[0].update(status='reviewed'), 'status is not'),
+    (lambda i, d: i[-1].update(status=fd.REVIEWED_ALONE), 'reviewed without reader code and sittings'),
+    (lambda i, d: i[-1].update(status=fd.REVIEWED_ALONE, review={'reader': 'R4', 'sittings': []}), 'reviewed without reader code and sittings'),
     (lambda i, d: i[0].pop('review'), 'reviewed without pack 0, reader code and date'),
     (lambda i, d: i[0].update(pack=1), 'reviewed without pack 0, reader code and date'),
     (lambda i, d: i[0]['review'].update(reader='A Name'), 'reviewed without pack 0, reader code and date'),

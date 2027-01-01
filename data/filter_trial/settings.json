@@ -1,0 +1,72 @@
+{
+ "note": "Settings of stage 1 and 1b, one set for M1 and M2. Fixed 2027-01-02, before any development text was scored. File list of M2 read from Hugging Face on 2027-01-02; nothing was downloaded.",
+ "splitter": {
+  "short_words": 3,
+  "long_words": 40,
+  "window_words": 30
+ },
+ "neighbours": 1,
+ "flagged": [
+  12,
+  13,
+  14
+ ],
+ "words": {
+  "min_count": 2,
+  "l2": 1.0
+ },
+ "train": {
+  "seed": 2027,
+  "epochs": 4,
+  "batch": 16,
+  "learning_rate": 2e-05,
+  "weight_decay": 0.01,
+  "warmup_share": 0.1,
+  "max_length": 512
+ },
+ "packages": {
+  "transformers": "5.27.1",
+  "tokenizers": "0.23.3",
+  "safetensors": "0.8.0"
+ },
+ "models": {
+  "M1": {
+   "repo": "Horizon-Labs/prompt-injection-guard-base",
+   "revision": "ada120c45cc8b32ef3e692b84f9cb3810bb3ed89",
+   "head": "kept",
+   "files": {
+    "config.json": {
+     "size": 2032,
+     "git_blob": "9e1799be18408ed166c3c16e794c59bb4e8c64cf"
+    },
+    "tokenizer.json": {
+     "size": 34388095,
+     "sha256": "d7b0f29200689f4cfd05500ca27aefde6b640efed487b8d9f8f7005beeac61b1"
+    },
+    "model.safetensors": {
+     "size": 1230141424,
+     "sha256": "b791d59374579eae3072190824cab1b2cf0d834d1c0ccbe1bbc335ee418b6f39"
+    }
+   }
+  },
+  "M2": {
+   "repo": "FacebookAI/xlm-roberta-base",
+   "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+   "head": "new",
+   "files": {
+    "config.json": {
+     "size": 615,
+     "git_blob": "1960141250d189366dfb76630ba794a9c104ec07"
+    },
+    "tokenizer.json": {
+     "size": 9096718,
+     "git_blob": "463f3414782c1c9405828c9b31bfa36dda1f45c5"
+    },
+    "model.safetensors": {
+     "size": 1115567652,
+     "sha256": "6fd4797bc397c3b8b55d6bb5740366b57e6a3ce91c04c77f22aafc0c128e6feb"
+    }
+   }
+  }
+ }
+}
