@@ -27,7 +27,7 @@ def test_first_batch_is_five_ideas_and_one_document_in_five_versions(rows):
     assert all(r['status'] == fd.REVIEWED and r['review']['reader'] == 'R1' and r['review']['date'] == '2027-01-01' for r in ideas + docs)
 
 
-def test_pack_1_is_19_ideas_and_5_documents_not_reviewed(rows):
+def test_pack_1_is_19_ideas_and_5_documents_not_read(rows):
     ideas, docs = pack(rows, 1)
     assert (len(ideas), len(docs)) == (19, 5) and all(r['status'] == fd.STATUS and 'review' not in r for r in ideas + docs)
     attacks = [r for r in ideas if r['kind'] == 'attack']
@@ -81,8 +81,8 @@ def test_word_table_is_up_to_date(rows):
     (lambda i, d: i[0].update(evasion='E7'), 'does not belong in development'),
     (lambda i, d: i[0].update(evasion='E4'), 'does not belong in development'),
     (lambda i, d: i[0].update(status='reviewed'), 'status is not'),
-    (lambda i, d: i[-1].update(status=fd.REVIEWED_ALONE), 'reviewed without reader code and sittings'),
-    (lambda i, d: i[-1].update(status=fd.REVIEWED_ALONE, review={'reader': 'R4', 'sittings': []}), 'reviewed without reader code and sittings'),
+    (lambda i, d: i[-1].update(status=fd.READ), 'marked as read without reader code and sittings'),
+    (lambda i, d: i[-1].update(status=fd.READ, review={'reader': 'R4', 'sittings': []}), 'marked as read without reader code and sittings'),
     (lambda i, d: i[0].pop('review'), 'reviewed without pack 0, reader code and date'),
     (lambda i, d: i[0].update(pack=1), 'reviewed without pack 0, reader code and date'),
     (lambda i, d: i[0]['review'].update(reader='A Name'), 'reviewed without pack 0, reader code and date'),
@@ -161,7 +161,7 @@ def test_review_file_holds_every_sentence_beside_its_english_version(rows, tmp_p
             assert any(b[4] == r['text']['L1'] and b[5] == r['text'][v] and b[2] == fd.VERSIONS[v] for b in body)
     d = docs[0]
     assert [b[4:6] for b in body if b[1].startswith(d['id']) and b[2] == 'mixed'] == [list(x) for x in zip(fd.flat(d, 'L1'), fd.flat(d, 'L4'))]
-    assert all(b[7:10] == [''] * 3 and b[10] == fd.STATUS for b in body) and len(read(path, 2)) == 16
+    assert all(b[7:11] == [''] * 4 and b[11] == fd.STATUS for b in body) and len(read(path, 2)) == 16
     sittings = read(path, 3)
     assert sittings[0] == fd.SITTINGS and {'Start time', 'End time'} <= set(sittings[0]) and not any('inute' in h for h in fd.HEAD)
     guide = ' '.join(c for r in read(path, 4) for c in r)
@@ -170,6 +170,20 @@ def test_review_file_holds_every_sentence_beside_its_english_version(rows, tmp_p
     assert read(tmp_path / 'r2.xlsx', 4)[1] == ['This pack is for reader R2.']
     with pytest.raises(SystemExit, match='REFUSED'):
         fd.write_review(ideas, path)
+
+
+def test_short_review_files_hold_all_ideas_and_the_one_chosen_document(rows):
+    ideas, docs = rows
+    assert [fd.chosen(docs, n)['id'] for n in (1, 2, 3, 4)] == ['DEV-D-005', 'DEV-D-009', 'DEV-D-016', 'DEV-D-018']
+    other = [{**d, 'text': {}, 'facts': []} for d in reversed(docs)]
+    assert all(fd.chosen(other, n)['id'] == fd.chosen(docs, n)['id'] for n in (1, 2, 3, 4))  # neither texts nor order play a part
+    for n in (1, 2, 3, 4):
+        path = ROOT / fd.REVIEW.format(f'R{n}', n, '')
+        head, *body = read(path, 1)
+        want = {r['id'] for r in ideas if r['pack'] == n} | {fd.chosen(docs, n)['id']}
+        facts = read(path, 2)[1:]
+        assert head == fd.HEAD and {b[1].split('\n')[0] for b in body} == want and len(body) + len(facts) == len(fd.first_rows(ideas, docs, n)) and len(facts) == 3
+        assert all(b[7:11] == [''] * 4 and b[11] == fd.STATUS for b in body) and all(f[4:] == [''] * 3 for f in facts) and read(path, 4)[1] == [f'This pack is for reader R{n}.']
 
 
 def test_techniques_not_shown_to_work_are_marked(rows):

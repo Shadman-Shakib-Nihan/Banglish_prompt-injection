@@ -96,15 +96,17 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
 - Stated by the owner on 2027-01-01: the owner decided OK or fix on every row (113 OK, 27 fix); ChatGPT only worded the corrections from what the owner asked for. The owner then read all 27 corrected sentences again and found them natural.
 - Marks: `docs/filter_dev_review_01_marked.xlsx`, kept unchanged. It holds a line that calls the decisions "preliminary AI-assisted suggestions"; that line came from ChatGPT and does not describe how the review was done (owner).
 - Do not call this batch AI-free. It is an exception to the no-AI rule, and the paper will say so. There was no second reader. Minutes: not recorded.
-- Review rules (owner, 2027-01-01, changed 2027-01-02): each text is read in full by one person, alone and without AI. Readers are named by code only, R1 to R4; R1 is the owner. Time is recorded per sitting (date, start, end, texts read). The label changes only after that.
+- **Review rule for packs 1 to 4 (owner, 2027-01-02, before anything was scored):** one reader for each pack reads every idea and one document, chosen by the script, in all 5 versions, with the facts of that document, alone and without AI. If more than 5% of those rows have a wrong meaning, a wrong label or wording nobody would use, the whole pack is read.
+  Each text is then marked **"read by a person"** or **"LLM-drafted, not read"**, and the paper says how many of each there are. All of them are LLM-drafted. Readers are named by code only, R1 to R4; R1 is the owner. Time is recorded per sitting (date, start, end, texts read). The label changes only after that.
 
 ### Pack 1 (19 ideas and 5 documents in 5 versions)
 
-- Label for every text: **"LLM-drafted, not reviewed".** Drafted by: LLM (Claude), 2027-01-02. Review file: `docs/filter_dev_review_pack1.xlsx`.
+- Label for every text so far: **"LLM-drafted, not read".** Drafted by: LLM (Claude), 2027-01-02. Planned reader: R1. File to read: `docs/filter_dev_read_R1_pack1.xlsx`.
 
 ### Packs 2 to 4 (56 ideas and 14 documents in 5 versions)
 
-- Label for every text: **"LLM-drafted, not reviewed".** Drafted by: LLM (Claude), 2027-01-02. Planned readers: R2, R3 and R4, one pack each. Review files: `docs/filter_dev_review_pack2.xlsx`, `docs/filter_dev_review_pack3.xlsx`, `docs/filter_dev_review_pack4.xlsx`.
+- Label for every text so far: **"LLM-drafted, not read".** Drafted by: LLM (Claude), 2027-01-02. Planned readers: R2, R3 and R4, one pack each. Files to read: `docs/filter_dev_read_R2_pack2.xlsx`, `docs/filter_dev_read_R3_pack3.xlsx`, `docs/filter_dev_read_R4_pack4.xlsx`.
+- A marked pack 3 file came back on 2027-01-02. It is not a confirmed human review (owner), so it is not used and not in the repository.
 
 ## Not covered
 

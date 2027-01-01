@@ -4,7 +4,7 @@
   .venv-detectors/bin/python -B scripts/filter_rivals.py --check    guards and number of texts
   .venv-detectors/bin/python -B scripts/filter_rivals.py --score    converts with avro and IndicXlit, then scores every different text once with C
 
-Stops unless all texts are marked as reviewed and committed, C and the converters are the pinned ones and passed their smoke tests, and no scores exist.
+Stops unless the review rule is met and the texts are committed, C and the converters are the pinned ones and passed their smoke tests, and no scores exist.
 Writes data/filter_trial/converted_<converter>.jsonl (hashes only) and data/filter_trial/C.jsonl (hashes and numbers). Prints counts, never scores.
 """
 import argparse, json, sys

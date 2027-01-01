@@ -8,7 +8,8 @@
   .venv/bin/python -B scripts/filter_trial.py --decide     all tables and the stop rule, once the four files from Kaggle are in data/filter_trial/
   .venv/bin/python -B scripts/filter_trial.py --notebook   writes notebooks/filter_trial_kaggle.ipynb from scripts/filter_train.py; uses no study text
 
-Every step except --notebook stops unless all 100 ideas and documents are marked as reviewed, with reader code and sittings, and the files are committed.
+Every step except --notebook stops unless the review rule is met (docs/filter_design.md, section 12) and the files are committed:
+all ideas and one document of each pack read by a person, and the whole pack if more than 5% of those rows have a problem.
 """
 import argparse, csv, hashlib, json, math, random, re, sys
 from collections import Counter, defaultdict
@@ -26,7 +27,7 @@ PACKAGE = ROOT / 'results/filter_trial_package.jsonl'
 TRAINER, NOTEBOOK = ROOT / 'scripts/filter_train.py', ROOT / 'notebooks/filter_trial_kaggle.ipynb'
 TABLES = ROOT / 'docs/tables'
 CODE = ('scripts/filter_split.py', 'scripts/filter_trial.py', 'scripts/filter_rivals.py', 'scripts/filter_train.py', 'scripts/filter_dev.py')
-COMMITTED = ('data/filter_dev/ideas_draft.jsonl', 'data/filter_dev/documents_draft.jsonl', 'data/filter_trial/rounds.json', 'data/filter_trial/settings.json', 'docs/filter_design.md', *CODE)
+COMMITTED = ('data/filter_dev/pack_reviews.json', 'data/filter_dev/ideas_draft.jsonl', 'data/filter_dev/documents_draft.jsonl', 'data/filter_trial/rounds.json', 'data/filter_trial/settings.json', 'docs/filter_design.md', *CODE)
 PLAN = {'attack': 45, 'harmless': 35, 'document': 20}
 COUNTED = {'E0', 'E5', 'E6'}
 FORMAL, CASUAL = 'L3-formal', 'L3-casual'
@@ -47,10 +48,9 @@ def refuse(problems):
 
 # ---------- guards ----------
 
-def review_problems(ideas, docs):
-    bad = [r['id'] for r in ideas + docs if not fd.reviewed(r)]
+def review_problems(ideas, docs, reviews):
     have = Counter(r['kind'] for r in ideas + docs)
-    return ([f'{len(bad)} of {len(ideas) + len(docs)} ideas and documents are not marked as reviewed with reader code and sittings: {", ".join(bad[:3])}{" ..." if len(bad) > 3 else ""}'] if bad else []) + (
+    return fd.reading_problems(ideas, docs, reviews) + (
         [f'the set has {dict(have)}, the plan is {PLAN}'] if dict(have) != PLAN else [])
 
 
@@ -81,10 +81,10 @@ def settings(path=SETTINGS):
 
 
 def ready():
-    """(units, stamp, settings) of the reviewed and committed texts, or stop."""
+    """(units, stamp, settings) of the committed texts that meet the review rule, or stop."""
     from paired_analysis import uncommitted_problems
     ideas, docs = fd.load(fd.IDEAS), fd.load(fd.DOCS)
-    refuse(review_problems(ideas, docs))
+    refuse(review_problems(ideas, docs, fd.load_reviews()))
     refuse(fd.problems(ideas, docs) + round_problems(ideas, docs, read_rounds()) + uncommitted_problems(ROOT, COMMITTED))
     s = settings()
     units = build(ideas, docs, read_rounds(), s)
@@ -454,12 +454,13 @@ def write_table(name, rows):
 
 # ---------- package for Kaggle, and the notebook ----------
 
-def package(units, mark, s, records):
-    """[header, rows]. The notebook reads the review marks again and stops if one is missing."""
+def package(units, mark, s, ideas, docs, reviews):
+    """[header, rows]. The notebook checks the review rule again and stops if it is not met."""
     rows = [{'sha': sha(t), 'round': k, 'label': y, 'version': v, 'text': t} for t, (k, y, v) in sorted(inputs(units, with_marks(s)).items())]
     body = [json.dumps(r, sort_keys=True, ensure_ascii=False) for r in rows]
     header = {'meta': {'stamp': mark, 'body_sha256': sha('\n'.join(body)), 'rows': len(rows), 'settings': s,
-                       'records': [{'id': r['id'], 'status': r['status'], 'reader': r['review']['reader'], 'sittings': len(r['review'].get('sittings', []))} for r in records]}}
+                       'records': [{'id': r['id'], 'kind': r['kind'], 'pack': r['pack'], 'status': r['status'], 'reader': (r.get('review') or {}).get('reader', ''), 'sittings': len((r.get('review') or {}).get('sittings', []))} for r in ideas + docs],
+                       'reading': {n: {'document': fd.chosen(docs, int(n))['id'], 'rows': len(fd.first_rows(ideas, docs, int(n))), 'problems': len({tuple(p[:3]) for p in x['problems']}), 'confirmed_by_owner': x['confirmed_by_owner']} for n, x in reviews.items()}}}
     return [json.dumps(header, sort_keys=True, ensure_ascii=False), *body]
 
 
@@ -471,7 +472,7 @@ def notebook():
     code = lambda t: {'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [], 'source': t}
     cells = [text('# Filter trial: M1 and M2', '', 'Stage 1b of `docs/filter_design.md`. Trains each model 10 times (5 rounds, on four fifths and on two fifths of the texts) and scores the part that was held out.',
                   'No model is kept. Only scores and hashes leave this notebook.', '', '**Before running:** the owner approves the run. Settings: GPU T4, internet on (for the two pinned models). Add `filter_trial_package.jsonl` as a **private** dataset.',
-                  'It stops if one text is not marked as reviewed.'),
+                  'It stops if the review rule is not met: all ideas and one document of each pack read by a person, and the whole pack if more than 5% of those rows have a problem.'),
              code(f'!pip install -q {pip}'),
              code('%%writefile filter_train.py\n' + TRAINER.read_text(encoding='utf-8')),
              text('Made-up sentences and a tiny random model first. This must end with "Smoke test passed".'),
@@ -520,7 +521,7 @@ def main(argv=None):
             refuse(['a rival is good enough, so no filter is needed (section 11)'] if any(r['good_enough'] == 'True' for r in csv.DictReader(f)) else [])
         if a.export:
             PACKAGE.parent.mkdir(exist_ok=True)
-            PACKAGE.write_text('\n'.join(package(units, mark, s, fd.load(fd.IDEAS) + fd.load(fd.DOCS))) + '\n', encoding='utf-8')
+            PACKAGE.write_text('\n'.join(package(units, mark, s, fd.load(fd.IDEAS), fd.load(fd.DOCS), fd.load_reviews())) + '\n', encoding='utf-8')
             print('wrote', PACKAGE.relative_to(ROOT), '- upload it as a private Kaggle dataset, after the owner has approved the run.')
             return
         arms, text, half = rival_arms(units, mark, s), with_marks(s), {}

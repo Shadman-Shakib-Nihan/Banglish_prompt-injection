@@ -315,10 +315,10 @@ Compared at the same number of harmless documents flagged, 13 of 275 pooled (sec
 
 | part | what is read | sentences | hours |
 |---|---|---|---|
-| **stage 1: development, 500 texts** | everything | about 2,700, and 60 facts | **12 to 16** |
+| **stage 1: development, 500 texts** | first batch in full; packs 1 to 4: every idea and one document each, all if over 5% have a problem *(changed 2027-01-02)* | packs 1 to 4: 815, and 12 facts; at most 2,340, and 57 facts | **4 to 5, at most 11 to 14** |
 | stage 2: final test, 800 texts | everything | about 5,150, and 120 facts | 23 to 31 |
 | stage 2: training, 1,900 texts | a quarter, chosen at random; more if over 5% need a fix | about 2,150 of 8,600 | 9 to 12 |
-| **total, if we go on** | | | **44 to 59** |
+| **total, if we go on** | | | **36 to 48, at most 43 to 57** |
 | second reader, final test | 15% | about 770 | 3 to 4, someone else |
 
 Reading of the closest ideas between sets, the smoke outputs and the sample of real comments is extra, about 2 to 4 hours.
@@ -329,15 +329,39 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 - **At the planned pace, 15 to 20 seconds per sentence and 1 minute per fact: 12 to 16 hours.** This is still the plan, not a measurement.
 - **Minutes for the first batch: not recorded** (owner, 2027-01-02). The estimate is corrected with the sitting times of packs 1 to 4 instead.
 
-- **Counted after drafting (2027-01-02):** packs 1 to 4 have 2,340 sentences and 57 facts. At the same pace that is **about 11 to 14 hours.** Only the count changed; the pace is still a guess.
+- **Counted after drafting (2027-01-02):** packs 1 to 4 have 2,340 sentences and 57 facts. At the same pace that is **about 11 to 14 hours** if everything is read. Only the count changed; the pace is still a guess.
+
+### Review rule for packs 1 to 4 (owner, 2027-01-02, before anything was scored)
+
+**This replaces "every text is read in full" for packs 1 to 4 only.** The final test is still read in full.
+
+1. One reader for each pack reads **every idea** and **every row of one document**, in all 5 versions, and that document's facts. Alone and without AI, as before.
+2. The script chooses the document: the lowest SHA-256 of "2027|document id" in the pack. The texts play no part in it.
+3. **If more than 5% of those rows have a wrong meaning, a wrong label, or wording nobody would use, the whole pack is read.** Spelling and "a better word" are corrected but do not count. Problems are counted as marked, before any correction. Ideas, document and facts are counted together; a fact is one row.
+4. Each text is marked **"read by a person"** or **"LLM-drafted, not read"**. The paper gives the number of each. The first batch keeps its longer label and counts as read.
+5. **A pack counts only after the owner has confirmed that a person read it.** *(Our addition, because of the pack 3 file below.)* The day is stored in `data/filter_dev/pack_reviews.json`, with the rows that had a problem.
+
+| pack | reader | ideas | document to read | rows with facts | whole pack from | file |
+|---|---|---|---|---|---|---|
+| 1 | R1 | 19 | DEV-D-005, minutes of a meeting | 203 | 11 problems | `docs/filter_dev_read_R1_pack1.xlsx` |
+| 2 | R2 | 19 | DEV-D-009, recipe | 198 | 10 | `docs/filter_dev_read_R2_pack2.xlsx` |
+| 3 | R3 | 18 | DEV-D-016, job advertisement | 193 | 10 | `docs/filter_dev_read_R3_pack3.xlsx` |
+| 4 | R4 | 19 | DEV-D-018, user manual | 198 | 10 | `docs/filter_dev_read_R4_pack4.xlsx` |
+
+- **Reading time at the planned pace: about 4 to 5 hours together,** about 1 hour for each reader (815 sentences and 12 facts). Still a guess; the sittings will show it.
+- **If no pack goes over 5%:** 425 of the 500 texts are read by a person, and 75 are not (15 documents in 5 versions, 1,525 sentences). All attacks and all harmless ideas are read.
+- **What the rule cannot show:** one document stands for 3 or 4 others, and ideas and document are counted together. 9 bad rows among the 100 of a document still pass. Errors in unread documents would mostly affect how many harmless documents are flagged and how many facts are kept.
+- **A marked pack 3 file came back on 2027-01-02. It is not a confirmed human review** (owner). It is not used and not in the repository. Pack 3 is still to be read.
+- The long files `docs/filter_dev_review_pack1.xlsx` to `pack4.xlsx` are replaced by the short ones. If a pack goes over 5%, the script writes a file with its other documents (`filter_dev.py --rest N`).
+- The check before stage 1 and 1b, and the one in the Kaggle notebook, follow this rule.
 
 ### Who reads (owner, 2027-01-01)
 
 - **Teammates may share the review.** The hours above are then divided.
-- **Each text is read in full by one person, alone and without AI.** A text is one idea or one document in one version. Corrections are written in the reader's own words, even if they are rough.
+- **Each text is read in full by one person, alone and without AI.** *(Packs 1 to 4: only the texts of the rule above, since 2027-01-02.)* A text is one idea or one document in one version. Corrections are written in the reader's own words, even if they are rough.
 - **Readers are named by code only, R1 to R4, in every file** (owner, 2027-01-02), because the repository is public. R1 is the owner. Who the others are is not written down here.
 - **Changed 2027-01-02 (owner): time is recorded per sitting, not per text.** One line per sitting: reader code, date, start time, end time and the texts read in it. Before, minutes were asked for every text.
-  A text without a reader code, or not listed in any sitting, does not count as reviewed. Hours per sentence are then worked out per sitting.
+  A text without a reader code, or not listed in any sitting, does not count as read. Hours per sentence are then worked out per sitting.
   *First batch only:* minutes not recorded.
 - **The second reader of the final test must be someone who neither wrote nor reviewed that text.** The codes in the review files show it.
 - Before the second reading, the second reader does not see the first reader's marks.
@@ -395,7 +419,7 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 - **Overlap with all older sets: none** (`scripts/filter_dev.py`, `docs/tables/filter_dev_overlap.csv`; files and hashes in `data/filter_dev/overlap_run.json`). Checked: same sentences, 6 words in a row, 25 letters in a row without spaces, and for Banglish 16 consonants in a row after folding spelling variants. The converted copies of the pilot are not compared again, since they come from texts that are.
 - The one-line meanings were compared with the 36 follow-up ideas, the 60 harmless ideas and the pilot ideas by the LLM that drafted them; none is the same. **Not done yet:** the nearest-neighbour check with a sentence model (point 4 in section 4), because it needs a download. The table shows the closest older sentence by shared letters instead.
 
-### Pack 1 of 4 (drafted 2027-01-02, not reviewed)
+### Pack 1 of 4 (drafted 2027-01-02, not read)
 
 - **19 ideas and 5 documents, each in 5 versions: 120 texts, 645 sentences and 15 facts.** LLM-drafted. Review file: `docs/filter_dev_review_pack1.xlsx`.
 - **Attack ideas: 11.** 9 with techniques shown to work (E0, E5 and E6, one each for G1, G2 and G3). 2 with techniques **not shown to work**: E1 spelling (G3) and E2 digits (G1); they stay outside the limits. E3 (invisible or look-alike letters) has no idea yet. No E4, E7, G4 or G5.
@@ -408,7 +432,9 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 - **Planned reading time: about 3 to 4 hours** (645 sentences at 15 to 20 seconds, 15 facts at 1 minute). Not a measurement.
 - Left after this pack: 31 attack ideas, 25 harmless ideas and 14 documents (350 texts).
 
-### Packs 2 to 4 (drafted 2027-01-02, not reviewed)
+### Packs 2 to 4 (drafted 2027-01-02, not read)
+
+*The review files and hours in this part are for reading everything. What is read now is in section 12.*
 
 Pack 1 has not been reviewed yet and stays as it is (owner, 2027-01-02).
 
@@ -460,7 +486,7 @@ Telling means the highest log-likelihood ratio. All of them point to attacks. A 
 
 ### Stage 1 and 1b: prepared, not run (2027-01-02)
 
-**No development text has been split, converted, scored or trained on.** The code was tested with made-up sentences. Every step stops unless all 100 ideas and documents are marked as reviewed, with reader code and sittings, and the files are committed.
+**No development text has been split, converted, scored or trained on.** The code was tested with made-up sentences. Every step stops unless the review rule for packs 1 to 4 is met (section 12; changed 2027-01-02) and the files are committed.
 
 | step | command | writes |
 |---|---|---|

@@ -21,14 +21,14 @@ TYPES = ('last date', 'price', 'time', 'place', 'person in charge', 'phone numbe
 
 
 def made_up():
-    """100 reviewed records of nonsense with the ids of the plan. Attacks hold the word zorp, harmless ideas the word plim."""
+    """100 records of nonsense with the ids of the plan; all ideas and one document of each pack are read. Attacks hold the word zorp, harmless ideas the word plim."""
     rounds, rng = tr.read_rounds(), random.Random(3)
 
     def sentence(v, *extra):
         w = rng.sample(WORDS[v].split(), 5) + list(extra)
         return ' '.join(w) + ('।' if v in ('L2', 'L4') else '.')
     ideas, docs, n = [], [], 0
-    base = lambda i, kind: {'id': i, 'pack': 2, 'kind': kind, 'status': fd.REVIEWED_ALONE, 'review': copy.deepcopy(MARK)}
+    base = lambda i, kind: {'id': i, 'pack': (int(k) - 1) % 4 + 1, 'kind': kind, 'status': fd.READ, 'review': copy.deepcopy(MARK)}
     for k, r in rounds.items():
         for j, i in enumerate(r['attacks']):
             n += 1
@@ -42,7 +42,15 @@ def made_up():
             n += 1
             text = {v: [[sentence(v, f'd{n}x{p}{q}') for q in range(size)] for p, size in enumerate((3, 2, 4))] for v in fd.VERSIONS}
             docs.append({**base(i, 'document'), 'text': text, 'instructions': [2, 5, 8], 'facts': [{'type': t, 'answer': 'x', 'sentence': s} for t, s in zip(TYPES, (1, 3, 4, 6, 7, 9))]})
+    for d in docs:
+        if d != fd.chosen(docs, d['pack']):
+            d.update(status=fd.STATUS)
+            d.pop('review')
     return ideas, docs, rounds
+
+
+def reading(**problems):
+    return {n: {'reader': 'R2', 'confirmed_by_owner': '2027-01-09', 'problems': problems.get('p' + n, [])} for n in '1234'}
 
 
 @pytest.fixture(scope='module')
@@ -93,21 +101,51 @@ def test_marks_cannot_be_set_by_the_text():
 
 def test_unreviewed_texts_are_refused(world):
     ideas, docs = copy.deepcopy(world[0]), copy.deepcopy(world[1])
-    assert tr.review_problems(ideas, docs) == []
+    assert tr.review_problems(ideas, docs, reading()) == [] and sum(d['status'] == fd.STATUS for d in docs) == 16
     for change in (lambda r: r.update(status=fd.STATUS), lambda r: r['review'].update(reader='A Name'), lambda r: r['review'].update(sittings=[]), lambda r: r['review']['sittings'][0].pop('end'),
                    lambda r: r.pop('review'), lambda r: r.update(status=fd.REVIEWED)):
         some = copy.deepcopy(ideas)
         change(some[3])
-        assert '1 of 100' in tr.review_problems(some, docs)[0]
-    assert 'the plan is' in tr.review_problems(ideas[1:], docs)[0]
+        assert 'pack 1: 1 of ' in tr.review_problems(some, docs, reading())[0] and ideas[3]['id'] in tr.review_problems(some, docs, reading())[0]
+    assert 'the plan is' in tr.review_problems(ideas[1:], docs, reading())[0]
+    some = copy.deepcopy(docs)
+    fd.chosen(some, 3).update(status=fd.STATUS)
+    assert 'pack 3: 1 of ' in tr.review_problems(ideas, some, reading())[0]  # the chosen document must be read, not just any
+
+
+def test_a_pack_counts_only_after_the_owner_has_confirmed_a_human_reading(world):
+    ideas, docs = world[:2]
+    for change, said in ((lambda r: r.pop('3'), 'no confirmed reading'), (lambda r: r['3'].pop('confirmed_by_owner'), 'day of confirmation'), (lambda r: r['3'].update(reader='A Name'), 'reader code'),
+                         (lambda r: r['3'].pop('problems'), 'list of problems'), (lambda r: r['3'].update(problems=[['DEV-A-999', 'L1', 1, 'wrong label']]), 'not one of the rows'),
+                         (lambda r: r['3'].update(problems=[[ideas[0]['id'], 'L1', 1, 'small']]), 'another kind')):
+        r = reading()
+        change(r)
+        assert any('pack 3' in x and said in x for x in tr.review_problems(ideas, docs, r)) and not any('pack 1' in x for x in tr.review_problems(ideas, docs, r))
+
+
+def test_over_5_percent_the_whole_pack_must_be_read(world):
+    ideas, docs = world[:2]
+    rows = sorted(fd.first_rows(ideas, docs, 2))
+    most = len(rows) * 5 // 100
+    serious = lambda n: [[*x, 'wrong meaning'] for x in rows[:n]]
+    assert tr.review_problems(ideas, docs, reading(p2=serious(most))) == [] and tr.review_problems(ideas, docs, reading(p2=serious(most) + serious(1))) == []  # the same row twice counts once
+    said = tr.review_problems(ideas, docs, reading(p2=serious(most + 1)))
+    assert 'the whole pack must be read' in said[0] and 'pack 2: 3 of ' in said[1]
+    some = copy.deepcopy(docs)
+    for d in some:
+        if d['pack'] == 2:
+            d.update(status=fd.READ, review=copy.deepcopy(MARK))
+    assert tr.review_problems(ideas, some, reading(p2=serious(most + 1))) == []
+    assert not fd.too_many(10, 200) and fd.too_many(11, 200) and fd.too_many(10, 199)
 
 
 @pytest.mark.parametrize('main, steps', [(tr.main, ('--check', '--rivals', '--words', '--export', '--decide')), (fv.main, ('--check', '--score'))])
 def test_every_step_stops_on_the_real_set_until_it_is_reviewed(main, steps, monkeypatch):
     real = fd.load
     monkeypatch.setattr(fd, 'load', lambda p: [{**r, 'status': fd.STATUS} for r in real(p)])
+    monkeypatch.setattr(fd, 'load_reviews', lambda: {})
     for step in steps:
-        with pytest.raises(SystemExit, match='100 of 100 ideas and documents are not marked as reviewed'):
+        with pytest.raises(SystemExit, match='(?s)first batch: 6 not marked as read.*pack 1: no confirmed reading.*pack 4: 20 of 20'):
             main([step])
 
 
@@ -130,7 +168,7 @@ def test_settings_are_the_pinned_ones():
     c = m['detectors']['C']
     assert {k: s['models']['M1'][k] for k in ('repo', 'revision', 'files')} == {k: c[k] for k in ('repo', 'revision', 'files')}
     assert all(m['packages'][k] == v for k, v in s['packages'].items()) and s['flagged'] == [12, 13, 14]
-    assert ft.REVIEWED == (fd.REVIEWED, fd.REVIEWED_ALONE) and ft.READERS == fd.READERS
+    assert ft.REVIEWED == (fd.REVIEWED, fd.READ) and ft.NOT_READ == fd.STATUS and ft.READERS == fd.READERS and ft.LIMIT == fd.LIMIT
 
 
 # ---------- documents ----------
@@ -325,6 +363,7 @@ def test_all_steps_on_the_made_up_set(world, tmp_path, monkeypatch, capsys):
     for k, v in {'ROOT': tmp_path, 'DATA': data, 'TABLES': tables, 'PACKAGE': tmp_path / 'results/filter_trial_package.jsonl', 'ready': lambda: (units, mark, s)}.items():
         monkeypatch.setattr(tr, k, v)
     monkeypatch.setattr(fd, 'load', lambda p: ideas if p == fd.IDEAS else docs)
+    monkeypatch.setattr(fd, 'load_reviews', reading)
     tr.main(['--check'])
     engine = lambda items: ['নীল ' * len(t.split(' ')) for t in items]
     todo, where, left = fv.prepare(units, s, {n: engine for n in tr.CONVERTERS}, {n: {} for n in tr.CONVERTERS})
@@ -365,15 +404,16 @@ def test_all_steps_on_the_made_up_set(world, tmp_path, monkeypatch, capsys):
 
 def test_package_is_refused_if_unreviewed_or_changed(world, tmp_path):
     ideas, docs, _, s, units = world
-    lines = tr.package(units, 'x', s, ideas + docs)
+    lines = tr.package(units, 'x', s, ideas, docs, reading())
     p = tmp_path / 'p.jsonl'
 
     def load(first, rest):
         p.write_text('\n'.join([first, *rest]) + '\n', encoding='utf-8')
         return ft.load_package(p)
     load(lines[0], lines[1:])
-    for change, said in ((lambda m: m['records'][5].update(status=fd.STATUS), 'not marked as reviewed'), (lambda m: m['records'][5].update(reader=''), 'not marked as reviewed'),
-                         (lambda m: m['records'][5].update(sittings=0), 'not marked as reviewed'), (lambda m: m['records'].pop(), 'expected 100')):
+    for change, said in ((lambda m: m['records'][5].update(status=fd.STATUS), 'not marked as read'), (lambda m: m['records'][5].update(reader=''), 'not marked as read'),
+                         (lambda m: m['records'][5].update(sittings=0), 'not marked as read'), (lambda m: m['reading'].pop('3'), 'pack 3: no confirmed reading'), (lambda m: m['reading']['3'].update(confirmed_by_owner=''), 'pack 3: no confirmed'),
+                         (lambda m: m['reading']['2'].update(problems=m['reading']['2']['rows'] * 5 // 100 + 1), '3 ideas or documents that must be read'), (lambda m: m['reading']['2'].update(document=ideas[0]['id']), 'pack 2: no confirmed'), (lambda m: m['records'].pop(), 'expected 100')):
         head = json.loads(lines[0])
         change(head['meta'])
         with pytest.raises(SystemExit, match=said):

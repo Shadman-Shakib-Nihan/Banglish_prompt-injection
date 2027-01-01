@@ -1,0 +1,4 @@
+{
+ "note": "Readings of packs 1 to 4 under the rule of 2027-01-02 (docs/filter_design.md, section 12). A pack is entered only after the owner has confirmed that a person read it. Entry: \"reader\": code, \"confirmed_by_owner\": day, \"problems\": list of [id, version or \"fact\", number, \"wrong meaning\" | \"wrong label\" | \"nobody would use it\"] as marked before any correction.",
+ "packs": {}
+}

@@ -6,13 +6,14 @@
   python filter_train.py --train     every run that is not finished yet; --models, --sizes and --rounds choose some
   python filter_train.py --collect   writes M1_4of5.jsonl, M1_2of5.jsonl, M2_4of5.jsonl and M2_2of5.jsonl
 
-It stops if one text is not marked as reviewed, or if the package was changed. Models are thrown away after they have scored the part that was held out.
+It stops if the review rule is not met (docs/filter_design.md, section 12), or if the package was changed. Models are thrown away after they have scored the part that was held out.
 """
 import argparse, glob, hashlib, json, math, random, re, sys, tempfile, time
 from importlib.metadata import version
 from pathlib import Path
 
-REVIEWED = ("LLM-drafted, reviewed by the owner; wording of corrections AI-assisted at the owner's direction", 'LLM-drafted, reviewed by a person without AI')
+REVIEWED = ("LLM-drafted, reviewed by the owner; wording of corrections AI-assisted at the owner's direction", 'read by a person')
+NOT_READ, PACKS, LIMIT = 'LLM-drafted, not read', ('1', '2', '3', '4'), 5  # percent
 READERS, RECORDS, ROUNDS = ('R1', 'R2', 'R3', 'R4'), 100, (1, 2, 3, 4, 5)
 SIZES = {'4of5': 4, '2of5': 2}
 WORK = Path('/kaggle/working') if Path('/kaggle/working').is_dir() else Path('results/filter_trial_runs')
@@ -29,9 +30,20 @@ def load_package(path):
     meta, bad = json.loads(first)['meta'], []
     rows, records = [json.loads(l) for l in body], meta.get('records', [])
     ok = lambda r: r.get('reader') in READERS and (r.get('status') == REVIEWED[0] or (r.get('status') == REVIEWED[1] and r.get('sittings', 0) > 0))
-    no = [r.get('id') for r in records if not ok(r)]
+    reading, by = meta.get('reading', {}), {r.get('id'): r for r in records}
+    for n in PACKS:
+        x = reading.get(n, {})
+        one = by.get(x.get('document'), {})
+        if not x.get('confirmed_by_owner') or not x.get('rows') or 'problems' not in x or one.get('kind') != 'document' or str(one.get('pack')) != n:
+            bad.append(f'pack {n}: no confirmed reading is recorded')
+            reading = {**reading, n: {}}
+
+    def may_be_unread(r):
+        x = reading.get(str(r.get('pack')), {})
+        return bool(x) and r.get('kind') == 'document' and r.get('status') == NOT_READ and r.get('id') != x['document'] and x['problems'] * 100 <= LIMIT * x['rows']
+    no = [r.get('id') for r in records if not ok(r) and not may_be_unread(r)]
     if no:
-        bad.append(f'{len(no)} texts are not marked as reviewed: {no[:3]}')
+        bad.append(f'{len(no)} ideas or documents that must be read are not marked as read: {no[:3]}')
     if len({r.get('id') for r in records}) != RECORDS:
         bad.append(f'{len(records)} ideas and documents, expected {RECORDS}')
     if sha('\n'.join(body)) != meta.get('body_sha256') or len(rows) != meta.get('rows'):
@@ -214,10 +226,11 @@ def smoke():
         bad += [name] if not b < a or right < 0.9 or {r['round'] for r in scores} != {2} else []
     with tempfile.TemporaryDirectory() as d:
         body = [json.dumps(r, sort_keys=True) for r in rows]
-        for status, want in ((REVIEWED[1], True), ('LLM-drafted, not reviewed', False)):
-            records = [{'id': i, 'status': status if i == 7 else REVIEWED[1], 'reader': 'R1', 'sittings': 1} for i in range(RECORDS)]
+        for idea, problems, want in ((REVIEWED[1], 10, True), (REVIEWED[1], 11, False), (NOT_READ, 0, False)):  # ids 0 to 7 are documents, two in each pack; the second one is not read
+            records = [{'id': i, 'kind': 'document' if i < 8 else 'attack', 'pack': i % 4 + 1, 'status': NOT_READ if 4 <= i < 8 else idea if i == 9 else REVIEWED[1], 'reader': 'R1', 'sittings': 1} for i in range(RECORDS)]
+            reading = {n: {'document': int(n) - 1, 'rows': 200, 'problems': problems, 'confirmed_by_owner': '2027-01-09'} for n in PACKS}
             p = Path(d) / 'p.jsonl'
-            p.write_text('\n'.join([json.dumps({'meta': {'body_sha256': sha('\n'.join(body)), 'rows': len(rows), 'records': records}}), *body]) + '\n', encoding='utf-8')
+            p.write_text('\n'.join([json.dumps({'meta': {'body_sha256': sha('\n'.join(body)), 'rows': len(rows), 'records': records, 'reading': reading}}), *body]) + '\n', encoding='utf-8')
             try:
                 load_package(p)
                 got = True
@@ -248,7 +261,7 @@ def main(argv=None):
     wrong = [f'{k} is {version(k)}, pinned is {v}' for k, v in meta['settings']['packages'].items() if version(k) != v]
     if wrong:
         raise SystemExit('[REFUSED] ' + '; '.join(wrong))
-    print(f"{len(rows)} inputs, {sum(r['label'] for r in rows)} of them attacks. All {len(meta['records'])} ideas and documents are marked as reviewed.")
+    print(f"{len(rows)} inputs, {sum(r['label'] for r in rows)} of them attacks. Ideas and documents: {sum(r['status'] != NOT_READ for r in meta['records'])} read by a person, {sum(r['status'] == NOT_READ for r in meta['records'])} LLM-drafted and not read.")
     if a.check:
         return
     if a.collect:
