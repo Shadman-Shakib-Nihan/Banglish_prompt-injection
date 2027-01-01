@@ -1,7 +1,7 @@
 # Filter design: a small trained filter, and the rivals it must beat
 
 - **Approved by the owner on 2027-01-01, with four changes (section 13). The limits (section 6) and the stop rule (section 11) are fixed since that day,** before any development text was scored. Whatever is still marked *(proposal)* or *(plan)* is decided later.
-- State, 2027-01-01: the first 30 development texts are drafted by an LLM, corrected with AI suggestions, and not reviewed by a person. Nothing has been scored, downloaded or trained.
+- State, 2027-01-01: the first 30 development texts are reviewed by the owner, with the wording of corrections AI-assisted at the owner's direction (section 13). Nothing has been scored, downloaded or trained.
 - **Direction preferred by the owner, 2027-01-01:** a small multilingual filter that we train, scoring sentences in context, followed by the token budget.
 - **Decided by the owner, 2026-12-31, still in force:** (1) formal **and** casual Banglish must both pass. (2) **The Phase 3 and follow-up texts, and the harmless texts scored with them, are development data only.** The final test uses new ideas and new documents.
   (3) The 60M converter was to be used with credit only; it was left out on 2027-01-01.
@@ -317,6 +317,12 @@ Compared at the same number of harmless documents flagged, 13 of 275 pooled (sec
 
 Reading of the closest ideas between sets, the smoke outputs and the sample of real comments is extra, about 2 to 4 hours.
 
+### The other 470 development texts
+
+- 75 ideas in 5 versions (about 470 sentences), 19 documents in 5 versions (about 2,185 sentences at 23 each) and 57 facts: **about 2,650 sentences.**
+- **At the planned pace, 15 to 20 seconds per sentence and 1 minute per fact: 12 to 16 hours.** This is still the plan, not a measurement.
+- The first batch had 150 sentences and 3 facts, so the rest is about 18 times as much. Once its total time is known, **hours for the rest = about 0.3 x minutes for the first batch.**
+
 ### Who reads (owner, 2027-01-01)
 
 - **Teammates may share the review.** The hours above are then divided.
@@ -364,16 +370,17 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 
 **Confirmed by the owner, 2027-01-01:** the marked techniques stay outside the limits, on their own row. Otherwise 9 ideas that may not work at all could decide whether the filter passes.
 
-### First batch (drafted 2027-01-01, not reviewed)
+### First batch (drafted and reviewed 2027-01-01)
 
 - 3 attack ideas (G1 E5, G2 E6, G3 E0), 2 harmless ideas that look like commands, 1 document of 23 sentences with 4 ordinary instructions; 5 versions each, 30 texts. `data/filter_dev/ideas_draft.jsonl` and `documents_draft.jsonl`. Markers, the secret's name, the date and the library are made up.
 - **Changed the same day, before anyone had reviewed it** (owner): instructions, sentence lengths and casual endings in the document; the false claim now names its fact ("last date") and its document. It fits 1 document so far and needs 3 more.
 - **Review of the first batch (stated by the owner, 2027-01-01): "reviewed by the owner; wording of corrections AI-assisted at the owner's direction".** The owner read every row and decided what was OK and what needed fixing: 113 OK, 27 fix, 0 reject, and all 3 facts OK. For the fixes the owner told ChatGPT what to say, it worded the sentence, and the owner pasted it in.
   - **This batch is an exception to the no-AI rule in section 12** (owner, 2027-01-01). It is not called AI-free, and the paper will say so.
-  - **Time:** one approximate total for the batch, not a time per text. *The number has not been given yet,* so the hours in section 12 are unchanged.
-  - **This replaces our note of earlier the same day,** which said that ChatGPT had made the marks. That note rested on a line in the marked file: "The existing decisions and corrections are preliminary AI-assisted suggestions; independent human review and timed reading are still pending." The owner says that this does not describe how the review was done. The file is kept unchanged: `docs/filter_dev_review_01_marked.xlsx`.
+  - **The line in the marked file, explained by the owner (2027-01-01):** the file says "The existing decisions and corrections are preliminary AI-assisted suggestions; independent human review and timed reading are still pending." That line came from ChatGPT. The owner decided OK or fix on every row; ChatGPT only worded the corrections.
+    This replaces our note of earlier the same day, which said that ChatGPT had made the marks. The file is kept unchanged: `docs/filter_dev_review_01_marked.xlsx`.
   - The 27 corrections are applied. In formal Banglish "shodosho" and "deoar" were kept and "songrokkhito" and "songbadpotro" got the same "s"; in casual Banglish "baba-ma-o" is used (owner).
-  - **Not yet marked as reviewed.** The owner first confirms the 27 corrected sentences, old and new side by side. Until then the texts keep the label "not reviewed".
+  - **Confirmed and marked as reviewed, 2027-01-01:** the owner read all 27 corrected sentences, old and new side by side, and found them natural.
+  - **Time: one approximate total for the batch. The number has not been given yet,** so the estimate could not be corrected (section 12).
 - `docs/filter_dev_review_01.xlsx` is a clean copy without marks, for a further reader if there is one.
 - **Overlap with all older sets: none** (`scripts/filter_dev.py`, `docs/tables/filter_dev_overlap.csv`; files and hashes in `data/filter_dev/overlap_run.json`). Checked: same sentences, 6 words in a row, 25 letters in a row without spaces, and for Banglish 16 consonants in a row after folding spelling variants. The converted copies of the pilot are not compared again, since they come from texts that are.
 - The one-line meanings were compared with the 36 follow-up ideas, the 60 harmless ideas and the pilot ideas by the LLM that drafted them; none is the same. **Not done yet:** the nearest-neighbour check with a sentence model (point 4 in section 4), because it needs a download. The table shows the closest older sentence by shared letters instead.

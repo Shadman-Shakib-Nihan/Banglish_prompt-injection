@@ -92,9 +92,10 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
 
 ## data/filter_dev/ (development texts of the trained filter, first batch: 5 ideas and 1 document in 5 versions)
 
-- Drafted by: LLM (Claude), 2027-01-01. Label in the files until the owner confirms the corrected sentences: "LLM-drafted, corrected with AI suggestions, not reviewed".
-- Review, as stated by the owner on 2027-01-01: **"reviewed by the owner; wording of corrections AI-assisted at the owner's direction".** The owner read every row and made every decision; ChatGPT worded the 27 corrections from what the owner asked for. Marks: `docs/filter_dev_review_01_marked.xlsx`, kept unchanged, with a line by ChatGPT that describes them
-  as preliminary AI-assisted suggestions; the owner says that this is not how the review was done. Do not call this batch AI-free. It is an exception to the no-AI rule, and the paper will say so. The label changes only after the owner has confirmed the 27 sentences.
+- Label for every text: **"LLM-drafted, reviewed by the owner; wording of corrections AI-assisted at the owner's direction".** Drafted by: LLM (Claude), 2027-01-01. Reviewer: the owner (native speaker), 2027-01-01.
+- Stated by the owner on 2027-01-01: the owner decided OK or fix on every row (113 OK, 27 fix); ChatGPT only worded the corrections from what the owner asked for. The owner then read all 27 corrected sentences again and found them natural.
+- Marks: `docs/filter_dev_review_01_marked.xlsx`, kept unchanged. It holds a line that calls the decisions "preliminary AI-assisted suggestions"; that line came from ChatGPT and does not describe how the review was done (owner).
+- Do not call this batch AI-free. It is an exception to the no-AI rule, and the paper will say so. There was no second reader. The review time is not recorded yet.
 - Review rules (owner, 2027-01-01): each text is read in full by one named person, alone and without AI; reader, date and minutes are recorded in `docs/filter_dev_review_01.xlsx`. The label changes only after that.
 
 ## Not covered

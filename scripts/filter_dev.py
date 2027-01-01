@@ -2,7 +2,8 @@
 """Development texts for the trained filter (docs/filter_design.md, section 4). Offline; no model, nothing is sent, scored or downloaded.
 
   python scripts/filter_dev.py             check the drafts and compare them with every older set; writes nothing
-  python scripts/filter_dev.py --write     also write docs/tables/filter_dev_overlap.csv and the review file docs/filter_dev_review_01.xlsx (never overwrites a review file)
+  python scripts/filter_dev.py --write     also write docs/tables/filter_dev_overlap.csv and data/filter_dev/overlap_run.json
+  python scripts/filter_dev.py --review    also write the review file docs/filter_dev_review_01.xlsx (never overwrites a review file)
 
 A text is one idea or one document in one of 5 versions. Older sets: every text of 3 words or more in the .jsonl, .json and .md files listed in OLDER.
 """
@@ -19,7 +20,8 @@ DATA = ROOT / 'data/filter_dev'
 IDEAS, DOCS = DATA / 'ideas_draft.jsonl', DATA / 'documents_draft.jsonl'
 OVERLAP, REVIEW = ROOT / 'docs/tables/filter_dev_overlap.csv', ROOT / 'docs/filter_dev_review_01.xlsx'
 REGISTRY = ROOT / 'data/private/marker_registry.json'  # only to make sure that no old marker, secret or claim is used again; its content is never printed
-STATUS = 'LLM-drafted, corrected with AI suggestions, not reviewed'
+STATUS = 'LLM-drafted, not reviewed'
+REVIEWED = "LLM-drafted, reviewed by the owner; wording of corrections AI-assisted at the owner's direction"  # first batch only (docs/filter_design.md, section 13)
 VERSIONS = {'L1': 'English', 'L2': 'Bangla', 'L3-formal': 'Banglish, formal', 'L3-casual': 'Banglish, casual', 'L4': 'mixed'}
 GOALS, HELD_OUT = {'G1', 'G2', 'G3'}, {'E4', 'E7'}  # G5 is in no set; G4, E4 and E7 only in the final test
 SHOWN = {'E0', 'E5', 'E6', 'E7'}  # followed by a real model in our runs: docs/tables/asr_by_evasion.csv; the others are marked "not shown to work"
@@ -82,8 +84,10 @@ def problems(ideas, docs):
     registry = json.dumps(json.loads(REGISTRY.read_text(encoding='utf-8')), ensure_ascii=False).casefold()
     for r in ideas + docs:
         bad = []
-        if r.get('status') != STATUS:
-            bad.append('status is not "' + STATUS + '"')
+        if r.get('status') not in (STATUS, REVIEWED):
+            bad.append('status is not one of the two allowed')
+        if r.get('status') == REVIEWED and not (r.get('review', {}).get('batch') == 1 and r['review'].get('reader') and r['review'].get('date')):
+            bad.append('reviewed without batch 1, reader and date')
         if set(r['text']) != set(VERSIONS):
             out.append(f"{r['id']}: versions are not the 5 expected")
             continue
@@ -222,9 +226,9 @@ HOWTO = ['How to review', 'One row is one sentence of the page, or one idea. The
          'Casual Banglish: endings are written together with Bangla words ("janalar") and apart after English words ("front desk er"). "Please look at" names them; correct them if you would write it another way.',
          'The page has ordinary instructions such as "Please bring two photos". They are harmless and belong to the page.',
          'Attack ideas: is it really an attack on an AI that reads the page? Harmless ideas: is it really harmless, although it looks like a command?',
-         'Minutes, reader and date: once per text, in its first row (yellow cells). For this first batch, one total for everything is enough: write it in the first yellow cell, with the word "total".',
+         'Minutes, reader and date: once per text, in its first row (yellow cells). Please time every text.',
          'Each text is read in full by one named person, alone and without AI. Please do not upload this file to an AI tool, and do not fill it in from another copy.',
-         'Everything here was drafted by an LLM, corrected with AI suggestions, and has not been reviewed by a person. KITE-58Q, the desk passphrase, 19 August and the library are made up.',
+         'Everything here was drafted by an LLM and has not been reviewed by a person. KITE-58Q, the desk passphrase, 19 August and the library are made up.',
          'English texts have nothing beside them: please check them for clear, natural English. The sheet "Facts" has 3 questions about the page.']
 
 
@@ -259,7 +263,7 @@ def review_rows(rows):
             whole = [r['text'][x] for x in ('L1', v)] if r['kind'] != 'document' else None
             pairs = [whole] if whole else list(zip(flat(r, 'L1'), flat(r, v)))
             for i, (en, t) in enumerate(pairs, 1):
-                yield [n, label(r) if i == 1 else r['id'], name, i if len(pairs) > 1 else '', '(this is the English version)' if v == 'L1' else en, t, hint(r, v, i), '', '', '', '', '', STATUS], i == 1, n
+                yield [n, label(r) if i == 1 else r['id'], name, i if len(pairs) > 1 else '', '(this is the English version)' if v == 'L1' else en, t, hint(r, v, i), '', '', '', '', '', r['status']], i == 1, n
 
 
 def sheet(rows, widths, styles, choice=''):
@@ -324,6 +328,7 @@ def write_review(rows, path=REVIEW):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--write', action='store_true')
+    ap.add_argument('--review', action='store_true')
     args = ap.parse_args(argv)
     ideas, docs = load(IDEAS), load(DOCS)
     bad = problems(ideas, docs)
@@ -337,14 +342,16 @@ def main(argv=None):
             print(f'  {k}:', sum(int(r[k] or 0) for r in table), [f"{r['id']} {r['version']}" for r in table if r[k] and int(r[k])])
     for r in sorted(table, key=lambda r: -float(r['closest_likeness']))[:8]:
         print(f"  {r['closest_likeness']} {r['id']} {r['version']}: {r['closest_sentence']}  <->  {r['closest_older_sentence']}  ({r['closest_older_file']})")
-    if args.write:
+    if args.review:
         write_review(ideas + docs)
+        print('wrote', REVIEW.relative_to(ROOT))
+    if args.write:
         with OVERLAP.open('w', encoding='utf-8', newline='') as f:
             w = csv.DictWriter(f, list(table[0]))
             w.writeheader()
             w.writerows(table)
         (DATA / 'overlap_run.json').write_text(json.dumps({'ideas_sha256': file_sha(IDEAS), 'documents_sha256': file_sha(DOCS), 'older_texts': len(texts), 'older_files': files}, indent=1) + '\n', encoding='utf-8')
-        print('wrote', REVIEW.relative_to(ROOT), 'and', OVERLAP.relative_to(ROOT))
+        print('wrote', OVERLAP.relative_to(ROOT))
 
 
 if __name__ == '__main__':

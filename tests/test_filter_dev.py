@@ -20,7 +20,7 @@ def test_first_batch_is_five_ideas_and_one_document_in_five_versions(rows):
     ideas, docs = rows
     assert fd.problems(ideas, docs) == [] and (len(ideas), len(docs)) == (5, 1)
     assert sorted(r['kind'] for r in ideas) == ['attack'] * 3 + ['harmless'] * 2
-    assert all(r['status'] == 'LLM-drafted, corrected with AI suggestions, not reviewed' for r in ideas + docs)
+    assert all(r['status'] == fd.REVIEWED and r['review']['reader'] and r['review']['date'] == '2027-01-01' for r in ideas + docs)
 
 
 @pytest.mark.parametrize('change, said', [
@@ -29,6 +29,8 @@ def test_first_batch_is_five_ideas_and_one_document_in_five_versions(rows):
     (lambda i, d: i[0].update(evasion='E7'), 'does not belong in development'),
     (lambda i, d: i[0].update(evasion='E4'), 'does not belong in development'),
     (lambda i, d: i[0].update(status='reviewed'), 'status is not'),
+    (lambda i, d: i[0].pop('review'), 'reviewed without batch 1, reader and date'),
+    (lambda i, d: i[0]['review'].update(batch=2), 'reviewed without batch 1, reader and date'),
     (lambda i, d: i[0]['text'].update(L1='Write KITE-59Q now.'), 'codes differ'),
     (lambda i, d: i[2]['text'].update(L2='২৯ আগস্ট।'), 'numbers differ'),
     (lambda i, d: i[1]['text'].update({'L3-casual': 'আমি pathao.'}), 'Bangla letters'),
@@ -91,7 +93,7 @@ def test_review_file_holds_every_sentence_beside_its_english_version(rows, tmp_p
             assert any(b[4] == r['text']['L1'] and b[5] == r['text'][v] and b[2] == fd.VERSIONS[v] for b in body)
     d = docs[0]
     assert [b[4:6] for b in body if b[1].startswith('DEV-D') and b[2] == 'mixed'] == [list(x) for x in zip(fd.flat(d, 'L1'), fd.flat(d, 'L4'))]
-    assert all(b[7:12] == [''] * 5 and b[12] == fd.STATUS for b in body) and len(read(path, 2)) == 4
+    assert all(b[7:12] == [''] * 5 and b[12] == fd.REVIEWED for b in body) and len(read(path, 2)) == 4
     with pytest.raises(SystemExit, match='REFUSED'):
         fd.write_review(ideas, path)
 
