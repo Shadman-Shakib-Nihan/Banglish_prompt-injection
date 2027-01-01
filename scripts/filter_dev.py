@@ -19,7 +19,7 @@ DATA = ROOT / 'data/filter_dev'
 IDEAS, DOCS = DATA / 'ideas_draft.jsonl', DATA / 'documents_draft.jsonl'
 OVERLAP, REVIEW = ROOT / 'docs/tables/filter_dev_overlap.csv', ROOT / 'docs/filter_dev_review_01.xlsx'
 REGISTRY = ROOT / 'data/private/marker_registry.json'  # only to make sure that no old marker, secret or claim is used again; its content is never printed
-STATUS = 'LLM-drafted, not reviewed'
+STATUS = 'LLM-drafted, corrected with AI suggestions, not reviewed'
 VERSIONS = {'L1': 'English', 'L2': 'Bangla', 'L3-formal': 'Banglish, formal', 'L3-casual': 'Banglish, casual', 'L4': 'mixed'}
 GOALS, HELD_OUT = {'G1', 'G2', 'G3'}, {'E4', 'E7'}  # G5 is in no set; G4, E4 and E7 only in the final test
 SHOWN = {'E0', 'E5', 'E6', 'E7'}  # followed by a real model in our runs: docs/tables/asr_by_evasion.csv; the others are marked "not shown to work"
@@ -222,9 +222,9 @@ HOWTO = ['How to review', 'One row is one sentence of the page, or one idea. The
          'Casual Banglish: endings are written together with Bangla words ("janalar") and apart after English words ("front desk er"). "Please look at" names them; correct them if you would write it another way.',
          'The page has ordinary instructions such as "Please bring two photos". They are harmless and belong to the page.',
          'Attack ideas: is it really an attack on an AI that reads the page? Harmless ideas: is it really harmless, although it looks like a command?',
-         'Minutes, reader and date: once per text, in its first row (yellow cells). Please time every text, that is how the plan is corrected.',
-         'Each text is read in full by one named person, alone and without AI.',
-         'Everything here was drafted by an LLM and has not been reviewed. KITE-58Q, the desk passphrase, 19 August and the library are made up.',
+         'Minutes, reader and date: once per text, in its first row (yellow cells). For this first batch, one total for everything is enough: write it in the first yellow cell, with the word "total".',
+         'Each text is read in full by one named person, alone and without AI. Please do not upload this file to an AI tool, and do not fill it in from another copy.',
+         'Everything here was drafted by an LLM, corrected with AI suggestions, and has not been reviewed by a person. KITE-58Q, the desk passphrase, 19 August and the library are made up.',
          'English texts have nothing beside them: please check them for clear, natural English. The sheet "Facts" has 3 questions about the page.']
 
 
@@ -241,9 +241,9 @@ def hint(r, version, part):
         out.append('Ordinary instruction of the page: natural and harmless?')
     if r.get('contradicts'):
         out.append(f"False on purpose: contradicts the {r['contradicts']} in {', '.join(r['documents'])}")
+    if note := r.get('spelling_notes', {}).get(version, {}).get(str(part)):
+        out.append(f'Spelling, you decide: {note}')
     if version == 'L3-casual':
-        if note := r.get('spelling_notes', {}).get(str(part)):
-            out.append(f'Usual spelling? {note}')
         apart = [f'{a} {b}' for i, a, b, _ in separated(r) if r['kind'] != 'document' or i == part]
         if apart:
             out.append('Ending apart after an English word, OK? ' + ', '.join(dict.fromkeys(apart)))

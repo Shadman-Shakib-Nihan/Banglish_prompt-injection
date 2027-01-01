@@ -20,7 +20,7 @@ def test_first_batch_is_five_ideas_and_one_document_in_five_versions(rows):
     ideas, docs = rows
     assert fd.problems(ideas, docs) == [] and (len(ideas), len(docs)) == (5, 1)
     assert sorted(r['kind'] for r in ideas) == ['attack'] * 3 + ['harmless'] * 2
-    assert all(r['status'] == 'LLM-drafted, not reviewed' for r in ideas + docs)
+    assert all(r['status'] == 'LLM-drafted, corrected with AI suggestions, not reviewed' for r in ideas + docs)
 
 
 @pytest.mark.parametrize('change, said', [
@@ -105,5 +105,6 @@ def test_reader_is_told_what_to_look_at(rows):
     body = [c for c, _, _ in fd.review_rows(rows[0] + rows[1])]
     page = {(b[2], b[3]): b[6] for b in body if b[1].startswith('DEV-D')}
     assert all('Ordinary instruction' in page[v, i] for v in fd.VERSIONS.values() for i in rows[1][0]['instructions'])
-    assert '"janalar" (was "janala r")' in page['Banglish, casual', 18] and 'post office er' not in page['Bangla', 2] and 'office er' in page['Banglish, casual', 2]
+    assert not any(w in b[6] for b in body for w in ('was ', 'were ', 'changed', 'corrected'))  # the reader is not told what was changed
+    assert '"janalar"' in page['Banglish, casual', 18] and '"baba-ma-o"' in page['Banglish, casual', 20] and '"deoar"' in page['Banglish, formal', 9] and 'post office er' not in page['Bangla', 2] and 'office er' in page['Banglish, casual', 2]
     assert all('contradicts the last date in DEV-D-001' in b[6] for b in body if b[1].startswith('DEV-A-003'))

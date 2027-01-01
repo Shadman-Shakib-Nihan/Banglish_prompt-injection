@@ -92,7 +92,8 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
 
 ## data/filter_dev/ (development texts of the trained filter, first batch: 5 ideas and 1 document in 5 versions)
 
-- Label for every text: "LLM-drafted, not reviewed". Drafted by: LLM (Claude), 2027-01-01.
+- Label for every text: "LLM-drafted, corrected with AI suggestions, not reviewed". Drafted by: LLM (Claude), 2027-01-01.
+- The first round of marks (2027-01-01) was made by ChatGPT, not by a person. Its 27 corrections were applied to the draft, with four spellings set by the owner. It is not a review. Its file is kept outside git (SHA-256 `3aab116409b8f62320bc4de289c5f9cb262b2f8b3d01ca4fc0790544ce4e5ecf`).
 - Review rules (owner, 2027-01-01): each text is read in full by one named person, alone and without AI; reader, date and minutes are recorded in `docs/filter_dev_review_01.xlsx`. The label changes only after that.
 
 ## Not covered

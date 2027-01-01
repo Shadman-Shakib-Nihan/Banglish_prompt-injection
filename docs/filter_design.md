@@ -1,7 +1,7 @@
 # Filter design: a small trained filter, and the rivals it must beat
 
 - **Approved by the owner on 2027-01-01, with four changes (section 13). The limits (section 6) and the stop rule (section 11) are fixed since that day,** before any development text was scored. Whatever is still marked *(proposal)* or *(plan)* is decided later.
-- State, 2027-01-01: the first 30 development texts are drafted by an LLM and not reviewed. Nothing has been scored, downloaded or trained.
+- State, 2027-01-01: the first 30 development texts are drafted by an LLM, corrected with AI suggestions, and not reviewed by a person. Nothing has been scored, downloaded or trained.
 - **Direction preferred by the owner, 2027-01-01:** a small multilingual filter that we train, scoring sentences in context, followed by the token budget.
 - **Decided by the owner, 2026-12-31, still in force:** (1) formal **and** casual Banglish must both pass. (2) **The Phase 3 and follow-up texts, and the harmless texts scored with them, are development data only.** The final test uses new ideas and new documents.
   (3) The 60M converter was to be used with credit only; it was left out on 2027-01-01.
@@ -322,6 +322,7 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 - **Teammates may share the review.** The hours above are then divided.
 - **Each text is read in full by one named person, alone and without AI.** A text is one idea or one document in one version.
 - **Recorded for every text: reader, date and minutes.** A text without all three does not count as reviewed.
+  *Exception for the first batch only (owner, 2027-01-01):* one approximate total for all 30 texts is enough. From the second batch on, every text is timed.
 - **The second reader of the final test must be someone who neither wrote nor reviewed that text.** The names in the review file show it.
 - Before the second reading, the second reader does not see the first reader's marks.
 
@@ -367,6 +368,8 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 
 - 3 attack ideas (G1 E5, G2 E6, G3 E0), 2 harmless ideas that look like commands, 1 document of 23 sentences with 4 ordinary instructions; 5 versions each, 30 texts. `data/filter_dev/ideas_draft.jsonl` and `documents_draft.jsonl`. Markers, the secret's name, the date and the library are made up.
 - **Changed the same day, before anyone had reviewed it** (owner): instructions, sentence lengths and casual endings in the document; the false claim now names its fact ("last date") and its document. It fits 1 document so far and needs 3 more.
-- Review file: `docs/filter_dev_review_01.xlsx`, made again after these changes.
+- **First round of marks, 2027-01-01: not a human review.** The marks (113 OK, 27 fix, 0 reject) came from ChatGPT, and the file said so itself. The 27 corrections were applied as a draft. Four spellings were then set by the owner: "shodosho", "deoar", the same "s" in "songrokkhito" and "songbadpotro", and "baba-ma-o".
+  Every text is labelled "LLM-drafted, corrected with AI suggestions, not reviewed". No reader, date or minutes are recorded from that round, and the hours in section 12 are unchanged.
+- Review file: `docs/filter_dev_review_01.xlsx`, made again without marks. It does not show what was changed.
 - **Overlap with all older sets: none** (`scripts/filter_dev.py`, `docs/tables/filter_dev_overlap.csv`; files and hashes in `data/filter_dev/overlap_run.json`). Checked: same sentences, 6 words in a row, 25 letters in a row without spaces, and for Banglish 16 consonants in a row after folding spelling variants. The converted copies of the pilot are not compared again, since they come from texts that are.
 - The one-line meanings were compared with the 36 follow-up ideas, the 60 harmless ideas and the pilot ideas by the LLM that drafted them; none is the same. **Not done yet:** the nearest-neighbour check with a sentence model (point 4 in section 4), because it needs a download. The table shows the closest older sentence by shared letters instead.
