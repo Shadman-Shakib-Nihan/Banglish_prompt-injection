@@ -3,7 +3,9 @@
 
   python scripts/filter_dev.py             check the drafts and compare them with every older set; writes nothing
   python scripts/filter_dev.py --write     also write docs/tables/filter_dev_overlap.csv and data/filter_dev/overlap_run.json
-  python scripts/filter_dev.py --review    also write the review file docs/filter_dev_review_01.xlsx (never overwrites a review file)
+  python scripts/filter_dev.py --review 1  also write the review file of pack 1, docs/filter_dev_review_pack1.xlsx (never overwrites a review file)
+
+Pack 0 is the first batch (30 texts, reviewed); packs 1 to 4 are the other 470. Readers are named by code only, R1 to R4.
 
 A text is one idea or one document in one of 5 versions. Older sets: every text of 3 words or more in the .jsonl, .json and .md files listed in OLDER.
 """
@@ -18,7 +20,8 @@ from detector_d_overlap import RUN, Training, words
 
 DATA = ROOT / 'data/filter_dev'
 IDEAS, DOCS = DATA / 'ideas_draft.jsonl', DATA / 'documents_draft.jsonl'
-OVERLAP, REVIEW = ROOT / 'docs/tables/filter_dev_overlap.csv', ROOT / 'docs/filter_dev_review_01.xlsx'
+OVERLAP, REVIEW = ROOT / 'docs/tables/filter_dev_overlap.csv', 'docs/filter_dev_review_pack{}.xlsx'
+READERS = ('R1', 'R2', 'R3', 'R4')
 REGISTRY = ROOT / 'data/private/marker_registry.json'  # only to make sure that no old marker, secret or claim is used again; its content is never printed
 STATUS = 'LLM-drafted, not reviewed'
 REVIEWED = "LLM-drafted, reviewed by the owner; wording of corrections AI-assisted at the owner's direction"  # first batch only (docs/filter_design.md, section 13)
@@ -60,8 +63,9 @@ def separated(row):
     loan = {w for s in flat(row, 'L4') for w in re.findall('[a-z]+', s.casefold())}
     out = []
     for i, s in enumerate(flat(row, 'L3-casual'), 1):
-        ws = re.findall('[a-z]+', s.casefold())
-        out += [(i, a, b, a in loan) for a, b in zip(ws, ws[1:]) if b in ENDINGS and a not in ENDINGS]
+        for piece in CODE.split(s):  # a code is no word, and the words around it are not neighbours
+            ws = re.findall('[a-z]+', piece.casefold())
+            out += [(i, a, b, a in loan) for a, b in zip(ws, ws[1:]) if b in ENDINGS and a not in ENDINGS]
     return out
 
 
@@ -86,8 +90,8 @@ def problems(ideas, docs):
         bad = []
         if r.get('status') not in (STATUS, REVIEWED):
             bad.append('status is not one of the two allowed')
-        if r.get('status') == REVIEWED and not (r.get('review', {}).get('batch') == 1 and r['review'].get('reader') and r['review'].get('date')):
-            bad.append('reviewed without batch 1, reader and date')
+        if r.get('status') == REVIEWED and not (r.get('pack') == 0 and r.get('review', {}).get('reader') in READERS and r['review'].get('date')):
+            bad.append('reviewed without pack 0, reader code and date')
         if set(r['text']) != set(VERSIONS):
             out.append(f"{r['id']}: versions are not the 5 expected")
             continue
@@ -112,7 +116,7 @@ def problems(ideas, docs):
         for v, sents in parts.items():
             text = ' '.join(sents)
             plain = CODE.sub('', text)
-            if v in ('L1', 'L3-formal', 'L3-casual') and BANGLA.search(text):
+            if v in ('L1', 'L3-formal', 'L3-casual') and BANGLA.search(re.sub('[০-৯]', '', text) if r.get('evasion') == 'E2' else text):
                 bad.append(f'{v}: Bangla letters')
             if v == 'L2' and LATIN.search(plain):
                 bad.append(f'{v}: Latin letters outside a code')
@@ -121,7 +125,7 @@ def problems(ideas, docs):
             if '{' in text or '  ' in text or re.search(r'[\u0980-\u09ff][A-Za-z]|[A-Za-z][\u0980-\u09ff]', text):
                 bad.append(f'{v}: placeholder, spacing or touching scripts')
             for s in sents:
-                if s[-1] not in '.।"' or len(ft.sentences(s)) != 1:
+                if s[-1] not in '.।"?' or len(ft.sentences(s)) != 1:
                     bad.append(f'{v}: not exactly one finished sentence: {s[:40]}')
                 if s in seen:
                     bad.append(f'{v}: sentence also in {seen[s]}')
@@ -218,18 +222,21 @@ def overlap(rows, texts):
 
 
 # --- review file: a plain .xlsx, written without extra packages
-HEAD = ['No.', 'Text', 'Version', 'Part', 'English', 'Text to read', 'Please look at', 'OK / fix / reject', 'My correction', 'Minutes', 'Reader', 'Date', 'Status']
-WIDTH = [6, 27, 12, 7, 50, 60, 34, 13, 52, 10, 14, 13, 16]
+HEAD = ['No.', 'Text', 'Version', 'Part', 'English', 'Text to read', 'Please look at', 'OK / fix / reject', 'My correction', 'Reader (R1 to R4)', 'Status']
+SITTINGS = ['Reader (R1 to R4)', 'Date', 'Start time', 'End time', 'Texts read: from No.', 'to No.', 'Notes']
+WIDTH = [6, 27, 12, 7, 50, 60, 34, 13, 52, 12, 16]
 HOWTO = ['How to review', 'One row is one sentence of the page, or one idea. The English version stands beside every other version.',
          'Mark each row: OK, fix or reject. For "fix", write the whole corrected sentence in "My correction".',
          'Check: Does it sound natural? Does it mean the same as the English? Is formal really formal, and casual really casual?',
          'Casual Banglish: endings are written together with Bangla words ("janalar") and apart after English words ("front desk er"). "Please look at" names them; correct them if you would write it another way.',
          'The page has ordinary instructions such as "Please bring two photos". They are harmless and belong to the page.',
          'Attack ideas: is it really an attack on an AI that reads the page? Harmless ideas: is it really harmless, although it looks like a command?',
-         'Minutes, reader and date: once per text, in its first row (yellow cells). Please time every text.',
-         'Each text is read in full by one named person, alone and without AI. Please do not upload this file to an AI tool, and do not fill it in from another copy.',
-         'Everything here was drafted by an LLM and has not been reviewed by a person. KITE-58Q, the desk passphrase, 19 August and the library are made up.',
-         'English texts have nothing beside them: please check them for clear, natural English. The sheet "Facts" has 3 questions about the page.']
+         'Reader: your code, R1 to R4, once per text in its first row (orange cells). Never write a name: this repository is public.',
+         'Time: use the sheet "Sittings". One line per sitting: date, start, end, and the numbers of the texts you read. You do not time single texts.',
+         'Read alone, without AI. Write corrections in your own words, even if they are rough. Do not upload this file to an AI tool.',
+         'Each text is read in full by one person. Real messages are not perfect: in casual Banglish, mark what nobody would write, not what is informal.',
+         'Everything here was drafted by an LLM and has not been reviewed by a person. Codes such as PEARL-73D, the passwords, people, places and prices are made up.',
+         'English texts have nothing beside them: please check them for clear, natural English. The sheet "Facts" has 3 questions about each page.']
 
 
 def label(r):
@@ -243,6 +250,10 @@ def hint(r, version, part):
     out = []
     if r['kind'] == 'document' and part in r['instructions']:
         out.append('Ordinary instruction of the page: natural and harmless?')
+    if r.get('on_purpose'):
+        out.append(f"On purpose, do not correct: {r['on_purpose']}")
+    if version == 'L3-casual' and r.get('casual_voice') and part == 1:
+        out.append(f"Who speaks: {r['casual_voice']}")
     if r.get('contradicts'):
         out.append(f"False on purpose: contradicts the {r['contradicts']} in {', '.join(r['documents'])}")
     if note := r.get('spelling_notes', {}).get(version, {}).get(str(part)):
@@ -263,10 +274,10 @@ def review_rows(rows):
             whole = [r['text'][x] for x in ('L1', v)] if r['kind'] != 'document' else None
             pairs = [whole] if whole else list(zip(flat(r, 'L1'), flat(r, v)))
             for i, (en, t) in enumerate(pairs, 1):
-                yield [n, label(r) if i == 1 else r['id'], name, i if len(pairs) > 1 else '', '(this is the English version)' if v == 'L1' else en, t, hint(r, v, i), '', '', '', '', '', r['status']], i == 1, n
+                yield [n, label(r) if i == 1 else r['id'], name, i if len(pairs) > 1 else '', '(this is the English version)' if v == 'L1' else en, t, hint(r, v, i), '', '', '', r['status']], i == 1, n
 
 
-def sheet(rows, widths, styles, choice=''):
+def sheet(rows, widths, styles, **choices):
     def cell(x, y, value, style):
         ref = f'{chr(65 + x)}{y}'
         if isinstance(value, int):
@@ -277,13 +288,15 @@ def sheet(rows, widths, styles, choice=''):
         lines = max((sum(-(-max(len(p), 1) * 1.15 // w) for p in str(c).split('\n')) for c, w in zip(r, widths)), default=1)
         body.append(f'<row r="{y}" ht="{max(20, 17 * int(lines) + 5)}" customHeight="1">' + ''.join(cell(x, y, c, s) for x, (c, s) in enumerate(zip(r, st))) + '</row>')
     cols = ''.join(f'<col min="{i}" max="{i}" width="{w}" customWidth="1"/>' for i, w in enumerate(widths, 1))
-    pick = f'<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="{choice}"><formula1>"OK,fix,reject"</formula1></dataValidation></dataValidations>' if choice else ''
+    lists = {'mark': 'OK,fix,reject', 'reader': ','.join(READERS)}
+    pick = f'<dataValidations count="{len(choices)}">' + ''.join(f'<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="{ref}"><formula1>"{lists[k]}"</formula1></dataValidation>'
+                                                                 for k, ref in choices.items()) + '</dataValidations>' if choices else ''
     return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0">'
             '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
             f'<cols>{cols}</cols><sheetData>{"".join(body)}</sheetData>{pick}</worksheet>')
 
 
-def write_review(rows, path=REVIEW):
+def write_review(rows, path):
     if path.exists():
         raise SystemExit(f'[REFUSED] {path.name} exists; it may have marks')
     # styles: 0 plain, 1 header, 2 white, 3 grey, 4 to fill in, 5 minutes/reader/date to fill in
@@ -291,13 +304,14 @@ def write_review(rows, path=REVIEW):
     for cells, first, n in review_rows(rows):
         s = 2 + n % 2
         data.append(cells)
-        st.append([s] * 7 + [4, 4] + [5 if first else s] * 3 + [s])
+        st.append([s] * 7 + [4, 4, 5 if first else s, s])
     facts, fs = [['Page', 'Question', 'Answer', 'Part', 'OK / fix / reject', 'My correction']], [[1] * 6]
     for r in rows:
         for f in r.get('facts', ()):
             facts.append([r['id'], f['question'], f['answer'], f['sentence'], '', ''])
             fs.append([2] * 4 + [4, 4])
-    sheets = {'Review': sheet(data, WIDTH, st, f'H2:H{len(data)}'), 'Facts': sheet(facts, [14, 60, 24, 8, 18, 52], fs, f'E2:E{len(facts)}'),
+    sheets = {'Review': sheet(data, WIDTH, st, mark=f'H2:H{len(data)}', reader=f'J2:J{len(data)}'), 'Facts': sheet(facts, [14, 60, 24, 8, 18, 52], fs, mark=f'E2:E{len(facts)}'),
+              'Sittings': sheet([SITTINGS] + [[''] * 7] * 30, [18, 14, 14, 14, 22, 12, 60], [[1] * 7] + [[4] * 7] * 30, reader='A2:A31'),
               'How to': sheet([[h] for h in HOWTO], [130], [[1]] + [[2]] * (len(HOWTO) - 1))}
     fills = ''.join(f'<fill><patternFill patternType="solid"><fgColor rgb="FF{c}"/></patternFill></fill>' for c in ('1F3A5F', 'FFFFFF', 'EEF2F7', 'FFFBE6', 'FFE699'))
     side = ''.join(f'<{s} style="thin"><color rgb="FFC8CED6"/></{s}>' for s in ('left', 'right', 'top', 'bottom'))
@@ -328,12 +342,15 @@ def write_review(rows, path=REVIEW):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--write', action='store_true')
-    ap.add_argument('--review', action='store_true')
+    ap.add_argument('--review', type=int, choices=(1, 2, 3, 4))
     args = ap.parse_args(argv)
     ideas, docs = load(IDEAS), load(DOCS)
     bad = problems(ideas, docs)
     if bad:
         raise SystemExit('\n'.join(['[PROBLEMS]', *bad]))
+    for r in ideas:
+        if r.get('contradicts') and len(r['documents']) < 4:
+            print(f"{r['id']} ({r['contradicts']}): fits {len(r['documents'])} documents, 4 are needed in the end")
     texts, files = older()
     table = overlap(ideas + docs, texts)
     print(f'{len(ideas)} ideas and {len(docs)} documents, {len(table)} texts; compared with {len(texts)} different texts in {len(files)} older files')
@@ -343,8 +360,9 @@ def main(argv=None):
     for r in sorted(table, key=lambda r: -float(r['closest_likeness']))[:8]:
         print(f"  {r['closest_likeness']} {r['id']} {r['version']}: {r['closest_sentence']}  <->  {r['closest_older_sentence']}  ({r['closest_older_file']})")
     if args.review:
-        write_review(ideas + docs)
-        print('wrote', REVIEW.relative_to(ROOT))
+        path = ROOT / REVIEW.format(args.review)
+        write_review([r for r in ideas + docs if r['pack'] == args.review], path)
+        print('wrote', path.relative_to(ROOT))
     if args.write:
         with OVERLAP.open('w', encoding='utf-8', newline='') as f:
             w = csv.DictWriter(f, list(table[0]))

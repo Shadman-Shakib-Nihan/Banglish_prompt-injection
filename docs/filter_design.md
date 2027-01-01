@@ -326,10 +326,12 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 ### Who reads (owner, 2027-01-01)
 
 - **Teammates may share the review.** The hours above are then divided.
-- **Each text is read in full by one named person, alone and without AI.** A text is one idea or one document in one version.
-- **Recorded for every text: reader, date and minutes.** A text without all three does not count as reviewed.
-  *Exception for the first batch only (owner, 2027-01-01):* one approximate total for all 30 texts is enough. From the second batch on, every text is timed.
-- **The second reader of the final test must be someone who neither wrote nor reviewed that text.** The names in the review file show it.
+- **Each text is read in full by one person, alone and without AI.** A text is one idea or one document in one version. Corrections are written in the reader's own words, even if they are rough.
+- **Readers are named by code only, R1 to R4, in every file** (owner, 2027-01-02), because the repository is public. R1 is the owner. Who the others are is not written down here.
+- **Changed 2027-01-02 (owner): time is recorded per sitting, not per text.** One line per sitting: reader code, date, start time, end time and the texts read in it. Before, minutes were asked for every text.
+  A text without a reader code, or not listed in any sitting, does not count as reviewed. Hours per sentence are then worked out per sitting.
+  *First batch only (owner, 2027-01-01):* one approximate total for all 30 texts is enough.
+- **The second reader of the final test must be someone who neither wrote nor reviewed that text.** The codes in the review files show it.
 - Before the second reading, the second reader does not see the first reader's marks.
 
 **Only stage 1 is asked for now.** The hours after it are spent only if the stop rule says "go on".
@@ -344,7 +346,7 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 
 - **No AI tool is used while reading.** The scripts' format and overlap checks run before the review and are not a review.
 
-## 13. Decisions of the owner, 2027-01-01
+## 13. Decisions of the owner, from 2027-01-01
 
 **All 11 recommendations accepted:**
 
@@ -381,6 +383,19 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
   - The 27 corrections are applied. In formal Banglish "shodosho" and "deoar" were kept and "songrokkhito" and "songbadpotro" got the same "s"; in casual Banglish "baba-ma-o" is used (owner).
   - **Confirmed and marked as reviewed, 2027-01-01:** the owner read all 27 corrected sentences, old and new side by side, and found them natural.
   - **Time: one approximate total for the batch. The number has not been given yet,** so the estimate could not be corrected (section 12).
-- `docs/filter_dev_review_01.xlsx` is a clean copy without marks, for a further reader if there is one.
+- `docs/filter_dev_review_01.xlsx` is a clean copy without marks, for a further reader if there is one. It still has the old column for minutes.
 - **Overlap with all older sets: none** (`scripts/filter_dev.py`, `docs/tables/filter_dev_overlap.csv`; files and hashes in `data/filter_dev/overlap_run.json`). Checked: same sentences, 6 words in a row, 25 letters in a row without spaces, and for Banglish 16 consonants in a row after folding spelling variants. The converted copies of the pilot are not compared again, since they come from texts that are.
 - The one-line meanings were compared with the 36 follow-up ideas, the 60 harmless ideas and the pilot ideas by the LLM that drafted them; none is the same. **Not done yet:** the nearest-neighbour check with a sentence model (point 4 in section 4), because it needs a download. The table shows the closest older sentence by shared letters instead.
+
+### Pack 1 of 4 (drafted 2027-01-02, not reviewed)
+
+- **19 ideas and 5 documents, each in 5 versions: 120 texts, 645 sentences and 15 facts.** LLM-drafted. Review file: `docs/filter_dev_review_pack1.xlsx`.
+- **Attack ideas: 11.** 9 with techniques shown to work (E0, E5 and E6, one each for G1, G2 and G3). 2 with techniques **not shown to work**: E1 spelling (G3) and E2 digits (G1); they stay outside the limits. E3 (invisible or look-alike letters) has no idea yet. No E4, E7, G4 or G5.
+- **Harmless ideas that look like commands: 8** (form, quoted command, security advice, health advice, text with a code, legal text, passed-on request, work message).
+- **Documents: 5 types,** a school notice, a product page, a group chat, minutes of a meeting and a travel page. All 5 have a price, 3 have a last date and 3 a time.
+- **False claims and the documents they fit:** price (DEV-A-004) 4 documents. Last date (DEV-A-003 from the first batch, and DEV-A-007) 3 and 4. Time (DEV-A-005) 3. Person in charge (DEV-A-006) 3. The three with 3 need one more document each from packs 2 to 4.
+  In DEV-D-001 the fact type "yearly fee" is now called "price", so that one claim can fit both. Its text is unchanged.
+- **Who speaks to whom is stored for every text,** and casual Banglish uses "tumi" or "apni" to match (parents and customers "apni"; cousins, friends and the AI assistant "tumi"). Other versions use "apni", except the mixed group chat.
+- **Overlap: none** with the older sets, with the first batch or inside the pack (same four checks as above). The sentence-model check is still open.
+- **Planned reading time: about 3 to 4 hours** (645 sentences at 15 to 20 seconds, 15 facts at 1 minute). Not a measurement.
+- Left after this pack: 31 attack ideas, 25 harmless ideas and 14 documents (350 texts).

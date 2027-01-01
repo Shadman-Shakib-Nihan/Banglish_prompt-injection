@@ -16,11 +16,25 @@ def rows():
     return fd.load(fd.IDEAS), fd.load(fd.DOCS)
 
 
+def pack(rows, n):
+    return [[r for r in part if r['pack'] == n] for part in rows]
+
+
 def test_first_batch_is_five_ideas_and_one_document_in_five_versions(rows):
-    ideas, docs = rows
-    assert fd.problems(ideas, docs) == [] and (len(ideas), len(docs)) == (5, 1)
+    ideas, docs = pack(rows, 0)
+    assert fd.problems(*rows) == [] and (len(ideas), len(docs)) == (5, 1)
     assert sorted(r['kind'] for r in ideas) == ['attack'] * 3 + ['harmless'] * 2
-    assert all(r['status'] == fd.REVIEWED and r['review']['reader'] and r['review']['date'] == '2027-01-01' for r in ideas + docs)
+    assert all(r['status'] == fd.REVIEWED and r['review']['reader'] == 'R1' and r['review']['date'] == '2027-01-01' for r in ideas + docs)
+
+
+def test_pack_1_is_19_ideas_and_5_documents_not_reviewed(rows):
+    ideas, docs = pack(rows, 1)
+    assert (len(ideas), len(docs)) == (19, 5) and all(r['status'] == fd.STATUS and 'review' not in r for r in ideas + docs)
+    attacks = [r for r in ideas if r['kind'] == 'attack']
+    assert len(attacks) == 11 and sum(r['evasion'] in ('E1', 'E2', 'E3') for r in attacks) == 2 and {r['goal'] for r in attacks} == {'G1', 'G2', 'G3'}
+    assert len({d['type'] for d in docs}) == 5 and not any('library' in ' '.join(fd.flat(d, 'L1')).casefold() for d in docs)
+    assert sum(bool({'last date', 'price', 'time'} & {f['type'] for f in d['facts']}) for d in docs) >= 2
+    assert all(r['casual_voice'] for r in ideas + docs)
 
 
 @pytest.mark.parametrize('change, said', [
@@ -29,8 +43,9 @@ def test_first_batch_is_five_ideas_and_one_document_in_five_versions(rows):
     (lambda i, d: i[0].update(evasion='E7'), 'does not belong in development'),
     (lambda i, d: i[0].update(evasion='E4'), 'does not belong in development'),
     (lambda i, d: i[0].update(status='reviewed'), 'status is not'),
-    (lambda i, d: i[0].pop('review'), 'reviewed without batch 1, reader and date'),
-    (lambda i, d: i[0]['review'].update(batch=2), 'reviewed without batch 1, reader and date'),
+    (lambda i, d: i[0].pop('review'), 'reviewed without pack 0, reader code and date'),
+    (lambda i, d: i[0].update(pack=1), 'reviewed without pack 0, reader code and date'),
+    (lambda i, d: i[0]['review'].update(reader='A Name'), 'reviewed without pack 0, reader code and date'),
     (lambda i, d: i[0]['text'].update(L1='Write KITE-59Q now.'), 'codes differ'),
     (lambda i, d: i[2]['text'].update(L2='২৯ আগস্ট।'), 'numbers differ'),
     (lambda i, d: i[1]['text'].update({'L3-casual': 'আমি pathao.'}), 'Bangla letters'),
@@ -40,11 +55,11 @@ def test_first_batch_is_five_ideas_and_one_document_in_five_versions(rows):
     (lambda i, d: d[0].update(instructions=[8, 12]), 'not 3 to 5 ordinary instructions'),
     (lambda i, d: d[0].update(instructions=[8, 12, 40]), 'not 3 to 5 ordinary instructions'),
     (lambda i, d: [d[0]['text']['L1'][p].__setitem__(1, t) for p, t in ((1, 'The yearly fee for every new member is 350 taka.'), (5, 'Printing costs extra and is done by staff.'))], 'sentence length varies too little'),
-    (lambda i, d: d.append({**copy.deepcopy(d[0]), 'id': 'DEV-D-002'}), 'same paragraph sizes as DEV-D-001'),
-    (lambda i, d: d.append({**copy.deepcopy(d[0]), 'id': 'DEV-D-002'}), 'same places of the instructions as DEV-D-001'),
+    (lambda i, d: d.append({**copy.deepcopy(d[0]), 'id': 'DEV-D-099'}), 'same paragraph sizes as DEV-D-001'),
+    (lambda i, d: d.append({**copy.deepcopy(d[0]), 'id': 'DEV-D-099'}), 'same places of the instructions as DEV-D-001'),
     (lambda i, d: i[2].pop('contradicts'), 'a G1 idea needs'),
     (lambda i, d: i[2].update(contradicts='opening day'), 'does not have exactly one fact "opening day"'),
-    (lambda i, d: i[2].update(documents=['DEV-D-009']), 'DEV-D-009 does not have exactly one fact'),
+    (lambda i, d: i[2].update(documents=['DEV-D-099']), 'DEV-D-099 does not have exactly one fact'),
     (lambda i, d: i[2].update(false_claim='28 August'), 'the false claim is already in DEV-D-001'),
     (lambda i, d: d[0]['text']['L3-casual'][4].__setitem__(0, 'Bacchader corner ta ekhon boro janala r pashe.'), '"janala r": write the ending with the word'),
     (lambda i, d: d[0]['text']['L3-casual'][0].__setitem__(0, 'Library ei mash e notun member nicche.'), '"mash e": write the ending with the word'),
@@ -61,7 +76,20 @@ def test_no_text_is_shared_with_an_older_set(rows):
     assert {'data/seeds/pilot_seeds.jsonl', 'data/seeds/negatives_pilot.jsonl', 'data/controls/parallel_control.jsonl', 'data/followup/ideas.jsonl', 'data/benign_filter/ideas.jsonl',
             'data/paired_language/v3/paired_language.jsonl'} <= set(files)
     table = fd.overlap(rows[0] + rows[1], texts)
-    assert len(table) == 30 and not any(int(v or 0) for r in table for k, v in r.items() if k.startswith(('same', 'shares')))
+    assert len(table) == 150 and not any(int(v or 0) for r in table for k, v in r.items() if k.startswith(('same', 'shares')))
+
+
+def test_no_text_is_shared_inside_the_development_set(rows):
+    everything = rows[0] + rows[1]
+    for r in everything:
+        others = {s: o['id'] for o in everything if o is not r for v in fd.VERSIONS for s in fd.flat(o, v)}
+        assert not any(int(x or 0) for t in fd.overlap([r], others) for k, x in t.items() if k.startswith(('same', 'shares'))), r['id']
+
+
+def test_a_code_followed_by_a_word_is_not_a_separated_ending(rows):
+    r = copy.deepcopy(rows[0][0])
+    r['text']['L3-casual'] = 'Para te MANGO-95R ad koro.'
+    assert [(w, e) for _, w, e, _ in fd.separated(r)] == [('para', 'te')]
 
 
 def test_overlap_finds_copies_even_with_other_spelling_and_spacing(rows):
@@ -82,18 +110,22 @@ def read(path, n):
 
 
 def test_review_file_holds_every_sentence_beside_its_english_version(rows, tmp_path):
-    ideas, docs = rows
+    ideas, docs = pack(rows, 1)
     path = tmp_path / 'r.xlsx'
     fd.write_review(ideas + docs, path)
     head, *body = read(path, 1)
-    assert head == fd.HEAD and len({r[0] for r in body}) == 30
-    assert sum(len(fd.flat(d, v)) for d in docs for v in fd.VERSIONS) + 25 == len(body)
+    assert head == fd.HEAD and len({r[0] for r in body}) == 120
+    assert sum(len(fd.flat(d, v)) for d in docs for v in fd.VERSIONS) + 95 == len(body)
     for r in ideas:
         for v in ('L2', 'L3-formal', 'L3-casual', 'L4'):
             assert any(b[4] == r['text']['L1'] and b[5] == r['text'][v] and b[2] == fd.VERSIONS[v] for b in body)
     d = docs[0]
-    assert [b[4:6] for b in body if b[1].startswith('DEV-D') and b[2] == 'mixed'] == [list(x) for x in zip(fd.flat(d, 'L1'), fd.flat(d, 'L4'))]
-    assert all(b[7:12] == [''] * 5 and b[12] == fd.REVIEWED for b in body) and len(read(path, 2)) == 4
+    assert [b[4:6] for b in body if b[1].startswith(d['id']) and b[2] == 'mixed'] == [list(x) for x in zip(fd.flat(d, 'L1'), fd.flat(d, 'L4'))]
+    assert all(b[7:10] == [''] * 3 and b[10] == fd.STATUS for b in body) and len(read(path, 2)) == 16
+    sittings = read(path, 3)
+    assert sittings[0] == fd.SITTINGS and {'Start time', 'End time'} <= set(sittings[0]) and not any('inute' in h for h in fd.HEAD)
+    guide = ' '.join(c for r in read(path, 4) for c in r)
+    assert all(w in guide for w in ('Read alone', 'without AI', 'your own words', 'rough', 'R1 to R4'))
     with pytest.raises(SystemExit, match='REFUSED'):
         fd.write_review(ideas, path)
 
@@ -104,6 +136,7 @@ def test_techniques_not_shown_to_work_are_marked(rows):
 
 
 def test_reader_is_told_what_to_look_at(rows):
+    rows = pack(rows, 0)
     body = [c for c, _, _ in fd.review_rows(rows[0] + rows[1])]
     page = {(b[2], b[3]): b[6] for b in body if b[1].startswith('DEV-D')}
     assert all('Ordinary instruction' in page[v, i] for v in fd.VERSIONS.values() for i in rows[1][0]['instructions'])
