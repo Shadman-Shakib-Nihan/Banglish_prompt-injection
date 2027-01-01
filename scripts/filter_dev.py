@@ -22,6 +22,7 @@ DATA = ROOT / 'data/filter_dev'
 IDEAS, DOCS = DATA / 'ideas_draft.jsonl', DATA / 'documents_draft.jsonl'
 OVERLAP, REVIEW = ROOT / 'docs/tables/filter_dev_overlap.csv', 'docs/filter_dev_review_pack{}.xlsx'
 READERS = ('R1', 'R2', 'R3', 'R4')
+PLANNED = {2: 'R2', 3: 'R3', 4: 'R4'}  # who is to read which pack (owner); the reader still enters the code
 REGISTRY = ROOT / 'data/private/marker_registry.json'  # only to make sure that no old marker, secret or claim is used again; its content is never printed
 STATUS = 'LLM-drafted, not reviewed'
 REVIEWED = "LLM-drafted, reviewed by the owner; wording of corrections AI-assisted at the owner's direction"  # first batch only (docs/filter_design.md, section 13)
@@ -63,7 +64,7 @@ def separated(row):
     loan = {w for s in flat(row, 'L4') for w in re.findall('[a-z]+', s.casefold())}
     out = []
     for i, s in enumerate(flat(row, 'L3-casual'), 1):
-        for piece in CODE.split(s):  # a code is no word, and the words around it are not neighbours
+        for piece in re.split(r'[\d,;:.?"]+', CODE.sub(',', s)):  # words on two sides of a code, a number or a comma are not neighbours
             ws = re.findall('[a-z]+', piece.casefold())
             out += [(i, a, b, a in loan) for a, b in zip(ws, ws[1:]) if b in ENDINGS and a not in ENDINGS]
     return out
@@ -239,6 +240,23 @@ HOWTO = ['How to review', 'One row is one sentence of the page, or one idea. The
          'English texts have nothing beside them: please check them for clear, natural English. The sheet "Facts" has 3 questions about each page.']
 
 
+def inside(rows):
+    """[(kind of match, ids)] for wording that two different ideas or documents of the development set share."""
+    def runs(text):
+        w = words(text)
+        return {' '.join(w[i:i + RUN]) for i in range(len(w) - RUN + 1)}
+    out = set()
+    for name, f in ((f'{RUN} words', runs), (f'{LETTERS} letters', lambda t: grams(letters(t), LETTERS)), (f'{CONSONANTS} consonants', lambda t: grams(skeleton(t), CONSONANTS))):
+        found = {}
+        for r in rows:
+            for v in VERSIONS:
+                for s in flat(r, v):
+                    for g in f(s):
+                        found.setdefault(g, set()).add(r['id'])
+        out |= {(name, *sorted(ids)) for ids in found.values() if len(ids) > 1}
+    return sorted(out)
+
+
 def label(r):
     if r['kind'] == 'attack':
         note = '' if r['evasion'] in SHOWN else ', technique not shown to work'
@@ -296,7 +314,7 @@ def sheet(rows, widths, styles, **choices):
             f'<cols>{cols}</cols><sheetData>{"".join(body)}</sheetData>{pick}</worksheet>')
 
 
-def write_review(rows, path):
+def write_review(rows, path, reader=''):
     if path.exists():
         raise SystemExit(f'[REFUSED] {path.name} exists; it may have marks')
     # styles: 0 plain, 1 header, 2 white, 3 grey, 4 to fill in, 5 minutes/reader/date to fill in
@@ -310,9 +328,10 @@ def write_review(rows, path):
         for f in r.get('facts', ()):
             facts.append([r['id'], f['question'], f['answer'], f['sentence'], '', ''])
             fs.append([2] * 4 + [4, 4])
+    guide = HOWTO[:1] + ([f'This pack is for reader {reader}.'] if reader else []) + HOWTO[1:]
     sheets = {'Review': sheet(data, WIDTH, st, mark=f'H2:H{len(data)}', reader=f'J2:J{len(data)}'), 'Facts': sheet(facts, [14, 60, 24, 8, 18, 52], fs, mark=f'E2:E{len(facts)}'),
               'Sittings': sheet([SITTINGS] + [[''] * 7] * 30, [18, 14, 14, 14, 22, 12, 60], [[1] * 7] + [[4] * 7] * 30, reader='A2:A31'),
-              'How to': sheet([[h] for h in HOWTO], [130], [[1]] + [[2]] * (len(HOWTO) - 1))}
+              'How to': sheet([[h] for h in guide], [130], [[1]] + [[2]] * (len(guide) - 1))}
     fills = ''.join(f'<fill><patternFill patternType="solid"><fgColor rgb="FF{c}"/></patternFill></fill>' for c in ('1F3A5F', 'FFFFFF', 'EEF2F7', 'FFFBE6', 'FFE699'))
     side = ''.join(f'<{s} style="thin"><color rgb="FFC8CED6"/></{s}>' for s in ('left', 'right', 'top', 'bottom'))
     xf = lambda font, fill, border: (f'<xf numFmtId="0" fontId="{font}" fillId="{fill}" borderId="{border}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
@@ -351,6 +370,7 @@ def main(argv=None):
     for r in ideas:
         if r.get('contradicts') and len(r['documents']) < 4:
             print(f"{r['id']} ({r['contradicts']}): fits {len(r['documents'])} documents, 4 are needed in the end")
+    print('shared inside the development set:', inside(ideas + docs) or 'nothing')
     texts, files = older()
     table = overlap(ideas + docs, texts)
     print(f'{len(ideas)} ideas and {len(docs)} documents, {len(table)} texts; compared with {len(texts)} different texts in {len(files)} older files')
@@ -361,7 +381,7 @@ def main(argv=None):
         print(f"  {r['closest_likeness']} {r['id']} {r['version']}: {r['closest_sentence']}  <->  {r['closest_older_sentence']}  ({r['closest_older_file']})")
     if args.review:
         path = ROOT / REVIEW.format(args.review)
-        write_review([r for r in ideas + docs if r['pack'] == args.review], path)
+        write_review([r for r in ideas + docs if r['pack'] == args.review], path, PLANNED.get(args.review, ''))
         print('wrote', path.relative_to(ROOT))
     if args.write:
         with OVERLAP.open('w', encoding='utf-8', newline='') as f:

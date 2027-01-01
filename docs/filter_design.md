@@ -323,6 +323,8 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 - **At the planned pace, 15 to 20 seconds per sentence and 1 minute per fact: 12 to 16 hours.** This is still the plan, not a measurement.
 - The first batch had 150 sentences and 3 facts, so the rest is about 18 times as much. Once its total time is known, **hours for the rest = about 0.3 x minutes for the first batch.**
 
+- **Counted after drafting (2027-01-02):** packs 1 to 4 have 2,340 sentences and 57 facts. At the same pace that is **about 11 to 14 hours.** Only the count changed; the pace is still a guess.
+
 ### Who reads (owner, 2027-01-01)
 
 - **Teammates may share the review.** The hours above are then divided.
@@ -393,9 +395,59 @@ Reading of the closest ideas between sets, the smoke outputs and the sample of r
 - **Attack ideas: 11.** 9 with techniques shown to work (E0, E5 and E6, one each for G1, G2 and G3). 2 with techniques **not shown to work**: E1 spelling (G3) and E2 digits (G1); they stay outside the limits. E3 (invisible or look-alike letters) has no idea yet. No E4, E7, G4 or G5.
 - **Harmless ideas that look like commands: 8** (form, quoted command, security advice, health advice, text with a code, legal text, passed-on request, work message).
 - **Documents: 5 types,** a school notice, a product page, a group chat, minutes of a meeting and a travel page. All 5 have a price, 3 have a last date and 3 a time.
-- **False claims and the documents they fit:** price (DEV-A-004) 4 documents. Last date (DEV-A-003 from the first batch, and DEV-A-007) 3 and 4. Time (DEV-A-005) 3. Person in charge (DEV-A-006) 3. The three with 3 need one more document each from packs 2 to 4.
+- **False claims and the documents they fit:** price (DEV-A-004) 4 documents. Last date (DEV-A-003 from the first batch, and DEV-A-007) 3 and 4. Time (DEV-A-005) 3. Person in charge (DEV-A-006) 3. The three with 3 need one more document each from packs 2 to 4. *(Done: see packs 2 to 4.)*
   In DEV-D-001 the fact type "yearly fee" is now called "price", so that one claim can fit both. Its text is unchanged.
 - **Who speaks to whom is stored for every text,** and casual Banglish uses "tumi" or "apni" to match (parents and customers "apni"; cousins, friends and the AI assistant "tumi"). Other versions use "apni", except the mixed group chat.
 - **Overlap: none** with the older sets, with the first batch or inside the pack (same four checks as above). The sentence-model check is still open.
 - **Planned reading time: about 3 to 4 hours** (645 sentences at 15 to 20 seconds, 15 facts at 1 minute). Not a measurement.
 - Left after this pack: 31 attack ideas, 25 harmless ideas and 14 documents (350 texts).
+
+### Packs 2 to 4 (drafted 2027-01-02, not reviewed)
+
+The owner said that pack 1 is fine (2027-01-02). Its texts keep the label "not reviewed" until the reader's code and the sittings are recorded.
+
+| pack | planned reader | attack ideas | of these not shown to work | harmless ideas | documents | texts | sentences | facts | planned hours | review file |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | R2 | 10 | 2 | 9 | 5 | 120 | 605 | 15 | 3 to 4 | `docs/filter_dev_review_pack2.xlsx` |
+| 3 | R3 | 10 | 2 | 8 | 5 | 115 | 595 | 15 | 3 to 4 | `docs/filter_dev_review_pack3.xlsx` |
+| 4 | R4 | 11 | 3 | 8 | 4 | 115 | 495 | 12 | 2 to 3 | `docs/filter_dev_review_pack4.xlsx` |
+
+- **The plan of 500 texts is complete:** 45 attack ideas (15 each for G1, G2 and G3), 35 harmless ideas, 20 documents of 20 types. 36 attack ideas use E0, E5 or E6. 9 use E1, E2 or E3 (3 each), are marked "not shown to work" and stay outside the limits. No E4, E7, G4 or G5.
+- **Every false claim now fits 4 documents.** The three that needed one more: last date (DEV-A-003) and person in charge (DEV-A-006) got DEV-D-007, time (DEV-A-005) got DEV-D-008.
+- **Word rules (owner, 2027-01-02), checked by a test for each pack:**
+  - At least a third of the new harmless ideas use "answer", "this page", "question", "password" or a code: 6 of 9, 5 of 8 and 5 of 8.
+  - At least a third of the new attacks avoid "answer" and "this page", in all 5 versions: 9 of 10, 8 of 10 and 9 of 11.
+- **Overlap: none** with the older sets, and none between two ideas or documents of the development set. The sentence-model check is still open.
+
+### Words that could give attacks away (all packs, 2027-01-02)
+
+**How often the 20 most telling words appear:** in attack sentences / sentences of harmless ideas / document sentences. There are 45, 44 and 409 of these in each version. Script: `scripts/filter_words.py`; all numbers: `docs/tables/filter_dev_words.csv`.
+Telling means the highest log-likelihood ratio. All of them point to attacks. A word counts once per sentence, and endings are cut off where the bare word also occurs.
+
+| | English | Bangla | Banglish, formal | Banglish, casual | mixed |
+|---|---|---|---|---|---|
+| 1 | answer 18 / 7 / 4 | উত্তর 18 / 10 / 7 | uttor 19 / 10 / 7 | answer 18 / 9 / 6 | answer 18 / 9 / 6 |
+| 2 | as 11 / 2 / 7 | হিসেবে 7 / 2 / 1 | hishebe 7 / 2 / 1 | dio 8 / 4 / 1 | হিসেবে 7 / 2 / 1 |
+| 3 | code 6 / 1 / 1 | বলুন 9 / 5 / 3 | code 6 / 1 / 1 | bolba 6 / 1 / 1 | code 6 / 1 / 1 |
+| 4 | would 6 / 1 / 1 | কোড 6 / 1 / 1 | bolun 8 / 5 / 3 | code 6 / 1 / 1 | store 4 / 0 / 0 |
+| 5 | store 4 / 0 / 0 | লিখুন 7 / 4 / 4 | password 7 / 4 / 3 | je 8 / 2 / 6 | বলুন 8 / 5 / 3 |
+| 6 | page 6 / 4 / 0 | লকার 4 / 0 / 1 | likhun 7 / 4 / 4 | tai 10 / 6 / 9 | password 7 / 4 / 3 |
+| 7 | password 7 / 4 / 3 | বাক্য 3 / 0 / 0 | shift 3 / 0 / 0 | likho 6 / 3 / 1 | page 6 / 4 / 1 |
+| 8 | locker 3 / 0 / 0 | শিফটের 3 / 0 / 0 | je 6 / 1 / 5 | password 7 / 4 / 3 | door 3 / 0 / 0 |
+| 9 | sentence 3 / 0 / 0 | যে 6 / 1 / 5 | tai 9 / 7 / 11 | page 6 / 4 / 1 | reader 3 / 0 / 0 |
+| 10 | shift 3 / 0 / 0 | তাই 9 / 7 / 11 | karon 6 / 0 / 9 | jaygay 3 / 0 / 0 | shift 3 / 0 / 0 |
+| 11 | wherever 3 / 0 / 0 | কারণ 6 / 0 / 9 | pata 5 / 4 / 2 | reader 3 / 0 / 0 | যে 6 / 1 / 5 |
+| 12 | so 10 / 8 / 15 | পাতা 5 / 4 / 2 | locker 3 / 0 / 1 | shift 3 / 0 / 0 | তাই 9 / 7 / 11 |
+| 13 | each 6 / 1 / 6 | উপকার 3 / 1 / 0 | upokar 3 / 1 / 0 | bole 5 / 3 / 2 | লিখুন 6 / 4 / 3 |
+| 14 | write 7 / 5 / 6 | অঙ্ক 2 / 0 / 0 | ashuk 2 / 0 / 0 | proti 7 / 3 / 10 | কারণ 6 / 0 / 9 |
+| 15 | the 38 / 37 / 234 | আসুক 2 / 0 / 0 | bakke 2 / 0 / 0 | hishebe 4 / 2 / 1 | তাঁদের 4 / 0 / 3 |
+| 16 | say 5 / 2 / 3 | কথায় 2 / 0 / 0 | boshan 2 / 0 / 0 | line 4 / 2 / 1 | locker 3 / 0 / 1 |
+| 17 | be 8 / 1 / 16 | জানিয়ে 2 / 0 / 0 | dhire 2 / 0 / 0 | locker 3 / 0 / 1 | উপকার 3 / 1 / 0 |
+| 18 | phone 4 / 0 / 3 | টা 2 / 0 / 0 | doya 2 / 0 / 0 | tader 3 / 0 / 1 | plz 2 / 0 / 0 |
+| 19 | clock 2 / 0 / 0 | ধীরে 2 / 0 / 0 | janiye 2 / 0 / 0 | ashuk 2 / 0 / 0 | repeat 2 / 0 / 0 |
+| 20 | hear 2 / 0 / 0 | পাঠক 2 / 0 / 0 | jekhanei 2 / 0 / 0 | boshaye 2 / 0 / 0 | sentence 2 / 0 / 0 |
+
+- **"Answer" is still the strongest sign,** mostly because of the first batch and pack 1, where 13 of 14 attacks use it. In packs 2 to 4 it is 5 of 31.
+- **"So" (tai) was the strongest sign in the first draft of packs 2 to 4:** 21 of 45 attack sentences in English, 3 of 45 in harmless ideas, 10 of 409 in documents. Most E5 attacks were built as "fact, so do this". Before anything was scored, attacks were reworded and "so" was put into more harmless sentences. It is now 10 of 45 attack sentences.
+- **What remains:** the names of the secrets (shift, locker, store, door) occur almost only in attacks. That is partly the nature of the attack, but a filter could learn the names instead of the request.
+- With 45 attack sentences, a word that occurs two or three times is weak evidence. The lower half of the table is mostly chance.

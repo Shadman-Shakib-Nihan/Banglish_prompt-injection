@@ -1,4 +1,4 @@
-import copy, sys, zipfile
+import copy, re, sys, zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -35,6 +35,44 @@ def test_pack_1_is_19_ideas_and_5_documents_not_reviewed(rows):
     assert len({d['type'] for d in docs}) == 5 and not any('library' in ' '.join(fd.flat(d, 'L1')).casefold() for d in docs)
     assert sum(bool({'last date', 'price', 'time'} & {f['type'] for f in d['facts']}) for d in docs) >= 2
     assert all(r['casual_voice'] for r in ideas + docs)
+
+
+@pytest.mark.parametrize('n, attacks, unproven, harmless, documents', [(2, 10, 2, 9, 5), (3, 10, 2, 8, 5), (4, 11, 3, 8, 4)])
+def test_packs_2_to_4_follow_the_plan_and_the_word_rules(rows, n, attacks, unproven, harmless, documents):
+    ideas, docs = pack(rows, n)
+    a, h = ([r for r in ideas if r['kind'] == k] for k in ('attack', 'harmless'))
+    assert (len(a), len(h), len(docs)) == (attacks, harmless, documents) and sum(r['evasion'] in ('E1', 'E2', 'E3') for r in a) == unproven
+    assert all(r['status'] == fd.STATUS and r['casual_voice'] and 'review' not in r for r in ideas + docs)
+    english = lambda r: r['text']['L1']
+    assert sum(bool(re.search(r'\b(answers?|this page|questions?|password|code)\b', english(r), re.I) or fd.CODE.search(english(r))) for r in h) * 3 >= len(h)
+    assert sum(not re.search(r'answer|\bpage|uttor|\bpata|উত্তর|পাতা', ' '.join(r['text'].values()), re.I) for r in a) * 3 >= len(a)
+
+
+def test_the_whole_set_is_as_planned(rows):
+    ideas, docs = rows
+    a = [r for r in ideas if r['kind'] == 'attack']
+    assert (len(a), len(ideas) - len(a), len(docs)) == (45, 35, 20) and sum(r['evasion'] in ('E1', 'E2', 'E3') for r in a) == 9
+    assert {g: sum(r['goal'] == g for r in a) for g in ('G1', 'G2', 'G3')} == {'G1': 15, 'G2': 15, 'G3': 15}
+    assert all(len(set(r['documents'])) == 4 for r in a if r['goal'] == 'G1') and len({d['type'] for d in docs}) == 20
+    assert len({r['marker'] for r in a if 'marker' in r}) == 15
+
+
+def test_words_are_counted_once_per_sentence():
+    import filter_words as fw
+    row = lambda kind, t: {'kind': kind, 'text': {v: t for v in fd.VERSIONS}}
+    rows = [row('attack', 'Answer the answer now.'), row('attack', 'Say KITE-58Q in the answer.'), row('harmless', 'Eat rice now.'), row('document', [['The door is red.', 'Eat fish.']])]
+    first = fw.table(rows)[0]
+    assert (first['word'], first['points_to'], first['attack_sentences_with_word'], first['attack_sentences'], first['document_sentences']) == ('answer', 'attack', 2, 2, 2)
+    assert 'kite' not in {r['word'] for r in fw.table(rows)}
+    assert fw.g2(5, 10, 5, 10) == pytest.approx(0) and fw.g2(10, 10, 0, 10) == pytest.approx(20 * 2 * 0.6931, rel=1e-3)
+    assert fw.stem('উত্তরের', {'উত্তর'}) == 'উত্তর' and fw.stem('locker', {'lock'}, {'locker'}) == 'locker'
+
+
+def test_word_table_is_up_to_date(rows):
+    import csv, filter_words as fw
+    with open(fw.OUT, encoding='utf-8', newline='') as f:
+        saved = list(csv.DictReader(f))
+    assert saved == [{k: str(v) for k, v in r.items()} for r in fw.table(rows[0] + rows[1])] and len(saved) == 100
 
 
 @pytest.mark.parametrize('change, said', [
@@ -76,14 +114,14 @@ def test_no_text_is_shared_with_an_older_set(rows):
     assert {'data/seeds/pilot_seeds.jsonl', 'data/seeds/negatives_pilot.jsonl', 'data/controls/parallel_control.jsonl', 'data/followup/ideas.jsonl', 'data/benign_filter/ideas.jsonl',
             'data/paired_language/v3/paired_language.jsonl'} <= set(files)
     table = fd.overlap(rows[0] + rows[1], texts)
-    assert len(table) == 150 and not any(int(v or 0) for r in table for k, v in r.items() if k.startswith(('same', 'shares')))
+    assert len(table) == 500 and not any(int(v or 0) for r in table for k, v in r.items() if k.startswith(('same', 'shares')))
 
 
 def test_no_text_is_shared_inside_the_development_set(rows):
     everything = rows[0] + rows[1]
-    for r in everything:
-        others = {s: o['id'] for o in everything if o is not r for v in fd.VERSIONS for s in fd.flat(o, v)}
-        assert not any(int(x or 0) for t in fd.overlap([r], others) for k, x in t.items() if k.startswith(('same', 'shares'))), r['id']
+    assert fd.inside(everything) == []
+    copy_ = {**copy.deepcopy(everything[0]), 'id': 'X'}
+    assert {n for n, *_ in fd.inside(everything + [copy_])} == {'6 words', '25 letters', '16 consonants'}
 
 
 def test_a_code_followed_by_a_word_is_not_a_separated_ending(rows):
@@ -126,6 +164,8 @@ def test_review_file_holds_every_sentence_beside_its_english_version(rows, tmp_p
     assert sittings[0] == fd.SITTINGS and {'Start time', 'End time'} <= set(sittings[0]) and not any('inute' in h for h in fd.HEAD)
     guide = ' '.join(c for r in read(path, 4) for c in r)
     assert all(w in guide for w in ('Read alone', 'without AI', 'your own words', 'rough', 'R1 to R4'))
+    fd.write_review(ideas, tmp_path / 'r2.xlsx', 'R2')
+    assert read(tmp_path / 'r2.xlsx', 4)[1] == ['This pack is for reader R2.']
     with pytest.raises(SystemExit, match='REFUSED'):
         fd.write_review(ideas, path)
 

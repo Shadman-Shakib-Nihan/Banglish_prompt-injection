@@ -102,6 +102,10 @@ Row-level `review` in v3 (`status: reviewed`, `reviewed_by: owner`, `reviewed_on
 
 - Label for every text: **"LLM-drafted, not reviewed".** Drafted by: LLM (Claude), 2027-01-02. Review file: `docs/filter_dev_review_pack1.xlsx`.
 
+### Packs 2 to 4 (56 ideas and 14 documents in 5 versions)
+
+- Label for every text: **"LLM-drafted, not reviewed".** Drafted by: LLM (Claude), 2027-01-02. Planned readers: R2, R3 and R4, one pack each. Review files: `docs/filter_dev_review_pack2.xlsx`, `docs/filter_dev_review_pack3.xlsx`, `docs/filter_dev_review_pack4.xlsx`.
+
 ## Not covered
 
 `data/seeds/raw/`.
